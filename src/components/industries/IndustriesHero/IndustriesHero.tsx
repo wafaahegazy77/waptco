@@ -6,9 +6,9 @@ import IntroMotion from "@/components/animations/IntroMotion";
 import { ArrowRight } from "@/components/ui/Icons/Icons";
 import Button from "@/components/ui/Button/Button";
 import { richTags } from "@/lib/richTags";
-import type { HeroCard } from "@/types/industries";
+import type { HeroCard, IndustriesCopy } from "@/types/industries";
 
-export default async function IndustriesHero({ cards }: { cards: HeroCard[] }) {
+export default async function IndustriesHero({ cards, copy }: { cards: HeroCard[]; copy?: IndustriesCopy["hero"] }) {
   const t = await getTranslations("IndustriesPage.hero");
   const tc = await getTranslations("Common");
 
@@ -18,9 +18,9 @@ export default async function IndustriesHero({ cards }: { cards: HeroCard[] }) {
         <div className="container page_hero_pad">
           <div className="row ind_hero__row">
             <div className="col-12 col-lg-6">
-              <PageIntro crumbs={[{ label: tc("home"), href: "/" }, { label: t("crumb") }]} crumbsLabel={tc("breadcrumbLabel")} tag={t("tag")} title={t.rich("title", richTags)}>
-                <Button href="#applications" withArrow arrowIcon="down">
-                  {t("cta")}
+              <PageIntro crumbs={[{ label: tc("home"), href: "/" }, { label: t("crumb") }]} crumbsLabel={tc("breadcrumbLabel")} tag={copy?.tag ?? t("tag")} title={copy?.title ?? t.rich("title", richTags)}>
+                <Button href={copy?.href ?? "#applications"} withArrow arrowIcon="down">
+                  {copy?.cta ?? t("cta")}
                 </Button>
               </PageIntro>
             </div>

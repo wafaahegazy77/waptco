@@ -22,10 +22,19 @@ export type Application = {
 export type Question = { id: string; kicker: string; number: string; question: string };
 export type CapabilityRow = { id: string; number: string; title: string; body: string; tag: string };
 
+export type IndustriesCopy = {
+  hero?: { tag: string | null; title: string | null; cta: string | null; href: string | null };
+  factors?: { heading: string | null };
+  discovery?: { tag: string | null; title: string | null; body: string | null; action: string | null };
+  capabilities?: { tag: string | null; title: string | null; intro: string | null; more: string | null };
+  cta?: { title: string | null; body: string | null; button: string | null; href: string | null; image: string | null };
+};
+
 export type IndustriesData = {
   heroCards: HeroCard[];
   factors: Factor[];
   applications: Application[];
   questions: Question[];
   capabilities: CapabilityRow[];
+  copy?: IndustriesCopy;
 };

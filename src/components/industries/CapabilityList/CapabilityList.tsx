@@ -6,22 +6,22 @@ import SmartLink from "@/components/ui/SmartLink/SmartLink";
 import { ArrowRight } from "@/components/ui/Icons/Icons";
 import { richTags } from "@/lib/richTags";
 import { routes } from "@/lib/routes";
-import type { CapabilityRow } from "@/types/industries";
+import type { CapabilityRow, IndustriesCopy } from "@/types/industries";
 
-export default async function CapabilityList({ rows }: { rows: CapabilityRow[] }) {
+export default async function CapabilityList({ rows, copy }: { rows: CapabilityRow[]; copy?: IndustriesCopy["capabilities"] }) {
   const t = await getTranslations("IndustriesPage.capabilities");
   return (
     <section className="caplist_section" aria-labelledby="caplist-title">
       <div className="container">
         <div className="row caplist_section__head">
           <div className="col-12 col-lg-6">
-            <SectionTag>{t("tag")}</SectionTag>
+            <SectionTag>{copy?.tag ?? t("tag")}</SectionTag>
             <h2 id="caplist-title" className="caplist_section__title">
-              {t.rich("title", richTags)}
+              {copy?.title ?? t.rich("title", richTags)}
             </h2>
           </div>
           <div className="col-12 col-lg-5">
-            <p className="caplist_section__intro">{t("intro")}</p>
+            <p className="caplist_section__intro">{copy?.intro ?? t("intro")}</p>
           </div>
         </div>
         <ol className="caplist_section__list">
@@ -35,7 +35,7 @@ export default async function CapabilityList({ rows }: { rows: CapabilityRow[] }
               <span className="caplist_section__tag" dir="ltr">
                 {r.tag}
               </span>
-              <SmartLink href={routes.solutions} className="caplist_section__arrow" ariaLabel={`${t("more")}: ${r.title}`}>
+              <SmartLink href={routes.solutions} className="caplist_section__arrow" ariaLabel={`${copy?.more ?? t("more")}: ${r.title}`}>
                 <ArrowRight size={13} />
               </SmartLink>
             </Reveal>

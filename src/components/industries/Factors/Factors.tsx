@@ -1,15 +1,15 @@
 import "./_Factors.scss";
 import { getTranslations } from "next-intl/server";
 import Reveal from "@/components/animations/Reveal";
-import type { Factor } from "@/types/industries";
+import type { Factor, IndustriesCopy } from "@/types/industries";
 
-export default async function Factors({ factors }: { factors: Factor[] }) {
+export default async function Factors({ factors, copy }: { factors: Factor[]; copy?: IndustriesCopy["factors"] }) {
   const t = await getTranslations("IndustriesPage.factors");
   return (
     <section className="factors_section" aria-labelledby="factors-title">
       <div className="container">
         <h2 id="factors-title" className="factors_section__intro">
-          {t("intro")}
+          {copy?.heading ?? t("intro")}
         </h2>
         <ul className="factors_section__grid">
           {factors.map((f, i) => (

@@ -10,17 +10,17 @@ export const ctaBannerImage = {
   height: 735,
 };
 
-type CtaBannerProps = { title: ReactNode; body: string; cta: { label: string; href: string | null }; id?: string };
+type CtaBannerProps = { title: ReactNode; body: string; cta: { label: string; href: string | null }; id?: string; image?: string | null };
 
 /** Rounded earth-image CTA ("Discuss Your Application") — Industries, Partners, Resources. */
-export default function CtaBanner({ title, body, cta, id = "cta-banner" }: CtaBannerProps) {
+export default function CtaBanner({ title, body, cta, id = "cta-banner", image }: CtaBannerProps) {
   return (
     <section className="cta_banner" aria-labelledby={`${id}-title`}>
       <div className="container">
         <div className="cta_banner__card" data-reveal="media">
           <picture className="cta_banner__media">
-            <source media="(max-width: 767.98px)" srcSet={ctaBannerImage.srcMobile} />
-            <img src={ctaBannerImage.src} alt="" width={ctaBannerImage.width} height={ctaBannerImage.height} loading="lazy" decoding="async" />
+            {!image && <source media="(max-width: 767.98px)" srcSet={ctaBannerImage.srcMobile} />}
+            <img src={image ?? ctaBannerImage.src} alt="" width={ctaBannerImage.width} height={ctaBannerImage.height} loading="lazy" decoding="async" />
           </picture>
           <div className="cta_banner__content">
             <h2 id={`${id}-title`} className="cta_banner__title">

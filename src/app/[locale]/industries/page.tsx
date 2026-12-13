@@ -27,12 +27,17 @@ export default async function IndustriesPage({ params }: Props) {
 
   return (
     <>
-      <IndustriesHero cards={data.heroCards} />
-      <Factors factors={data.factors} />
+      <IndustriesHero cards={data.heroCards} copy={data.copy?.hero} />
+      <Factors factors={data.factors} copy={data.copy?.factors} />
       <Applications items={data.applications} />
-      <Discovery questions={data.questions} />
-      <CapabilityList rows={data.capabilities} />
-      <CtaBanner title={t.rich("title", richTags)} body={t("body")} cta={{ label: t("cta"), href: routes.contact }} />
+      <Discovery questions={data.questions} copy={data.copy?.discovery} />
+      <CapabilityList rows={data.capabilities} copy={data.copy?.capabilities} />
+      <CtaBanner
+        title={data.copy?.cta?.title ?? t.rich("title", richTags)}
+        body={data.copy?.cta?.body ?? t("body")}
+        cta={{ label: data.copy?.cta?.button ?? t("cta"), href: data.copy?.cta?.href ?? routes.contact }}
+        image={data.copy?.cta?.image}
+      />
     </>
   );
 }
