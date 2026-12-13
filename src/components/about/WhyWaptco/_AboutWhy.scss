@@ -1,0 +1,67 @@
+@use "helper" as *;
+
+.about_why {
+  @include section-pad(120px, 136px);
+  background: var(--c-surface);
+  &__row {
+    row-gap: 40px;
+    justify-content: space-between;
+  }
+  &__visual img {
+    display: block;
+    width: min(460px, 80%);
+    height: auto;
+    margin-inline: auto;
+    @include up($bp-lg) {
+      margin-inline: 0;
+      margin-top: 8px;
+    }
+    [dir="rtl"] & {
+      transform: scaleX(-1);
+    }
+  }
+  &__title {
+    @include display-heading;
+    margin-bottom: 36px;
+  }
+  &__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 22px;
+  }
+  &__card {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    gap: 14px 20px;
+    padding: 26px 24px 26px 20px;
+    background: #fff;
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+    h3 {
+      font-size: 1.1875rem;
+      font-weight: 600;
+      color: var(--c-ink);
+      margin: 4px 0 8px;
+      letter-spacing: -0.01em;
+    }
+    p {
+      margin: 0;
+      font-size: 0.9375rem;
+      line-height: 1.5;
+      color: var(--c-text-2);
+      max-width: 400px;
+    }
+  }
+  &__icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--c-navy-900);
+    color: #fff;
+  }
+}

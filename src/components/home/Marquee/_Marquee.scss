@@ -1,0 +1,117 @@
+@use "helper" as *;
+
+.marquee_section {
+  position: relative;
+  border-block: 1px solid var(--c-border);
+  background: #fff;
+
+  &__viewport {
+    position: relative;
+    overflow: hidden;
+    direction: ltr; // keep the track maths identical in RTL; text inside keeps its own direction
+  }
+  &__track {
+    display: flex;
+    width: max-content;
+  }
+  &__row {
+    display: flex;
+    align-items: center;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    flex-shrink: 0;
+    li {
+      display: inline-flex;
+      align-items: center;
+      gap: clamp(20px, 2.4vw, 34px);
+      padding-inline-end: clamp(20px, 2.4vw, 34px);
+      min-height: 46px;
+      font-size: clamp(0.875rem, 0.8rem + 0.3vw, 1rem);
+      font-weight: 400;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--c-muted);
+      white-space: nowrap;
+      &.is_strong {
+        font-weight: 700;
+        color: var(--c-ink);
+      }
+      :lang(ar) & {
+        letter-spacing: 0;
+      }
+    }
+    i {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      &.dot_cyan {
+        background: var(--c-cyan);
+      }
+      &.dot_navy {
+        background: var(--c-ink);
+      }
+    }
+  }
+
+  &__toggle {
+    position: absolute;
+    inset-block: 0;
+    right: 0;
+    width: 44px;
+    border: 0;
+    border-left: 1px solid var(--c-border);
+    background: #fff;
+    color: var(--c-ink);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.2s;
+    &:focus-visible,
+    .marquee_section__viewport:hover & {
+      opacity: 1;
+    }
+    @media (hover: none) {
+      opacity: 0.85;
+    }
+    .icon_pause,
+    .icon_play {
+      width: 10px;
+      height: 10px;
+    }
+    .icon_pause {
+      border-inline: 3px solid currentColor;
+    }
+    .icon_play {
+      border-style: solid;
+      border-width: 5px 0 5px 9px;
+      border-color: transparent transparent transparent currentColor;
+    }
+  }
+
+  @include motion-ok {
+    &__track {
+      animation: marquee_scroll 38s linear infinite;
+      animation-play-state: paused;
+    }
+    &__viewport.is_running &__track {
+      animation-play-state: running;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &__toggle {
+      display: none;
+    }
+  }
+}
+
+// Three identical rows → shift by exactly one row
+@keyframes marquee_scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-33.3333%, 0, 0);
+  }
+}

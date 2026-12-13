@@ -1,0 +1,101 @@
+@use "helper" as *;
+
+.ui_btn {
+  @include eyebrow;
+  letter-spacing: 0.12em;
+  font-size: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 48px;
+  padding: 8px 28px;
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  white-space: nowrap;
+  transition:
+    background-color 0.3s var(--ease-out),
+    color 0.3s var(--ease-out),
+    border-color 0.3s var(--ease-out),
+    transform 0.3s var(--ease-out);
+  @include focus-ring;
+
+  &--lg {
+    min-height: 52px;
+    padding-inline: 40px;
+  }
+  &--arrow {
+    padding-inline-start: 20px;
+    padding-inline-end: 8px;
+  }
+
+  &__icon {
+    display: inline-grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    transition: transform 0.35s var(--ease-out);
+  }
+  @include hover {
+    .ui_btn__icon {
+      transform: rotate(45deg);
+    }
+  }
+  [dir="rtl"] & {
+    @include hover {
+      .ui_btn__icon {
+        transform: rotate(-45deg);
+      }
+    }
+  }
+
+  &--solid {
+    background: var(--c-btn);
+    color: #fff;
+    .ui_btn__icon {
+      background: #fff;
+      color: var(--c-btn);
+    }
+    @include hover {
+      background: var(--c-ink);
+    }
+  }
+  &--outline {
+    background: #fff;
+    color: var(--c-ink);
+    border-color: var(--c-border-2);
+    @include hover {
+      border-color: var(--c-ink);
+    }
+  }
+  &--white {
+    background: #fff;
+    color: var(--c-navy-900);
+    @include hover {
+      background: #e9f8fa;
+    }
+  }
+  &--ghost_dark {
+    background: transparent;
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.28);
+    @include hover {
+      border-color: #fff;
+    }
+  }
+
+  @include down($bp-sm) {
+    white-space: normal;
+    text-align: center;
+  }
+
+  &--icon-down {
+    @include hover {
+      .ui_btn__icon {
+        transform: translateY(2px) !important;
+      }
+    }
+  }
+}

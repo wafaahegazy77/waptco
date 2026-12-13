@@ -1,0 +1,185 @@
+@use "helper" as *;
+
+.profile_section {
+  background: var(--c-bg);
+  padding-block: clamp(48px, 6vw, 72px) clamp(72px, 8vw, 112px);
+  &__row {
+    row-gap: 40px;
+    justify-content: space-between;
+  }
+  &__title {
+    @include display-heading;
+    margin-bottom: 26px;
+  }
+  &__body {
+    color: var(--c-text-2);
+    line-height: 1.65;
+    margin: 0 0 36px;
+    max-width: 440px;
+  }
+  &__media {
+    max-width: 442px;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 442 / 162;
+      object-fit: cover;
+    }
+  }
+}
+
+.profile_timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+  li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    gap: 14px;
+    align-items: start;
+    @include up($bp-md) {
+      grid-template-columns: 44px 1fr;
+      gap: 26px;
+    }
+    // connector between nodes
+    &:not(:last-child)::before {
+      content: "";
+      position: absolute;
+      inset-inline-start: 21px;
+      top: 58px;
+      bottom: -12px;
+      width: 2px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, var(--c-cyan), rgba(59, 91, 196, 0.35));
+      transform-origin: top;
+      @include up($bp-md) {
+        inset-inline-start: 23px;
+      }
+    }
+  }
+  &__node {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-top: 10px;
+    border-radius: 14px;
+    background: linear-gradient(145deg, #fff 0%, #eef2fb 100%);
+    border: 1px solid var(--c-border);
+    box-shadow:
+      0 10px 22px -12px rgba(16, 26, 70, 0.35),
+      inset 0 0 0 4px #fff;
+    color: var(--c-navy-900);
+    transition:
+      background-color 0.4s,
+      color 0.4s,
+      transform 0.5s var(--ease-spring);
+    @include up($bp-md) {
+      width: 48px;
+      height: 48px;
+    }
+  }
+  li:hover &__node {
+    color: #fff;
+    background: var(--c-navy-900);
+    transform: translateY(-2px) rotate(-4deg);
+  }
+  li:hover &__card {
+    border-color: var(--c-border-2);
+    box-shadow: 0 18px 36px -24px rgba(16, 26, 70, 0.35);
+    transform: translateX(4px);
+    [dir="rtl"] & {
+      transform: translateX(-4px);
+    }
+  }
+  &__card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    padding: 18px 20px;
+    background: #fff;
+    border: 1px solid var(--c-border);
+    border-radius: 18px;
+    transition:
+      border-color 0.4s,
+      box-shadow 0.4s,
+      transform 0.5s var(--ease-expo);
+    h3 {
+      font-size: 1.0625rem;
+      font-weight: 600;
+      color: var(--c-ink);
+      margin: 0 0 4px;
+    }
+    p {
+      font-size: 0.8125rem;
+      color: var(--c-text-2);
+      margin: 0;
+    }
+  }
+  &__pill {
+    flex-shrink: 0;
+    padding: 6px 10px;
+    border-radius: var(--radius-pill);
+    background: #e6f7f8;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: #11707c;
+  }
+}
+
+// entrance: each node pops in, its connector draws down, the card slides in — step by step
+html.mo .profile_timeline[data-reveal="stagger"] {
+  > li {
+    transition: none;
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+  .profile_timeline__node {
+    transition:
+      opacity 0.5s ease calc(var(--i, 0) * 0.22s),
+      scale 0.7s var(--ease-spring) calc(var(--i, 0) * 0.22s),
+      background-color 0.4s,
+      color 0.4s,
+      transform 0.5s var(--ease-spring);
+  }
+  > li::before {
+    transition: transform 0.5s var(--ease-io) calc(var(--i, 0) * 0.22s + 0.25s);
+  }
+  .profile_timeline__card {
+    transition:
+      opacity 0.7s var(--ease-out) calc(var(--i, 0) * 0.22s + 0.08s),
+      translate 0.9s var(--ease-expo) calc(var(--i, 0) * 0.22s + 0.08s),
+      filter 0.7s var(--ease-out) calc(var(--i, 0) * 0.22s + 0.08s),
+      border-color 0.4s,
+      box-shadow 0.4s,
+      transform 0.5s var(--ease-expo);
+  }
+  &:not(.is_in) {
+    .profile_timeline__node {
+      opacity: 0;
+      scale: 0.4;
+    }
+    > li::before {
+      transform: scaleY(0);
+    }
+    .profile_timeline__card {
+      opacity: 0;
+      translate: 40px 0;
+      filter: blur(6px);
+    }
+  }
+}
+html.mo[dir="rtl"] .profile_timeline[data-reveal="stagger"]:not(.is_in) .profile_timeline__card {
+  translate: -40px 0;
+}

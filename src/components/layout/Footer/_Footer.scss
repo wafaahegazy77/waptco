@@ -1,0 +1,132 @@
+@use "helper" as *;
+
+.site_footer {
+  background: var(--c-navy-950);
+  color: var(--c-on-dark-2);
+  padding-top: clamp(56px, 6vw, 72px);
+  font-size: 0.875rem;
+
+  &__top {
+    row-gap: 40px;
+    padding-bottom: clamp(40px, 5vw, 64px);
+  }
+  &__brand p {
+    margin: 22px 0 26px;
+    line-height: 1.6;
+    max-width: 300px;
+  }
+  &__logo {
+    width: 122px;
+    height: auto;
+    display: block;
+  }
+  &__social {
+    display: flex;
+    gap: 10px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    img {
+      width: 36px;
+      height: 36px;
+      display: block;
+    }
+  }
+  &__social_link {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    transition: transform 0.3s var(--ease-out);
+    @include hover {
+      transform: translateY(-2px);
+    }
+  }
+  &__col {
+    h2 {
+      @include eyebrow;
+      font-size: 0.75rem;
+      color: var(--c-on-dark-3);
+      margin: 6px 0 22px;
+    }
+    ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 2px;
+    }
+    ul a,
+    ul span {
+      display: inline-flex;
+      align-items: center;
+      min-height: 32px;
+      color: rgba(255, 255, 255, 0.86);
+      transition: color 0.25s;
+    }
+    ul a {
+      @include hover {
+        color: var(--c-cyan);
+      }
+    }
+    p {
+      line-height: 1.6;
+      margin-bottom: 22px;
+      max-width: 270px;
+    }
+  }
+  &__cta.ui_btn {
+    min-height: 44px;
+    padding-inline: 20px;
+    font-size: 0.6875rem;
+  }
+  &__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+    padding-block: 28px 32px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 0.75rem;
+    p {
+      margin: 0;
+    }
+    ul {
+      display: flex;
+      gap: 16px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+  }
+  &__legal {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 20px;
+    ul {
+      gap: 12px;
+    }
+  }
+  // credit sits on the physical LEFT in both languages (start in LTR, end in RTL)
+  &__credit {
+    color: rgba(255, 255, 255, 0.6);
+    [dir="ltr"] & {
+      order: -1;
+    }
+    a {
+      color: #fff;
+      font-weight: 600;
+      text-decoration: underline;
+      text-decoration-color: rgba(71, 196, 210, 0.6);
+      text-underline-offset: 3px;
+      transition: color 0.3s;
+      @include focus-ring;
+      @include hover {
+        color: var(--c-cyan);
+      }
+    }
+  }
+}

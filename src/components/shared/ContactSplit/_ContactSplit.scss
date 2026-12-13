@@ -1,0 +1,238 @@
+@use "helper" as *;
+
+.contact_section {
+  position: relative;
+  isolation: isolate;
+  background: var(--c-navy-900);
+  color: #fff;
+  display: flex;
+  flex-direction: column-reverse;
+
+  &__content {
+    padding-block: clamp(64px, 8vw, 96px) 48px;
+  }
+  &__title {
+    @include display-heading;
+    color: #fff;
+    margin-bottom: 28px;
+  }
+  &__body {
+    color: rgba(255, 255, 255, 0.78);
+    line-height: 1.6;
+    max-width: 550px;
+    margin: 0 0 40px;
+  }
+  &__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding-bottom: 54px;
+    margin-bottom: 40px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    max-width: 500px;
+    @include down($bp-sm) {
+      gap: 10px;
+      .ui_btn {
+        flex: 1 1 100%;
+      }
+    }
+  }
+  &__info {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    max-width: 480px;
+    margin: 0;
+    dt {
+      @include eyebrow;
+      font-size: 0.6875rem;
+      font-weight: 500;
+      color: var(--c-on-dark-3);
+      margin-bottom: 12px;
+    }
+    dd {
+      margin: 0;
+      font-size: 0.875rem;
+      line-height: 1.6;
+      color: rgba(255, 255, 255, 0.9);
+    }
+  }
+
+  &__media {
+    position: relative;
+    aspect-ratio: 16 / 11;
+    overflow: hidden;
+    img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 70% 40%;
+    }
+  }
+  &__media_fade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(10, 25, 63, 0) 55%, rgba(10, 25, 63, 0.6) 100%);
+  }
+  &__badge {
+    position: absolute;
+    inset-inline: 16px;
+    bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(18, 40, 90, 0.55);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    p {
+      margin: 0;
+    }
+  }
+  &__badge_icon {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--c-navy-900);
+  }
+  &__badge_title {
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+  &__badge_body {
+    font-size: 0.75rem;
+    color: rgba(255, 255, 255, 0.8);
+  }
+
+  @include up($bp-lg) {
+    display: block;
+    min-height: 600px;
+    &__content {
+      padding-block: 112px 64px;
+      padding-inline-end: 48px;
+    }
+    &__media {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-end: 0;
+      width: 45%;
+      aspect-ratio: auto;
+    }
+    &__media_fade {
+      background: linear-gradient(to right, rgba(10, 25, 63, 0.6) 0%, rgba(10, 25, 63, 0) 50%);
+      [dir="rtl"] & {
+        background: linear-gradient(to left, rgba(10, 25, 63, 0.6) 0%, rgba(10, 25, 63, 0) 50%);
+      }
+    }
+    &__badge {
+      inset-inline: 24px 24px;
+      bottom: 24px;
+      max-width: 504px;
+    }
+  }
+}
+
+// Variant without the info rows (Solutions page)
+.contact_section--compact {
+  .contact_section__ctas {
+    max-width: none;
+    border-bottom: 0;
+    padding-bottom: 0;
+    margin-bottom: 0;
+  }
+  @include up($bp-lg) {
+    min-height: 0;
+    .contact_section__content {
+      padding-block: 140px 120px;
+    }
+  }
+}
+
+.contact_section__sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+
+// ---------------------------------------------------------------------------
+// Globe reveal: a circular "iris" opens from the planet, the image settles from a
+// slight turn + zoom, a light sheen passes over it, then it keeps a slow drift.
+// ---------------------------------------------------------------------------
+html.mo {
+  .contact_section__media[data-reveal="globe"] {
+    --gx: 60%;
+    --gy: 48%;
+    transition: clip-path 1.9s cubic-bezier(0.7, 0, 0.2, 1);
+    img {
+      transition:
+        transform 2.6s cubic-bezier(0.5, 0, 0.1, 1),
+        filter 1.8s var(--ease-out);
+    }
+    .contact_section__badge {
+      transition:
+        opacity 0.8s var(--ease-out) 1s,
+        transform 1s var(--ease-expo) 1s,
+        filter 0.8s var(--ease-out) 1s;
+    }
+    .contact_section__badge_icon svg {
+      transition: transform 1.4s var(--ease-expo) 1.2s;
+    }
+
+    &:not(.is_in) {
+      clip-path: circle(3% at var(--gx) var(--gy));
+      img {
+        transform: scale(1.35) rotate(-8deg);
+        filter: saturate(0.6) brightness(1.25);
+      }
+      .contact_section__badge {
+        opacity: 0;
+        transform: translateY(24px);
+        filter: blur(6px);
+      }
+      .contact_section__badge_icon svg {
+        transform: rotate(-200deg);
+      }
+    }
+    &.is_in {
+      clip-path: circle(90% at var(--gx) var(--gy));
+      img {
+        animation: globe_drift 22s ease-in-out 2.4s infinite alternate;
+      }
+      .contact_section__sheen {
+        background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.28) 50%, transparent 65%);
+        background-size: 260% 100%;
+        animation: globe_sheen 1.8s var(--ease-io) 1.1s both;
+      }
+    }
+  }
+}
+@keyframes globe_drift {
+  from {
+    transform: scale(1) rotate(0deg);
+  }
+  to {
+    transform: scale(1.07) rotate(1.5deg);
+  }
+}
+@keyframes globe_sheen {
+  0% {
+    opacity: 1;
+    background-position: 130% 0;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    background-position: -40% 0;
+  }
+}

@@ -1,0 +1,45 @@
+import type { Metadata } from "next";
+import { routing } from "@/i18n/routing";
+
+/**
+ * Site-wide SEO helpers.
+ *
+ * NEXT_PUBLIC_SITE_URL must be the real production origin (e.g. https://www.example.com — not supplied yet).
+ * Until it is set, every page is served `noindex` and robots.txt disallows crawling, so a staging/preview
+ * deployment can never be indexed with localhost canonicals.
+ */
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/+$/, "");
+export const isIndexable = /^https:\/\//.test(SITE_URL) && !/localhost|127\.0\.0\.1/.test(SITE_URL);
+export const metadataBase = new URL(SITE_URL || "http://localhost:3000");
+
+export const OG_IMAGE = { url: "/images/shared/og/waptco-og.jpg", width: 1200, height: 630, alt: "WAPTCO — A Tamimi Energy Company" };
+
+/** "about" → "/en/about/" (trailingSlash: true); "" → "/en/" */
+export const localePath = (locale: string, path: string) => `/${locale}/${path ? `${path.replace(/^\/|\/$/g, "")}/` : ""}`;
+
+const ogLocale: Record<string, string> = { ar: "ar_SA", en: "en_US" };
+
+export function pageMetadata({ locale, path, title, description }: { locale: string; path: string; title: string; description: string }): Metadata {
+  const url = localePath(locale, path);
+  const languages: Record<string, string> = {};
+  for (const l of routing.locales) languages[l] = localePath(l, path);
+  languages["x-default"] = localePath(routing.defaultLocale, path);
+
+  return {
+    title,
+    description,
+    alternates: { canonical: url, languages },
+    openGraph: {
+      type: "website",
+      siteName: "WAPTCO",
+      url,
+      title,
+      description,
+      locale: ogLocale[locale],
+      alternateLocale: routing.locales.filter((l) => l !== locale).map((l) => ogLocale[l]),
+      images: [OG_IMAGE],
+    },
+    twitter: { card: "summary_large_image", title, description, images: [OG_IMAGE.url] },
+    robots: isIndexable ? { index: true, follow: true } : { index: false, follow: false },
+  };
+}

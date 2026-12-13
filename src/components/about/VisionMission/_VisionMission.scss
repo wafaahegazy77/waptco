@@ -1,0 +1,107 @@
+@use "helper" as *;
+
+.vision_section {
+  position: relative;
+  isolation: isolate;
+  padding-block: clamp(64px, 7vw, 96px) clamp(72px, 9vw, 140px);
+  background:
+    linear-gradient(rgba(16, 32, 78, 0.55), rgba(16, 32, 78, 0.55)),
+    url("/images/about/vision-mission-bg.webp") center / cover no-repeat,
+    var(--c-navy-900);
+  color: #fff;
+
+  &__tag {
+    @include eyebrow;
+    font-size: 0.6875rem;
+    display: flex;
+    width: fit-content;
+    align-items: center;
+    gap: 10px;
+    margin: 0 auto clamp(40px, 5vw, 76px);
+    padding: 7px 14px;
+    border-radius: var(--radius-pill);
+    background: rgba(10, 25, 63, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  &__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--c-cyan);
+  }
+  &__grid {
+    display: grid;
+    gap: 20px;
+    max-width: 1040px;
+    margin-inline: auto;
+    @include up($bp-md) {
+      grid-template-columns: 1fr 1fr;
+      gap: 68px;
+    }
+  }
+}
+
+.vm_card {
+  border-radius: var(--radius-lg);
+  padding: 32px 34px 34px;
+  display: flex;
+  flex-direction: column;
+  min-height: 300px;
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    margin: 0 0 32px;
+  }
+  p {
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    margin: 0;
+  }
+  &__icon {
+    display: inline-grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+  }
+  &__meta {
+    margin-top: auto !important;
+    padding-top: 40px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 0.75rem !important;
+    &::before {
+      content: "";
+      width: 40px;
+      height: 1px;
+      background: var(--c-cyan);
+    }
+  }
+
+  &--light {
+    background: #fff;
+    color: var(--c-ink);
+    .vm_card__icon {
+      background: #eef0f8;
+    }
+    .vm_card__meta {
+      color: var(--c-muted);
+    }
+  }
+  &--glass {
+    background: rgba(25, 45, 100, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: #fff;
+    .vm_card__icon {
+      background: rgba(255, 255, 255, 0.14);
+    }
+  }
+}

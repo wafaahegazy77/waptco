@@ -1,0 +1,198 @@
+{
+  "_review": "ترجمة عربية مقترحة — تحتاج اعتماد العميل.",
+  "nodes": [
+    {
+      "id": "getwater",
+      "label": "معالجة المياه",
+      "mark": "GET Water",
+      "logo": {
+        "src": "/images/partners/logos/get-water.webp",
+        "width": 400,
+        "height": 307
+      }
+    },
+    {
+      "id": "gpds",
+      "label": "الطاقة والأتمتة",
+      "mark": "GPDS",
+      "logo": {
+        "src": "/images/partners/logos/gpds.webp",
+        "width": 400,
+        "height": 179
+      }
+    },
+    {
+      "id": "g3c",
+      "label": "العزل والحماية",
+      "mark": "Global Construction",
+      "logo": {
+        "src": "/images/partners/logos/global-construction.webp",
+        "width": 400,
+        "height": 213
+      }
+    }
+  ],
+  "directory": [
+    {
+      "id": "getwater",
+      "number": "01",
+      "name": "GET Water Co. Ltd.",
+      "mark": "GET Water",
+      "logo": {
+        "src": "/images/partners/logos/get-water.webp",
+        "width": 400,
+        "height": 307
+      },
+      "category": "معالجة المياه وتحليتها",
+      "description": "خدمات معالجة المياه وتحليتها عبر أسطول من أنظمة المعالجة المتنقلة.",
+      "href": "https://tamimienergy.com/",
+      "details": [
+        {
+          "label": "القطاع",
+          "value": "معالجة المياه وتحليتها"
+        },
+        {
+          "label": "العلاقة",
+          "value": "إحدى شركات تميمي للطاقة"
+        },
+        {
+          "label": "المجموعة",
+          "value": "تميمي للطاقة"
+        },
+        {
+          "label": "المقر",
+          "value": "المملكة العربية السعودية"
+        }
+      ]
+    },
+    {
+      "id": "gpds",
+      "number": "02",
+      "name": "Gulf Power Distribution Systems Factory (GPDS)",
+      "mark": "GPDS",
+      "logo": {
+        "src": "/images/partners/logos/gpds.webp",
+        "width": 400,
+        "height": 179
+      },
+      "category": "توزيع الطاقة والأتمتة",
+      "description": "تصميم وتصنيع وتركيب لوحات التحكم الكهربائية وأنظمة توزيع الطاقة وحلول الأتمتة.",
+      "href": "https://tamimienergy.com/",
+      "details": [
+        {
+          "label": "القطاع",
+          "value": "توزيع الطاقة والأتمتة"
+        },
+        {
+          "label": "العلاقة",
+          "value": "إحدى شركات تميمي للطاقة"
+        },
+        {
+          "label": "المجموعة",
+          "value": "تميمي للطاقة"
+        },
+        {
+          "label": "المقر",
+          "value": "المملكة العربية السعودية"
+        }
+      ]
+    },
+    {
+      "id": "g3c",
+      "number": "03",
+      "name": "Global Construction Contracting Company (G3C)",
+      "mark": "Global Construction",
+      "logo": {
+        "src": "/images/partners/logos/global-construction.webp",
+        "width": 400,
+        "height": 213
+      },
+      "category": "العزل الحراري والمائي والحماية من الحريق",
+      "description": "خدمات العزل الحراري والعزل المائي والحماية من الحريق، وهي شركة معتمدة لدى أرامكو ضمن نظام GBS.",
+      "href": "https://tamimienergy.com/",
+      "details": [
+        {
+          "label": "القطاع",
+          "value": "العزل الحراري والمائي والحماية من الحريق"
+        },
+        {
+          "label": "العلاقة",
+          "value": "مشروع مشترك مع تميمي للطاقة"
+        },
+        {
+          "label": "المجموعة",
+          "value": "تميمي للطاقة"
+        },
+        {
+          "label": "المقر",
+          "value": "المملكة العربية السعودية"
+        }
+      ]
+    }
+  ],
+  "categories": [
+    {
+      "id": "c1",
+      "icon": "membrane",
+      "title": "الترشيح بالأغشية",
+      "body": "أنظمة الترشيح الفائق والنانوي والتناضح العكسي لإنتاج مياه الشرب ومياه العمليات."
+    },
+    {
+      "id": "c2",
+      "icon": "dots",
+      "title": "المعالجة الكيميائية",
+      "body": "التخثير والتلبيد والتعقيم وجرعات الكيماويات المتخصصة مع التحكم الآلي."
+    },
+    {
+      "id": "c3",
+      "icon": "target",
+      "title": "المعالجة البيولوجية",
+      "body": "الحمأة المنشطة وMBBR وMBR وتقنيات إزالة المغذيات للمياه البلدية والصناعية المصرّفة."
+    },
+    {
+      "id": "c4",
+      "icon": "wave",
+      "title": "المراقبة والتحكم",
+      "body": "الحساسات والقياس عن بُعد وأنظمة SCADA ومنصات البيانات للامتثال والكفاءة اللحظية."
+    }
+  ],
+  "profileFields": [
+    {
+      "id": "f1",
+      "letter": "أ",
+      "title": "اسم الشريك",
+      "body": "اسم الشركة كما يعتمده الشريك"
+    },
+    {
+      "id": "f2",
+      "letter": "ب",
+      "title": "نوع العلاقة",
+      "body": "مؤكَّد في تفويض موقّع وساري"
+    },
+    {
+      "id": "f3",
+      "letter": "ج",
+      "title": "فئة التقنية",
+      "body": "فئة الحلول التي يغطيها الشريك"
+    },
+    {
+      "id": "f4",
+      "letter": "د",
+      "title": "النطاق الجغرافي",
+      "body": "المنطقة، فقط عند الطلب وبعد التحقق"
+    },
+    {
+      "id": "f5",
+      "letter": "ه",
+      "title": "أصول العلامة المعتمدة",
+      "body": "لا يُستخدم الشعار إلا بإذن كتابي"
+    },
+    {
+      "id": "f6",
+      "letter": "و",
+      "title": "المعلومات الفنية المتاحة",
+      "body": "وصف واقعي ومواد معتمدة"
+    }
+  ],
+  "_source": "Companies, sectors and descriptions paraphrased from the official Tamimi Energy site (https://tamimienergy.com/), 2026-11-12. Logo files supplied by Inspire Studio (client assets), 2026-11-12."
+}

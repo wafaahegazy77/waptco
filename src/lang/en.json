@@ -1,0 +1,485 @@
+{
+  "Meta": {
+    "title": "WAPTCO — Water & Process Technologies Company",
+    "description": "WAPTCO brings together water treatment technologies, industrial and potable-water treatment chemicals, and responsive technical support across Saudi Arabia."
+  },
+  "Common": {
+    "skipToContent": "Skip to content",
+    "brandName": "WAPTCO",
+    "logoAlt": "WAPTCO — A Tamimi Energy Company",
+    "requestEnquiry": "Request an Enquiry",
+    "pendingContent": "Content pending client approval.",
+    "opensSection": "Go to section",
+    "comingSoon": "Link pending",
+    "home": "Home",
+    "breadcrumbLabel": "Breadcrumb",
+    "fileNotSupplied": "File not yet supplied",
+    "close": "Close"
+  },
+  "Navbar": {
+    "ariaLabel": "Main navigation",
+    "home": "Home",
+    "about": "About",
+    "solutions": "Solutions",
+    "industries": "Industries & Applications",
+    "contact": "Contact",
+    "cta": "Request an Enquiry",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "switchLanguage": "عربي",
+    "switchLanguageLabel": "Switch to Arabic",
+    "mega": {
+      "eyebrow": "Solutions",
+      "title": "<b>Three connected</b> capabilities.",
+      "body": "Technology access, treatment chemical supply and technical support for water and process requirements.",
+      "overview": "View overview",
+      "toggle": "Show Solutions menu",
+      "regionLabel": "Solutions menu",
+      "related": "Related",
+      "relatedLinks": {
+        "partners": "Partners & technologies",
+        "resources": "Technical resources"
+      },
+      "cards": {
+        "technologies": {
+          "title": "Water Treatment Technologies",
+          "kicker": "Core Systems"
+        },
+        "chemicals": {
+          "title": "Treatment Chemical Supply",
+          "kicker": "Chemical Programme"
+        },
+        "support": {
+          "title": "Technical Support",
+          "kicker": "Lifecycle Services"
+        }
+      }
+    }
+  },
+  "Hero": {
+    "eyebrowA": "Water & Process Technologies",
+    "eyebrowB": "Saudi Arabia",
+    "title": "<b>Water Treatment Technologies.</b> Chemical Supply. <b>Technical Support.</b>",
+    "lead": "WAPTCO brings together access to water treatment technologies, industrial and potable-water treatment chemical supply, and responsive technical support to serve water and process requirements across Saudi Arabia.",
+    "primaryCta": "Explore Capabilities",
+    "secondaryCta": "About WAPTCO",
+    "imageAlt": "A wave of clear water curving over an industrial water treatment facility",
+    "videoPause": "Pause background video",
+    "videoPlay": "Play background video",
+    "slider": {
+      "region": "Highlights",
+      "slide": "{n} of {total}",
+      "goTo": "Go to slide {n}",
+      "prev": "Previous slide",
+      "next": "Next slide",
+      "pause": "Pause slideshow",
+      "play": "Play slideshow"
+    }
+  },
+  "Marquee": {
+    "ariaLabel": "WAPTCO focus areas",
+    "pause": "Pause animation",
+    "play": "Play animation"
+  },
+  "About": {
+    "tag": "About WAPTCO",
+    "title": "<b>Supporting Water Treatment Needs with</b> Technology and Service.",
+    "missionLabel": "Mission Focus",
+    "missionBody": "Delivering integrated water treatment technologies with dependable chemical supply chains and responsive technical support across the Kingdom.",
+    "imageAlt": "Two Saudi laboratory specialists examining water samples",
+    "body": "WAPTCO (Water & Process Technologies Company) operates as part of the Tamimi Energy ecosystem, combining international technology partnerships with local expertise to serve diverse sectors. Our approach centers on understanding precise operational requirements and delivering solutions that ensure continuity and compliance.",
+    "stepsLabel": "Our approach",
+    "discover": "Discover WAPTCO"
+  },
+  "Capabilities": {
+    "tag": "Our Core Areas",
+    "title": "<b>Three Connected</b> Capabilities.",
+    "body": "Not silos. One integrated loop — technology to select, chemistry to sustain, support to guarantee.",
+    "carouselLabel": "Core capabilities",
+    "prev": "Previous capability",
+    "next": "Next capability",
+    "cardLink": "View details"
+  },
+  "Why": {
+    "tag": "Our Core Areas",
+    "title": "<b>The Right Technology.</b><br></br><b>The Right</b> Supply Support.",
+    "commitmentLabel": "Corporate Commitment",
+    "commitmentBody": "We combine global technology access with Saudi operational understanding — ensuring compliance, continuity and measurable efficiency gains for our clients.",
+    "statsLabel": "Key figures"
+  },
+  "Industries": {
+    "tag": "Industries & Applications",
+    "title": "<b>Built Around Real Water</b><br></br><b>and</b> Process Requirements",
+    "intro": "Water treatment requirements vary by feed-water quality, operating conditions, target specifications and process needs.",
+    "tabsLabel": "Application areas"
+  },
+  "Compliance": {
+    "tag": "Compliance-Oriented Approach",
+    "title": "<b>A Responsible Approach to</b> Water Treatment",
+    "body": "WAPTCO's mission emphasises safe and compliant solutions, local expertise and customer satisfaction.",
+    "imageAlt": "Chemical drums and storage tanks at a treatment facility",
+    "cta": "Request Product Documentation"
+  },
+  "Ecosystem": {
+    "tag": "Compliance-Oriented Approach",
+    "title": "<b>Part of the Tamimi Energy</b><br></br>Business Ecosystem",
+    "body": "WAPTCO is presented as part of Tamimi Energy Holding, connecting its specialised water and process focus with a wider Saudi industrial business ecosystem.",
+    "logoCaption": "Water & Process Technologies Co.",
+    "watermark": "TAMIMI ENERGY"
+  },
+  "Contact": {
+    "tag": "Contact",
+    "title": "<b>Let's Discuss</b><br></br><b>Your Water Treatment</b><br></br>Requirements.",
+    "body": "Tell us about your water or process application, required products, available specifications and project location. Our team can direct your enquiry to the relevant commercial or technical contact.",
+    "primaryCta": "Request an Enquiry",
+    "secondaryCta": "Contact WAPTCO",
+    "officeLabel": "Head Office",
+    "officeLine1": "Jubail Industrial Area",
+    "officeLine2": "Saudi Arabia",
+    "hoursLabel": "Business Hours",
+    "hoursLine1": "Sun – Thu: 8AM – 6PM",
+    "hoursLine2": "AST (GMT+3)",
+    "imageAlt": "Planet Earth wrapped in a swirl of clear water",
+    "badgeTitle": "Global Technologies, Saudi Delivery",
+    "badgeBody": "Operational coverage across Kingdom regions"
+  },
+  "Footer": {
+    "tagline1": "WAPTCO — Water & Process Technologies Company.",
+    "tagline2": "Water Treatment Technologies | Treatment Chemicals | Technical Support.",
+    "socialLabel": "Social media",
+    "company": "Company",
+    "solutions": "Solutions",
+    "enquiries": "Enquiries",
+    "links": {
+      "home": "Home",
+      "about": "About",
+      "solutions": "Solutions",
+      "technicalSupport": "Technical Support",
+      "contact": "Contact",
+      "waterTech": "Water Treatment Technologies",
+      "chemicals": "Treatment Chemicals",
+      "support": "Technical Support",
+      "industries": "Industries & Applications",
+      "partners": "Partners & Technologies",
+      "resources": "Technical Resources"
+    },
+    "enquiriesBody": "For product documentation, technical consultation or project assessment, please submit an enquiry.",
+    "cta": "Request an Enquiry",
+    "copyright": "© 2026 Water & Process Technologies Company, a Tamimi Energy company. All rights reserved.",
+    "privacy": "Privacy Notice (pending)",
+    "terms": "Terms of Use (pending)",
+    "credit": "Designed & developed by",
+    "creditName": "Inspire Studio"
+  },
+  "AboutPage": {
+    "meta": {
+      "title": "About WAPTCO — Water & Process Technologies Company",
+      "description": "WAPTCO is a Saudi business associated with Tamimi Energy Holding, focused on water treatment technology, treatment chemicals and technical services."
+    },
+    "hero": {
+      "crumb": "About WAPTCO",
+      "tag": "About us",
+      "title": "<b>Focused on Water Treatment Technologies</b> and Practical Customer Support.",
+      "imageAlt": "Two Saudi laboratory specialists examining water samples"
+    },
+    "overview": {
+      "tag": "Company overview",
+      "body": "<strong>Water & Process Technologies Company (WAPTCO)</strong><ink>is a Saudi business associated with Tamimi Energy Holding. Its stated focus is water treatment technology, industrial and potable-water treatment chemicals</ink> <muted>and technical services. WAPTCO aims to support customers seeking reliable supply options and assistance matched to their operating requirements.</muted>"
+    },
+    "visionMission": {
+      "tag": "Vision & Mission",
+      "visionLabel": "Vision",
+      "visionBody": "To be a distinguished choice in Saudi Arabia for water treatment technologies, industrial and potable-water treatment chemicals, and related technical services.",
+      "missionLabel": "Mission",
+      "missionBody": "To provide and support innovative water treatment solutions across Saudi Arabia in a safe and compliant manner, drawing on the skills of an experienced local team, pursuing customer satisfaction, and contributing positively to the community.",
+      "meta": "Since 2011 • Kingdom-wide"
+    },
+    "why": {
+      "tag": "Why WAPTCO",
+      "title": "<b>Built for Saudi water</b><br></br>challenges."
+    },
+    "group": {
+      "tag": "Group relationship",
+      "title": "<b>Part of the Tamimi Energy</b><br></br>Business Ecosystem",
+      "body": "WAPTCO is presented as part of Tamimi Energy Holding, connecting its specialised water and process focus with a wider Saudi industrial and business ecosystem.",
+      "groupLabel": "Group",
+      "groupName": "Tamimi Energy Holding",
+      "companyName": "Water & Process Technologies Company"
+    }
+  },
+  "SolutionsPage": {
+    "meta": {
+      "title": "Solutions — Water Treatment Technologies & Chemicals | WAPTCO",
+      "description": "WAPTCO brings together access to relevant water treatment technologies, industrial and potable-water treatment chemicals, and technical support."
+    },
+    "hero": {
+      "crumb": "Solutions",
+      "title": "<b>Water Treatment Technologies,</b> Chemicals and Technical Support.",
+      "lead": "Treatment needs differ from one installation to another. WAPTCO's stated offering brings together access to relevant technologies, industrial and potable-water treatment chemicals, and technical support."
+    },
+    "framework": {
+      "tag": "Process Framework",
+      "title": "<b>Selection Based on</b><br></br>Your Requirements.",
+      "body": "Product and service selection should be based on the specific process, water quality, documentation and operating requirements.",
+      "requirements": "Your requirements",
+      "caption": "Which part of the WAPTCO offering relates to each requirement",
+      "yes": "Applies",
+      "no": "Does not apply",
+      "note": "The WAPTCO offering: water treatment technologies, treatment chemicals and technical support."
+    },
+    "technologies": {
+      "chip": "Closed Loop System",
+      "kicker": "Core Systems",
+      "title": "Water Treatment Technologies",
+      "body": "From pre-treatment to polishing, we design integrated technology trains that meet your water quality targets with maximum reliability and minimum lifecycle cost.",
+      "noteLabel": "Note:",
+      "note": "Selection based on feed water analysis, capacity, and regulatory discharge limits. Pilot trials available.",
+      "chipsLabel": "Technology types",
+      "cta": "View Technologies",
+      "imageAlt": "A wave of clear water curving over a water treatment facility"
+    },
+    "chemicals": {
+      "kicker": "Chemical Programme",
+      "title": "Industrial <em>Chemicals</em>",
+      "body": "High-performance formulations engineered for scale inhibition, corrosion control, biological growth prevention, and process optimization. Manufactured to ISO 9001 with full batch traceability.",
+      "ctaPrimary": "Browse Catalogue",
+      "ctaSecondary": "MSDS Library",
+      "specTitle": "Dosing Skid • 400L",
+      "specBody": "Auto proportional control",
+      "imageAlt": "Aerial view of a coastal water treatment plant at dusk"
+    },
+    "support": {
+      "kicker": "Lifecycle Services",
+      "title": "Technical Support",
+      "body": "Our field engineers and process chemists stay with you from commissioning through optimization — ensuring uptime, compliance, and chemical efficiency.",
+      "cta": "Schedule Technical Review",
+      "imageAlt": "Two Saudi laboratory specialists examining water samples"
+    },
+    "catalogue": {
+      "tag": "Catalogue",
+      "title": "<b>Catalogue</b> Information",
+      "body": "Chemical information is reviewed per product and confirmed for each enquiry, for industrial and potable-water applications.",
+      "imageAlt": "Chemical drums and storage tanks at a treatment facility",
+      "cta": "Request Product Documentation",
+      "caption": "Chemical catalogue categories and availability",
+      "colCategory": "Category",
+      "colFamilies": "Chemical Families",
+      "colAvailability": "Availability",
+      "status": {
+        "on_enquiry": "On enquiry",
+        "in_stock": "In stock",
+        "custom": "Custom"
+      },
+      "sdsNote": "* Safety data sheets available on request"
+    },
+    "contact": {
+      "tag": "Contact",
+      "title": "<b>Submit a Technical</b><br></br>Enquiry",
+      "body": "Tell us about your water or process application, required products, available specifications and project location. Our team can direct your enquiry to the relevant commercial or technical contact.",
+      "primaryCta": "Submit a Technical Enquiry",
+      "secondaryCta": "About WAPTCO",
+      "imageAlt": "Planet Earth wrapped in a swirl of clear water"
+    }
+  },
+  "CtaBanner": {
+    "title": "<b>Discuss Your</b> Application",
+    "body": "Tell us about your water or process application, required products, available specifications and project location. Our team can direct your enquiry to the relevant commercial or technical contact.",
+    "cta": "Discuss your application"
+  },
+  "IndustriesPage": {
+    "meta": {
+      "title": "Industries & Applications — WAPTCO",
+      "description": "Supporting industrial and potable-water treatment needs: industrial, potable and process water applications."
+    },
+    "hero": {
+      "crumb": "Industries & applications",
+      "tag": "Industries & applications",
+      "title": "<b>Supporting Industrial and Potable‑Water</b> Treatment Needs.",
+      "cta": "Explore applications"
+    },
+    "factors": {
+      "intro": "Water treatment requirements vary by"
+    },
+    "applications": {
+      "label": "Application areas"
+    },
+    "discovery": {
+      "tag": "Discovery",
+      "title": "<b>Understanding Your</b><br></br>Application Requirements.",
+      "body": "Four questions help describe an application clearly. They are useful to consider before you get in touch; they are not separate services.",
+      "explore": "Explore"
+    },
+    "capabilities": {
+      "tag": "Industries & Applications",
+      "title": "<b>Explore WAPTCO's</b><br></br>Capabilities",
+      "intro": "Modular platforms, smart chemistry and lifecycle support — designed to scale from pilot to enterprise.",
+      "more": "View solutions"
+    }
+  },
+  "PartnersPage": {
+    "meta": {
+      "title": "Partners & Technologies — WAPTCO",
+      "description": "How WAPTCO connects water treatment requirements with technology expertise, and how approved partner profiles will be published."
+    },
+    "hero": {
+      "crumb": "Partners & technologies",
+      "tag": "Partners & technologies",
+      "title": "<b>Connecting Water Treatment Requirements with</b> Technology Expertise.",
+      "lead": "WAPTCO brings together access to water treatment technologies, industrial and potable-water treatment chemical supply, and responsive technical support to serve water and process requirements across Saudi Arabia.",
+      "diagramLabel": "Diagram: three Tamimi Energy group companies connected to WAPTCO"
+    },
+    "relationships": {
+      "kicker": "Technology relationships",
+      "title": "<b>WAPTCO's supplied company profile highlights</b> global technology",
+      "body": "Unlike open directories, WAPTCO requires evidence of installation, reference operation and service capability before a partner profile is published. The result is a curated network where each technology claim is traceable.",
+      "cta": "Water Treatment Technologies",
+      "chip": "Global plant deployment",
+      "imageAlt": "Coastal water treatment plant at sunset"
+    },
+    "directory": {
+      "title": "<b>Tamimi Energy</b><br></br>Group Companies.",
+      "intro": "Companies within the Tamimi Energy group whose activities connect with WAPTCO's water and process focus. Select a company to see its profile.",
+      "listLabel": "Tamimi Energy group companies",
+      "viewProfile": "View on tamimienergy.com",
+      "notSet": "To be confirmed",
+      "galleryLabel": "Reference images",
+      "sourceNote": "Company information from the Tamimi Energy group website."
+    },
+    "categories": {
+      "tag": "Our Core Areas",
+      "title": "<b>Illustrative Technology</b><br></br>Categories",
+      "intro": "Example groupings that show how technologies could be organised. They are illustrative only and are not confirmed WAPTCO offerings."
+    },
+    "profile": {
+      "tag": "Partner Profile",
+      "title": "<b>What an Approved</b><br></br>Profile Will Show",
+      "body": "Only partners with a current signed authorisation and permitted logo use will be published. Each profile will hold the information below, and nothing that has not been verified.",
+      "evidence": "Evidence required",
+      "imageAlt": "Chemical drums and storage tanks at a treatment facility"
+    }
+  },
+  "ResourcesPage": {
+    "meta": {
+      "title": "Technical Information & Resources — WAPTCO",
+      "description": "WAPTCO's resource library: company information, product literature, technical data sheets, safety documentation and technical publications (sample entries)."
+    },
+    "hero": {
+      "crumb": "Resources",
+      "tag": "Resources",
+      "title": "<b>Technical Information</b> & Resources",
+      "lead": "WAPTCO brings together access to water treatment technologies, industrial and potable-water treatment chemical supply, and responsive technical support to serve water and process requirements across Saudi Arabia.",
+      "ctaPrimary": "Browse the library",
+      "ctaSecondary": "Request Product Documentation",
+      "docs": {
+        "presentation": {
+          "kicker": "Company Information",
+          "title": "Corporate Presentation"
+        },
+        "brochure": {
+          "kicker": "Product Literature",
+          "title": "Product Brochure"
+        },
+        "profile": {
+          "kicker": "Company Information",
+          "title": "Company Profile"
+        }
+      }
+    },
+    "library": {
+      "categoriesTitle": "<b>Library</b><br></br>categories",
+      "categoriesIntro": "The library is organised into five intended categories. Each currently holds sample entries only. Select a category to filter the library.",
+      "libraryTitle": "<b>Sample</b><br></br>Resource Library",
+      "libraryIntro": "Search and filter the sample entries. Files marked \"Sample file available\" are watermarked placeholders with no technical content. The other entries have no file attached.",
+      "entries": "entries",
+      "entry": "entry",
+      "view": "View",
+      "search": "Search by title",
+      "searchLabel": "Search resources by title",
+      "all": "All",
+      "filtersLabel": "Filter by category",
+      "countTemplate": "{shown} of {total} sample resources",
+      "pages": "pages",
+      "page": "page",
+      "sampleAvailable": "Sample file available",
+      "noFile": "No file — demonstration entry",
+      "preview": "Preview",
+      "download": "Download",
+      "downloadSample": "Download sample",
+      "empty": "No sample resources match your search.",
+      "dialogNote": "The sample file for this entry has not been supplied yet. It will be available here once WAPTCO provides it."
+    }
+  },
+  "ContactPage": {
+    "meta": {
+      "title": "Contact WAPTCO — Submit an Enquiry",
+      "description": "Share your water treatment technology, chemical supply or technical support requirements so your enquiry can be directed to the appropriate team."
+    },
+    "hero": {
+      "crumb": "Contact",
+      "tag": "Contact",
+      "title": "<b>Tell Us What Your</b><br></br>Process Requires.",
+      "lead": "Whether you are enquiring about treatment technologies, chemical supply or technical assistance, please share your requirements so that your enquiry can be directed to the appropriate team.",
+      "stepsLabel": "How the enquiry works",
+      "step1": "Choose what your enquiry is about",
+      "step2": "Add your details and requirement",
+      "step3": "Add technical details if you have them"
+    },
+    "form": {
+      "step1": "What is your enquiry about?",
+      "step2": "Your details",
+      "step3": "Your requirement",
+      "typesLegend": "Enquiry type",
+      "types": {
+        "technologies": {
+          "title": "Water Treatment Technologies",
+          "body": "Access to technologies for your application"
+        },
+        "chemicals": {
+          "title": "Treatment Chemical Supply",
+          "body": "Industrial and specialty treatment chemicals"
+        },
+        "support": {
+          "title": "Technical Support",
+          "body": "Product and technology enquiries"
+        },
+        "general": {
+          "title": "General Enquiry",
+          "body": "Anything else about WAPTCO"
+        }
+      },
+      "fullName": "Full name",
+      "organisation": "Organisation",
+      "email": "Business email",
+      "emailHint": "For example name@company.com",
+      "phone": "Telephone",
+      "phoneHint": "Include the country code, for example +966",
+      "optional": "(optional)",
+      "location": "Country / City",
+      "message": "Message",
+      "messageHint": "Describe your application and what you need.",
+      "techTitle": "Add technical details",
+      "techBody": "Optional. Helps the team review your enquiry.",
+      "techField": "Technical details",
+      "privacyTitle": "Privacy notice",
+      "privacyBody": "[Placeholder: WAPTCO's approved privacy notice and data-processing wording will appear here before launch.]",
+      "submit": "Send Enquiry",
+      "sending": "Sending…",
+      "summaryKicker": "Your enquiry",
+      "progress": "{done} of {total} required fields complete",
+      "nextTitle": "What happens next",
+      "nextBody": "Your enquiry is directed to the relevant commercial or technical contact.",
+      "contactTitle": "Contact details",
+      "contactBody": "Official email, phone and office address will be published once confirmed by WAPTCO.",
+      "urgentTitle": "Need urgent support?",
+      "urgentBody": "For operational emergencies, please contact your existing WAPTCO service representative.",
+      "errorRequired": "This field is required.",
+      "errorEmail": "Enter a valid email address, for example name@company.com.",
+      "errorSummary": "Please complete the highlighted fields.",
+      "errorServer": "Your enquiry could not be submitted. Please try again.",
+      "successTitle": "Thank you — your enquiry has been received.",
+      "successBody": "It will be directed to the relevant commercial or technical contact.",
+      "demoNotice": "Demo mode: no enquiry service is connected yet, so this message was validated but not sent anywhere.",
+      "another": "Submit another enquiry"
+    }
+  }
+}

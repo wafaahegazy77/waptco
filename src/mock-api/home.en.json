@@ -1,0 +1,230 @@
+{
+  "marquee": [
+    {
+      "id": "industrial",
+      "label": "Industrial",
+      "emphasis": false
+    },
+    {
+      "id": "potable",
+      "label": "Potable",
+      "emphasis": true
+    },
+    {
+      "id": "process",
+      "label": "Process",
+      "emphasis": false
+    },
+    {
+      "id": "technology",
+      "label": "Technology",
+      "emphasis": true
+    },
+    {
+      "id": "chemical",
+      "label": "Chemical",
+      "emphasis": false
+    },
+    {
+      "id": "support",
+      "label": "Support",
+      "emphasis": true
+    }
+  ],
+  "approach": [
+    {
+      "id": "requirements",
+      "numeral": "i",
+      "title": "Understanding customer requirements",
+      "body": "Detailed assessment of water characteristics, process constraints, and operational objectives to define performance criteria."
+    },
+    {
+      "id": "solutions",
+      "numeral": "ii",
+      "title": "Selecting appropriate solutions",
+      "body": "Matching global technologies and chemical formulations to local conditions, ensuring optimal performance and cost-effectiveness."
+    },
+    {
+      "id": "communication",
+      "numeral": "iii",
+      "title": "Maintaining responsive communication",
+      "body": "Continuous technical support, monitoring, and supply chain coordination to ensure uninterrupted operations."
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "technology",
+      "tag": "Tech",
+      "number": "01",
+      "title": "Water Treatment Technologies",
+      "body": "We evaluate membrane, media, ion-exchange and thermal options against your water matrix, footprint and OPEX. No brand bias — only fit-for-purpose.",
+      "chips": [
+        "Specs",
+        "SOPs"
+      ],
+      "image": {
+        "src": "/images/home/capabilities/card-technology.webp",
+        "alt": "Aerial view of a coastal water treatment plant at sunset",
+        "width": 900,
+        "height": 986
+      },
+      "href": "/solutions#technologies"
+    },
+    {
+      "id": "chemical",
+      "tag": "Chemical",
+      "number": "02",
+      "title": "Treatment Chemical Supply",
+      "body": "Specialty antiscalants, coagulants, corrosion inhibitors and biocides. Formulated for Saudi feed waters, delivered with dosing expertise.",
+      "chips": [
+        "Specs",
+        "SOPs"
+      ],
+      "image": {
+        "src": "/images/home/capabilities/card-chemical.webp",
+        "alt": "Blue chemical drums and storage tanks at a treatment facility",
+        "width": 900,
+        "height": 986
+      },
+      "href": "/solutions#chemicals"
+    }
+  ],
+  "stats": [
+    {
+      "id": "uptime",
+      "value": "99.7%",
+      "label": "Uptime",
+      "needsConfirmation": true
+    },
+    {
+      "id": "support",
+      "value": "24/7",
+      "label": "Support",
+      "needsConfirmation": true
+    },
+    {
+      "id": "coverage",
+      "value": "KSA",
+      "label": "Coverage",
+      "needsConfirmation": false
+    }
+  ],
+  "values": [
+    {
+      "id": "partnerships",
+      "number": "01",
+      "title": "Global Partnerships, Local Execution",
+      "body": "Alliances with international technology leaders paired with Saudi-based project management and supply chain execution for rapid deployment and sustained performance."
+    },
+    {
+      "id": "integrated",
+      "number": "02",
+      "title": "Integrated Supply & Technical Model",
+      "body": "Single accountability across technology selection, chemical supply and technical service — reducing complexity and ensuring operational continuity."
+    },
+    {
+      "id": "compliance",
+      "number": "03",
+      "title": "Compliance & Sustainability Focus",
+      "body": "Solutions designed to meet Saudi regulatory requirements and environmental standards, with emphasis on resource efficiency and responsible water stewardship."
+    }
+  ],
+  "industries": [
+    {
+      "id": "industrial",
+      "label": "Industrial Water Treatment",
+      "title": "Industrial Water Treatment",
+      "body": null,
+      "image": {
+        "src": "/images/home/industries/industries-poster.webp",
+        "srcMobile": "/images/home/industries/industries-poster-mobile.webp",
+        "alt": "Panoramic view of a water treatment plant on the Saudi coast at sunset",
+        "width": 1280,
+        "height": 720
+      }
+    },
+    {
+      "id": "potable",
+      "label": "Potable-Water Treatment",
+      "title": "Potable-Water Treatment",
+      "body": "Focus area includes treatment processes intended to support potable water quality objectives as defined by applicable standards and client specifications. Configurations are described as adaptable to source water characteristics.",
+      "image": {
+        "src": "/images/home/industries/industries-poster.webp",
+        "srcMobile": "/images/home/industries/industries-poster-mobile.webp",
+        "alt": "Panoramic view of a water treatment plant on the Saudi coast at sunset",
+        "width": 1280,
+        "height": 720
+      }
+    },
+    {
+      "id": "process",
+      "label": "Process Water Applications",
+      "title": "Process Water Applications",
+      "body": null,
+      "image": {
+        "src": "/images/home/industries/industries-poster.webp",
+        "srcMobile": "/images/home/industries/industries-poster-mobile.webp",
+        "alt": "Panoramic view of a water treatment plant on the Saudi coast at sunset",
+        "width": 1280,
+        "height": 720
+      }
+    }
+  ],
+  "defaultIndustryId": "potable",
+  "compliance": [
+    {
+      "id": "safety",
+      "letter": "A",
+      "title": "Safety Data & Handling",
+      "body": "Full SDS, handling SOPs, PPE matrices and storage compatibility charts for every product supplied. Arabic translations available. Training included on first delivery.",
+      "chips": [
+        "PDF",
+        "AR/EN"
+      ]
+    },
+    {
+      "id": "specs",
+      "letter": "B",
+      "title": "Technical specifications",
+      "body": "Full SDS, handling SOPs, PPE matrices and storage compatibility charts for every product supplied. Arabic translations available. Training included on first delivery.",
+      "chips": [
+        "PDF",
+        "AR/EN"
+      ]
+    },
+    {
+      "id": "requirements",
+      "letter": "C",
+      "title": "Applicable requirements",
+      "body": "Full SDS, handling SOPs, PPE matrices and storage compatibility charts for every product supplied. Arabic translations available. Training included on first delivery.",
+      "chips": [
+        "PDF",
+        "AR/EN"
+      ]
+    },
+    {
+      "id": "regulatory",
+      "letter": "D",
+      "title": "Regulatory Alignment",
+      "body": "Full SDS, handling SOPs, PPE matrices and storage compatibility charts for every product supplied. Arabic translations available. Training included on first delivery.",
+      "chips": [
+        "PDF",
+        "AR/EN"
+      ]
+    }
+  ],
+  "ecosystem": {
+    "left": {
+      "id": "group",
+      "eyebrow": "Group Capability",
+      "title": "Energy & Industrial Infrastructure",
+      "body": "Shared resources, logistics network and project delivery frameworks that enhance WAPTCO execution capacity."
+    },
+    "right": {
+      "id": "client",
+      "eyebrow": "Client Benefit",
+      "title": "Integrated Service & Local Presence",
+      "body": "Clients benefit from unified procurement, local inventory and coordinated technical support within group ecosystem."
+    }
+  }
+}

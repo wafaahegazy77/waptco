@@ -1,0 +1,110 @@
+// ---------------------------------------------------------------------------
+// Scroll choreography (driven by <MotionDirector>, which adds `.is_in`).
+// Start-states only exist under `html.mo` (set before paint when motion is allowed),
+// so no-JS / reduced-motion users always get the finished layout.
+// ---------------------------------------------------------------------------
+
+:root {
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+$mo-auto-title: "main h2[class*='title']:not(.intro_motion *):not([class*='hero'] *):not(.lib_title)";
+
+html.mo {
+  // ---- automatic: section tag pill (wipes open from the reading start) ----
+  main .section_tag:not(.intro_motion *):not([class*="hero"] *) {
+    transition:
+      clip-path 0.9s var(--ease-expo),
+      opacity 0.5s;
+    &:not(.is_in) {
+      opacity: 0;
+      clip-path: inset(0 98% 0 0 round 999px);
+    }
+    &.is_in {
+      clip-path: inset(0 0 0 0 round 999px);
+    }
+  }
+  &[dir="rtl"] main .section_tag:not(.intro_motion *):not([class*="hero"] *):not(.is_in) {
+    clip-path: inset(0 0 0 98% round 999px);
+  }
+
+  // ---- automatic: section titles rise out of a mask ----
+  #{$mo-auto-title} {
+    transition:
+      clip-path 1.15s var(--ease-expo) 0.08s,
+      transform 1.15s var(--ease-expo) 0.08s,
+      opacity 0.6s 0.08s;
+    &:not(.is_in) {
+      opacity: 0;
+      transform: translateY(0.45em);
+      clip-path: inset(0 -10% 97% -10%);
+    }
+    &.is_in {
+      clip-path: inset(-20% -10% -30% -10%);
+    }
+    + p {
+      transition:
+        opacity 0.9s var(--ease-out) 0.28s,
+        transform 0.9s var(--ease-out) 0.28s,
+        filter 0.9s var(--ease-out) 0.28s;
+      &:not(.is_in) {
+        opacity: 0;
+        transform: translateY(18px);
+        filter: blur(6px);
+      }
+    }
+  }
+
+  // ---- explicit: generic rise ----
+  [data-reveal="up"] {
+    transition:
+      opacity 0.9s var(--ease-out),
+      transform 1s var(--ease-expo),
+      filter 0.9s var(--ease-out);
+    transition-delay: var(--d, 0s);
+    &:not(.is_in) {
+      opacity: 0;
+      transform: translateY(40px);
+      filter: blur(8px);
+    }
+  }
+
+  // ---- explicit: staggered children ----
+  [data-reveal="stagger"] > * {
+    transition:
+      opacity 0.8s var(--ease-out),
+      transform 1s var(--ease-expo),
+      filter 0.8s var(--ease-out);
+    transition-delay: calc(var(--i, 0) * 0.09s + var(--d, 0s));
+  }
+  [data-reveal="stagger"]:not(.is_in) > * {
+    opacity: 0;
+    transform: translateY(34px);
+    filter: blur(6px);
+  }
+
+  // ---- explicit: media curtain + settle ----
+  [data-reveal="media"] {
+    transition: clip-path 1.3s var(--ease-expo) var(--d, 0s);
+    img,
+    video {
+      transition: transform 1.8s var(--ease-expo) var(--d, 0s);
+    }
+    &:not(.is_in) {
+      clip-path: inset(14% 10% 14% 10% round 28px);
+      img,
+      video {
+        transform: scale(1.22);
+      }
+    }
+    &.is_in {
+      clip-path: inset(0 0 0 0 round 0);
+    }
+  }
+}
+
+.count_up__live {
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,84 @@
+// ==========================================================================
+// WAPTCO — design tokens & mixins (sampled from the approved Home PDF)
+// Import in every section partial:  @use "helper" as *;
+// ==========================================================================
+
+// Breakpoints (Bootstrap 5 defaults)
+$bp-sm: 576px;
+$bp-md: 768px;
+$bp-lg: 992px;
+$bp-xl: 1200px;
+$bp-xxl: 1400px;
+
+@mixin up($bp) {
+  @media (min-width: $bp) {
+    @content;
+  }
+}
+@mixin down($bp) {
+  @media (max-width: ($bp - 0.02px)) {
+    @content;
+  }
+}
+@mixin motion-ok {
+  @media (prefers-reduced-motion: no-preference) {
+    @content;
+  }
+}
+@mixin hover {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      @content;
+    }
+  }
+}
+@mixin focus-ring($color: var(--c-cyan)) {
+  &:focus-visible {
+    outline: 2px solid $color;
+    outline-offset: 3px;
+  }
+}
+
+// Section vertical rhythm
+@mixin section-pad($top: 120px, $bottom: 120px) {
+  padding-block: clamp(64px, 8vw, #{$top}) clamp(64px, 8vw, #{$bottom});
+}
+
+// Shared heading style: <b> = bold weight, plain text = light weight
+@mixin display-heading($size: var(--fs-h2)) {
+  font-size: $size;
+  line-height: 1.1;
+  font-weight: 300;
+  letter-spacing: -0.025em;
+  color: var(--c-ink);
+  margin: 0;
+  text-wrap: balance;
+  b {
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+  :lang(ar) & {
+    letter-spacing: 0;
+    line-height: 1.35;
+    b {
+      letter-spacing: 0;
+    }
+  }
+}
+
+@mixin eyebrow {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  :lang(ar) & {
+    letter-spacing: 0;
+    font-size: 0.8125rem;
+  }
+}
+
+@mixin between-md-lg {
+  @media (min-width: $bp-md) and (max-width: ($bp-lg - 0.02px)) {
+    @content;
+  }
+}

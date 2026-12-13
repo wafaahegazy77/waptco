@@ -1,0 +1,365 @@
+@use "helper" as *;
+
+.eco_section {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--c-surface);
+  border-top: 1px solid var(--c-border);
+  padding-block: clamp(72px, 8vw, 112px) clamp(64px, 6vw, 96px);
+
+  &__head {
+    text-align: center;
+    max-width: 640px;
+    margin: 0 auto clamp(40px, 5vw, 64px);
+  }
+  &__title {
+    @include display-heading;
+    margin-bottom: 22px;
+  }
+  &__body {
+    color: var(--c-text-2);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  &__diagram {
+    display: grid;
+    gap: 16px;
+    max-width: 960px;
+    margin-inline: auto;
+    @include up($bp-md) {
+      grid-template-columns: 1fr 318px 1fr;
+      grid-template-areas: "start logo end";
+      align-items: center;
+      gap: 0;
+    }
+  }
+  &__logo_card {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    min-height: 260px;
+    padding: 32px 14px 28px;
+    background: #fff;
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 30px 60px -30px rgba(16, 26, 70, 0.3);
+    img {
+      width: min(232px, 70%);
+      height: auto;
+    }
+    @include up($bp-md) {
+      grid-area: logo;
+      min-height: 330px;
+      justify-content: space-between;
+      padding-top: 120px;
+    }
+  }
+  &__caption {
+    @include eyebrow;
+    font-size: 0.6875rem;
+    letter-spacing: 0.14em;
+    color: var(--c-label);
+    text-align: center;
+  }
+  &__ripple {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    border: 1px solid rgba(71, 196, 210, 0.55);
+    opacity: 0;
+    pointer-events: none;
+  }
+  &__watermark {
+    position: absolute;
+    left: 50%;
+    bottom: -2.4vw;
+    z-index: -1;
+    width: min(94%, 1480px);
+    height: auto;
+    transform: translateX(-50%);
+    overflow: visible;
+    pointer-events: none;
+    user-select: none;
+    text {
+      font-family: var(--font-latin), system-ui, sans-serif;
+      font-size: 200px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      fill: transparent;
+      stroke: rgba(44, 48, 121, 0.09);
+      stroke-width: 1.5px;
+      vector-effect: non-scaling-stroke;
+      stroke-linejoin: round;
+    }
+  }
+}
+
+.eco_card {
+  position: relative;
+  padding: 26px 24px 28px;
+  background: #fff;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  &__eyebrow {
+    @include eyebrow;
+    font-size: 0.6875rem;
+    color: var(--c-label);
+    margin: 0 0 14px;
+  }
+  h3 {
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: var(--c-ink);
+    margin: 0 0 8px;
+    line-height: 1.35;
+  }
+  p:last-child {
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    color: var(--c-text-2);
+    margin: 0;
+  }
+
+  @include up($bp-md) {
+    &--start {
+      grid-area: start;
+      text-align: end;
+      margin-inline-end: 34px;
+    }
+    &--end {
+      grid-area: end;
+      margin-inline-start: 34px;
+    }
+    // connector line to the logo card
+    &::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      width: 34px;
+      height: 1px;
+      background: var(--c-border-2);
+    }
+    &--start::after {
+      inset-inline-start: 100%;
+    }
+    &--end::after {
+      inset-inline-end: 100%;
+    }
+  }
+}
+
+.eco_card__pulse {
+  display: none;
+}
+
+// ---------------------------------------------------------------------------
+// Choreography (only when motion is allowed — html.mo)
+// ---------------------------------------------------------------------------
+html.mo {
+  .eco_section__diagram {
+    .eco_section__logo_card {
+      transition:
+        opacity 0.8s var(--ease-out),
+        transform 1.1s var(--ease-expo),
+        box-shadow 1.2s var(--ease-out);
+      img {
+        transition:
+          clip-path 1s var(--ease-expo) 0.35s,
+          opacity 0.6s 0.35s;
+      }
+    }
+    .eco_section__caption {
+      transition:
+        opacity 0.8s 0.6s,
+        letter-spacing 1.4s var(--ease-expo) 0.6s;
+    }
+    .eco_card {
+      transition:
+        opacity 0.8s var(--ease-out),
+        transform 1.1s var(--ease-expo),
+        filter 0.8s var(--ease-out),
+        box-shadow 0.45s,
+        border-color 0.45s,
+        translate 0.5s var(--ease-expo);
+      transition-delay: 0.75s, 0.75s, 0.75s, 0s, 0s, 0s;
+      &--end {
+        transition-delay: 0.85s, 0.85s, 0.85s, 0s, 0s, 0s;
+      }
+    }
+
+    &:not(.is_in) {
+      .eco_section__logo_card {
+        opacity: 0;
+        transform: translateY(40px) scale(0.9);
+        box-shadow: 0 0 0 -30px rgba(16, 26, 70, 0);
+        img {
+          opacity: 0;
+          clip-path: inset(0 100% 0 0);
+        }
+      }
+      .eco_section__caption {
+        opacity: 0;
+        letter-spacing: 0.5em;
+      }
+      .eco_card {
+        opacity: 0;
+        filter: blur(8px);
+        transform: translateY(30px);
+      }
+    }
+    &.is_in .eco_section__ripple {
+      animation: eco_ripple 1.8s var(--ease-out) 0.5s both;
+      &--2 {
+        animation-delay: 0.85s;
+      }
+    }
+  }
+
+  @include up($bp-md) {
+    .eco_section__diagram:not(.is_in) {
+      .eco_card--start {
+        transform: translateX(110px) scale(0.92);
+      }
+      .eco_card--end {
+        transform: translateX(-110px) scale(0.92);
+      }
+      .eco_card::after {
+        transform: scaleX(0);
+      }
+    }
+    [dir="rtl"] .eco_section__diagram:not(.is_in) {
+      .eco_card--start {
+        transform: translateX(-110px) scale(0.92);
+      }
+      .eco_card--end {
+        transform: translateX(110px) scale(0.92);
+      }
+    }
+    .eco_card::after {
+      transition: transform 0.6s var(--ease-expo) 0.6s;
+    }
+    .eco_card--start::after {
+      transform-origin: right center;
+    }
+    .eco_card--end::after {
+      transform-origin: left center;
+    }
+    [dir="rtl"] .eco_card--start::after {
+      transform-origin: left center;
+    }
+    [dir="rtl"] .eco_card--end::after {
+      transform-origin: right center;
+    }
+    // travelling light along the connectors (logo → cards)
+    .eco_card__pulse {
+      display: block;
+      position: absolute;
+      top: calc(50% - 2px);
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--c-cyan);
+      box-shadow: 0 0 10px 2px rgba(71, 196, 210, 0.6);
+      opacity: 0;
+      z-index: 1;
+    }
+    .eco_card--start .eco_card__pulse {
+      inset-inline-start: calc(100% + 30px);
+    }
+    .eco_card--end .eco_card__pulse {
+      inset-inline-end: calc(100% + 30px);
+    }
+    .eco_section__diagram.is_in {
+      .eco_card--start .eco_card__pulse {
+        animation: eco_pulse_start 3.2s var(--ease-io) 1.6s infinite;
+      }
+      .eco_card--end .eco_card__pulse {
+        animation: eco_pulse_end 3.2s var(--ease-io) 1.6s infinite;
+      }
+    }
+    [dir="rtl"] .eco_section__diagram.is_in {
+      .eco_card--start .eco_card__pulse {
+        animation-name: eco_pulse_end;
+      }
+      .eco_card--end .eco_card__pulse {
+        animation-name: eco_pulse_start;
+      }
+    }
+  }
+
+  // watermark is drawn stroke by stroke, then settles to its quiet tone
+  .eco_section__watermark text {
+    stroke-dasharray: 1700;
+    transition:
+      stroke-dashoffset 3.6s var(--ease-io) 0.2s,
+      stroke 1.6s ease 3.4s;
+  }
+  .eco_section__watermark:not(.is_in) text {
+    stroke-dashoffset: 1700;
+    stroke: rgba(44, 48, 121, 0.22);
+  }
+  .eco_section__watermark.is_in text {
+    stroke-dashoffset: 0;
+  }
+}
+
+.eco_card {
+  transition:
+    translate 0.5s var(--ease-expo),
+    box-shadow 0.45s,
+    border-color 0.45s;
+  @include hover {
+    translate: 0 -4px;
+    border-color: var(--c-border-2);
+    box-shadow: 0 22px 44px -22px rgba(16, 26, 70, 0.28);
+  }
+}
+
+@keyframes eco_ripple {
+  0% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.32, 1.22);
+  }
+}
+@keyframes eco_pulse_start {
+  // card on the start side: travel from logo edge (end) toward the card (start)
+  0% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+  15% {
+    opacity: 1;
+  }
+  60%,
+  100% {
+    opacity: 0;
+    transform: translateX(-30px);
+  }
+}
+@keyframes eco_pulse_end {
+  0% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+  15% {
+    opacity: 1;
+  }
+  60%,
+  100% {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+}

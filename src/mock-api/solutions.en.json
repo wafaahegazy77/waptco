@@ -1,0 +1,46 @@
+{
+  "anchors": [
+    { "id": "technologies", "number": "01", "title": "Water Treatment Technologies", "href": "#technologies" },
+    { "id": "chemicals", "number": "02", "title": "Treatment Chemicals", "href": "#chemicals" },
+    { "id": "support", "number": "03", "title": "Technical Support", "href": "#support" }
+  ],
+  "matrix": {
+    "columns": [
+      { "number": "01", "label": "Technologies" },
+      { "number": "02", "label": "Chemicals" },
+      { "number": "03", "label": "Support" }
+    ],
+    "rows": [
+      { "id": "process", "label": "Process", "cells": [true, true, false] },
+      { "id": "quality", "label": "Water quality", "cells": [true, true, false] },
+      { "id": "documentation", "label": "Documentation", "cells": [false, true, true] },
+      { "id": "operating", "label": "Operating requirements", "cells": [false, false, true] }
+    ]
+  },
+  "technologies": { "chips": ["Ultrafiltration", "RO Systems", "IX Resins", "Clarifiers"] },
+  "chemicals": {
+    "families": [
+      { "id": "antiscalants", "title": "Antiscalants", "meta": "RO • Boiler" },
+      { "id": "biocides", "title": "Biocides", "meta": "Oxidizing • Non" },
+      { "id": "coagulants", "title": "Coagulants", "meta": "Organic • Inorganic" },
+      { "id": "cleaners", "title": "Cleaners", "meta": "Acid • Alkaline" }
+    ]
+  },
+  "support": {
+    "steps": [
+      { "id": "audit", "title": "Site Audit & Lab Analysis", "body": "Comprehensive influent, deposit and microbiological analysis with detailed reporting." },
+      { "id": "commissioning", "title": "Commissioning & Training", "body": "On-site start-up, SOP creation, operator training and safety induction." },
+      { "id": "optimization", "title": "Ongoing Optimization", "body": "Remote monitoring, quarterly reviews, chemical adjustments and performance KPIs." }
+    ]
+  },
+  "catalogue": {
+    "updated": "Updated: Oct 2026",
+    "rows": [
+      { "id": "cooling", "category": "Cooling Water Treatment", "families": "Corrosion inhibitors, scale, dispersants", "status": "on_enquiry" },
+      { "id": "boiler", "category": "Boiler Water Treatment", "families": "Oxygen scavengers, alkalinity builders, condensate", "status": "on_enquiry" },
+      { "id": "membrane", "category": "Membrane Chemicals", "families": "Antiscalants, cleaners, biocides", "status": "in_stock" },
+      { "id": "wastewater", "category": "Wastewater Treatment", "families": "Coagulants, flocculants, pH adjusters", "status": "on_enquiry" },
+      { "id": "additives", "category": "Process Additives", "families": "Antifoams, chelants, specialty blends", "status": "custom" }
+    ]
+  }
+}

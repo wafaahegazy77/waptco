@@ -1,0 +1,86 @@
+"use client";
+
+import { useId, useRef, useState, type KeyboardEvent } from "react";
+import { AnimatePresence, m } from "motion/react";
+import type { IndustryTab } from "@/types/home";
+import AmbientVideo from "@/components/ui/AmbientVideo/AmbientVideo";
+import { industriesVideo } from "./industriesData";
+
+type Props = { tabs: IndustryTab[]; defaultId: string; labels: { tabs: string; pending: string; videoPause: string; videoPlay: string } };
+
+/** WAI-ARIA tabs (arrow keys / Home / End). Panel copy cross-fades; image is shared. */
+export default function IndustriesTabs({ tabs, defaultId, labels }: Props) {
+  const [active, setActive] = useState(defaultId);
+  const baseId = useId();
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const current = tabs.find((t) => t.id === active) ?? tabs[0];
+
+  const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const rtl = document.documentElement.dir === "rtl";
+    const nextKey = rtl ? "ArrowLeft" : "ArrowRight";
+    const prevKey = rtl ? "ArrowRight" : "ArrowLeft";
+    let next = -1;
+    if (e.key === nextKey) next = (index + 1) % tabs.length;
+    else if (e.key === prevKey) next = (index - 1 + tabs.length) % tabs.length;
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = tabs.length - 1;
+    if (next < 0) return;
+    e.preventDefault();
+    setActive(tabs[next].id);
+    tabRefs.current[next]?.focus();
+  };
+
+  return (
+    <div className="industries_panel" data-reveal="media">
+      <picture className="industries_panel__media">
+        {current.image.srcMobile && <source media="(max-width: 767.98px)" srcSet={current.image.srcMobile} />}
+        <img src={current.image.src} alt={current.image.alt} width={current.image.width} height={current.image.height} loading="lazy" decoding="async" />
+      </picture>
+      <AmbientVideo
+        desktop={industriesVideo.desktop}
+        mobile={industriesVideo.mobile}
+        trigger="near"
+        labels={{ pause: labels.videoPause, play: labels.videoPlay }}
+        className="industries_panel__video"
+        buttonClassName="industries_panel__video_btn"
+      />
+      <span className="industries_panel__scrim" aria-hidden="true" />
+
+      <div className="industries_panel__content">
+        <div className="industries_panel__tabs" role="tablist" aria-label={labels.tabs}>
+          {tabs.map((tab, i) => {
+            const selected = tab.id === current.id;
+            return (
+              <button
+                key={tab.id}
+                ref={(el) => {
+                  tabRefs.current[i] = el;
+                }}
+                type="button"
+                role="tab"
+                id={`${baseId}-tab-${tab.id}`}
+                aria-selected={selected}
+                aria-controls={`${baseId}-panel`}
+                tabIndex={selected ? 0 : -1}
+                className={`industries_panel__tab ${selected ? "is_active" : ""}`}
+                onClick={() => setActive(tab.id)}
+                onKeyDown={(e) => onKeyDown(e, i)}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div id={`${baseId}-panel`} role="tabpanel" aria-labelledby={`${baseId}-tab-${current.id}`} className="industries_panel__copy" aria-live="polite">
+          <AnimatePresence mode="wait" initial={false}>
+            <m.div key={current.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.35 }}>
+              <h3>{current.title}</h3>
+              {current.body ? <p>{current.body}</p> : <p className="is_pending">{labels.pending}</p>}
+            </m.div>
+          </AnimatePresence>
+        </div>
+      </div>
+    </div>
+  );
+}

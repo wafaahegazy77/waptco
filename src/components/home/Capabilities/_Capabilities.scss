@@ -1,0 +1,208 @@
+@use "helper" as *;
+
+.capabilities_section {
+  @include section-pad(96px, 96px);
+  background: var(--c-bg);
+  overflow: hidden;
+
+  &__row {
+    row-gap: 36px;
+    align-items: flex-start;
+  }
+  &__title {
+    @include display-heading;
+    margin-bottom: 28px;
+  }
+  &__body {
+    color: var(--c-muted);
+    line-height: 1.65;
+    max-width: 410px;
+    margin: 0 0 32px;
+  }
+  &__slider_col {
+    @include up($bp-xl) {
+      // cards bleed slightly past the container like the PDF (623 → 1486)
+      margin-inline-end: -8%;
+      width: calc(66.6667% + 8%);
+    }
+  }
+}
+
+.cap_dot {
+  width: 16px;
+  height: 3px;
+  border-radius: 3px;
+  background: #d9dcea;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  transition: width 0.35s var(--ease-out), background-color 0.35s;
+  &.is_active {
+    width: 40px;
+    background: #2c46b0;
+  }
+  // larger invisible hit area
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -12px -4px;
+  }
+}
+
+.cap_slider {
+  &__track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 92%;
+    gap: 16px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    &::-webkit-scrollbar {
+      display: none;
+    }
+    @include focus-ring;
+    @include up($bp-sm) {
+      grid-auto-columns: 71%;
+      gap: 20px;
+    }
+    @include up($bp-md) {
+      grid-auto-columns: calc(50% - 12px);
+      gap: 24px;
+    }
+  }
+  &__slide {
+    scroll-snap-align: start;
+    min-width: 0;
+  }
+  &__dots {
+    display: flex;
+    gap: 8px;
+    margin-top: 22px;
+  }
+}
+
+.cap_card {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 420 / 458;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  color: #fff;
+  box-shadow: 0 30px 60px -30px rgba(16, 26, 70, 0.4);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px 20px 30px 32px;
+  @include down($bp-sm) {
+    aspect-ratio: 4 / 5;
+    padding: 18px 18px 24px 22px;
+  }
+  [dir="rtl"] & {
+    padding: 20px 32px 30px 20px;
+  }
+
+  &__img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: -2;
+    transition: transform 1s var(--ease-out);
+  }
+  &__scrim {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(to bottom, rgba(10, 25, 63, 0) 35%, rgba(10, 25, 63, 0.55) 70%, rgba(10, 25, 63, 0.8) 100%);
+  }
+  @include hover {
+    .cap_card__img {
+      transform: scale(1.04);
+    }
+  }
+
+  &__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-inline-start: -12px;
+  }
+  &__tag {
+    @include eyebrow;
+    font-size: 0.6875rem;
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 14px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.95);
+    color: var(--c-navy-900);
+  }
+  &__arrow {
+    display: inline-grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    background: rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(6px);
+    color: #fff;
+    @include focus-ring(#fff);
+  }
+  &__num {
+    position: absolute;
+    inset-inline-end: 20px;
+    bottom: -18px;
+    font-size: 7rem;
+    font-weight: 700;
+    line-height: 1;
+    color: rgba(255, 255, 255, 0.06);
+    z-index: -1;
+    pointer-events: none;
+  }
+  &__body {
+    h3 {
+      font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.625rem);
+      font-weight: 600;
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      margin: 0 0 14px;
+      max-width: 260px;
+      :lang(ar) & {
+        letter-spacing: 0;
+        line-height: 1.35;
+      }
+    }
+    p {
+      font-size: 0.875rem;
+      line-height: 1.65;
+      color: rgba(255, 255, 255, 0.9);
+      margin: 0 0 26px;
+      max-width: 350px;
+    }
+    ul {
+      display: flex;
+      gap: 8px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    li {
+      @include eyebrow;
+      font-size: 0.6875rem;
+      padding: 6px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.08);
+    }
+  }
+}

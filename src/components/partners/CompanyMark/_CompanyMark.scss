@@ -1,0 +1,57 @@
+@use "helper" as *;
+
+.company_mark {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  max-width: 100%;
+  text-align: center;
+  color: var(--c-navy-900);
+  &__text {
+    font-family: var(--font-latin), system-ui, sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+  &__rule {
+    width: 22px;
+    height: 3px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--c-cyan), #3b5bc4);
+  }
+  // tile (hero diagram)
+  &--tile.company_mark--s .company_mark__text {
+    font-size: clamp(1.125rem, 0.9rem + 0.9vw, 1.5rem);
+    letter-spacing: 0.04em;
+  }
+  &--tile.company_mark--m .company_mark__text {
+    font-size: clamp(0.9375rem, 0.8rem + 0.5vw, 1.125rem);
+  }
+  &--tile.company_mark--l .company_mark__text {
+    font-size: clamp(0.75rem, 0.68rem + 0.35vw, 0.9375rem);
+  }
+  // large (directory detail)
+  &--large.company_mark--s .company_mark__text {
+    font-size: 2rem;
+    letter-spacing: 0.04em;
+  }
+  &--large.company_mark--m .company_mark__text {
+    font-size: 1.5rem;
+  }
+  &--large.company_mark--l .company_mark__text {
+    font-size: 1.1875rem;
+  }
+  &--logo {
+    width: 100%;
+    img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 100%;
+      object-fit: contain;
+    }
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "categories": [
+    {
+      "id": "company",
+      "title": "Company Information"
+    },
+    {
+      "id": "literature",
+      "title": "Product Literature"
+    },
+    {
+      "id": "datasheets",
+      "title": "Technical Data Sheets"
+    },
+    {
+      "id": "safety",
+      "title": "Safety Documentation"
+    },
+    {
+      "id": "publications",
+      "title": "Technical Publications"
+    }
+  ],
+  "entries": [
+    {
+      "id": "profile",
+      "title": "Sample Company Profile",
+      "description": "Layout sample of a company profile. Every section is a placeholder awaiting approved WAPTCO content.",
+      "category": "company",
+      "format": "PDF",
+      "pages": 3,
+      "sampleAvailable": true,
+      "url": null
+    },
+    {
+      "id": "presentation",
+      "title": "Sample Corporate Presentation",
+      "description": "Four-slide structure for a corporate presentation. No commercial or technical content.",
+      "category": "company",
+      "format": "PDF",
+      "pages": 4,
+      "sampleAvailable": true,
+      "url": null
+    },
+    {
+      "id": "brochure",
+      "title": "Sample Product Brochure",
+      "description": "Shows where approved product information would sit. No products, grades or approvals are listed.",
+      "category": "literature",
+      "format": "PDF",
+      "pages": 1,
+      "sampleAvailable": true,
+      "url": null
+    },
+    {
+      "id": "infosheet",
+      "title": "Sample Product Information Sheet",
+      "description": "Demonstration entry for a single-product information sheet, to be supplied with the validated catalogue.",
+      "category": "literature",
+      "format": "PDF",
+      "pages": null,
+      "sampleAvailable": false,
+      "url": null
+    },
+    {
+      "id": "tds",
+      "title": "Sample Technical Data Sheet",
+      "description": "Demonstration entry. Technical data sheets will be the manufacturer’s own documents, published once supplied.",
+      "category": "datasheets",
+      "format": "PDF",
+      "pages": null,
+      "sampleAvailable": false,
+      "url": null
+    },
+    {
+      "id": "safety",
+      "title": "Sample Safety Document Listing",
+      "description": "Demonstration entry showing where safety data sheets will be listed once supplied by manufacturers.",
+      "category": "safety",
+      "format": "Listing",
+      "pages": null,
+      "sampleAvailable": false,
+      "url": null
+    },
+    {
+      "id": "overview",
+      "title": "Sample Technology Overview",
+      "description": "Demonstration entry for an overview of a technology category, published once approved.",
+      "category": "publications",
+      "format": "PDF",
+      "pages": null,
+      "sampleAvailable": false,
+      "url": null
+    },
+    {
+      "id": "guide",
+      "title": "Sample Application Guide",
+      "description": "Layout sample for a general application guide. It contains no application or technical guidance.",
+      "category": "publications",
+      "format": "PDF",
+      "pages": 2,
+      "sampleAvailable": true,
+      "url": null
+    }
+  ]
+}

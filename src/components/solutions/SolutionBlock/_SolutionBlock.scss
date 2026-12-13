@@ -1,0 +1,177 @@
+@use "helper" as *;
+
+.sol_block {
+  background: var(--c-bg);
+  padding-bottom: 22px;
+
+  &__card {
+    display: grid;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    border: 1px solid var(--c-border);
+    box-shadow: 0 20px 50px -30px rgba(16, 26, 70, 0.25);
+    @include up($bp-lg) {
+      grid-template-columns: 1fr 1fr;
+      min-height: 536px;
+    }
+  }
+  &--media-end &__media {
+    @include up($bp-lg) {
+      order: 2;
+    }
+  }
+  &--dark &__card {
+    @include up($bp-lg) {
+      grid-template-columns: 1.22fr 1fr;
+    }
+  }
+
+  &__media {
+    position: relative;
+    min-height: 280px;
+    img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+  &__content {
+    padding: 32px 22px 36px;
+    @include up($bp-md) {
+      padding: 56px 48px 60px 60px;
+    }
+  }
+  &__kicker {
+    @include eyebrow;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: var(--c-label);
+    margin: 0 0 24px;
+    span {
+      color: var(--c-teal-text);
+      font-weight: 600;
+    }
+    i {
+      width: 40px;
+      height: 1px;
+      background: var(--c-border-2);
+    }
+  }
+  &__title {
+    @include display-heading(clamp(1.75rem, 1.25rem + 1.5vw, 2.375rem));
+    font-weight: 700;
+    line-height: 1.05;
+    margin-bottom: 24px;
+    max-width: 11em;
+    :lang(ar) & {
+      line-height: 1.3;
+    }
+    em {
+      font-style: normal;
+      color: var(--c-cyan);
+    }
+  }
+  &__text {
+    color: var(--c-muted);
+    line-height: 1.65;
+    margin: 0 0 24px;
+    max-width: 480px;
+  }
+
+  // ---- variants ----
+  &--light &__card {
+    background: #fff;
+  }
+  &--tint &__card {
+    background: #f1f6fd;
+  }
+  &--dark &__card {
+    background: radial-gradient(70% 90% at 0% 100%, rgba(30, 58, 150, 0.35), rgba(10, 25, 63, 0) 60%), var(--c-navy-900);
+    border-color: transparent;
+    color: #fff;
+  }
+  &--dark &__title {
+    color: #fff;
+  }
+  &--dark &__text {
+    color: rgba(255, 255, 255, 0.78);
+  }
+  &--dark &__kicker {
+    color: rgba(255, 255, 255, 0.55);
+    span {
+      color: var(--c-cyan);
+    }
+    i {
+      background: rgba(255, 255, 255, 0.25);
+    }
+  }
+}
+
+// shared bits inside blocks
+.sol_chip_overlay {
+  position: absolute;
+  top: 24px;
+  inset-inline-start: 24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.95);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-navy-900);
+  &::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--c-cyan);
+  }
+}
+.sol_actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.sol_pill_btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 22px;
+  border-radius: var(--radius-pill);
+  font-size: 0.875rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+  transition: background-color 0.3s, border-color 0.3s, color 0.3s;
+  @include focus-ring;
+  &--navy {
+    background: var(--c-navy-900);
+    color: #fff;
+    @include hover {
+      background: var(--c-ink);
+    }
+  }
+  &--white {
+    background: #fff;
+    color: var(--c-navy-900);
+    @include hover {
+      background: #e9f8fa;
+    }
+  }
+  &--ghost {
+    border-color: rgba(255, 255, 255, 0.35);
+    color: #fff;
+    @include hover {
+      border-color: #fff;
+    }
+  }
+}

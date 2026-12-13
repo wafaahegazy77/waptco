@@ -1,0 +1,94 @@
+@use "helper" as *;
+
+.caplist_section {
+  background: var(--c-surface);
+  padding-block: clamp(64px, 7vw, 72px) clamp(64px, 8vw, 108px);
+  &__head {
+    row-gap: 20px;
+    margin-bottom: clamp(32px, 4vw, 44px);
+  }
+  &__title {
+    @include display-heading;
+  }
+  &__intro {
+    color: var(--c-muted);
+    line-height: 1.6;
+    max-width: 440px;
+    margin: 20px 0 0;
+    @include up($bp-lg) {
+      margin-inline-start: auto;
+    }
+  }
+  &__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--c-border-2);
+    li {
+      display: grid;
+      grid-template-columns: 30px 1fr auto;
+      grid-template-areas:
+        "num title arrow"
+        ". body body"
+        ". tag tag";
+      gap: 8px 14px;
+      align-items: center;
+      padding: 26px 0;
+      border-bottom: 1px solid var(--c-border-2);
+      @include up($bp-lg) {
+        grid-template-columns: 30px 1fr 300px 60px 36px;
+        grid-template-areas: "num title body tag arrow";
+        gap: 20px;
+        padding: 30px 0;
+      }
+    }
+    h3 {
+      grid-area: title;
+      font-size: clamp(1.125rem, 1rem + 0.5vw, 1.4375rem);
+      font-weight: 600;
+      color: var(--c-ink);
+      margin: 0;
+    }
+    p {
+      grid-area: body;
+      font-size: 0.8125rem;
+      line-height: 1.55;
+      color: var(--c-muted);
+      margin: 0;
+    }
+  }
+  &__num {
+    grid-area: num;
+    font-size: 0.75rem;
+    color: var(--c-label);
+  }
+  &__tag {
+    grid-area: tag;
+    justify-self: start;
+    padding: 5px 10px;
+    border-radius: var(--radius-pill);
+    background: #eceefa;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--c-ink);
+    @include up($bp-lg) {
+      justify-self: center;
+    }
+  }
+  &__arrow {
+    grid-area: arrow;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--c-navy-900);
+    color: #fff;
+    transition: transform 0.3s var(--ease-out);
+    @include focus-ring;
+    @include hover {
+      transform: translateX(3px);
+    }
+  }
+}

@@ -1,0 +1,120 @@
+import "./_Hero.scss";
+import type { CSSProperties } from "react";
+import { getTranslations } from "next-intl/server";
+import Button from "@/components/ui/Button/Button";
+import { richTags } from "@/lib/richTags";
+import HeroMotion from "./HeroMotion";
+import HeroSlider from "./HeroSlider";
+import AmbientVideo from "@/components/ui/AmbientVideo/AmbientVideo";
+import { glassSlide, heroImage, heroLinks, heroVideo } from "./heroData";
+
+const k = (i: number) => ({ "--k": i }) as CSSProperties;
+
+export default async function Hero() {
+  const t = await getTranslations("Hero");
+  const ta = await getTranslations("About");
+  const tw = await getTranslations("Why");
+  const tn = await getTranslations("Navbar");
+  const videoLabels = { pause: t("videoPause"), play: t("videoPlay") };
+
+  // Slide 1 — the approved hero (unchanged content; still the page's LCP + only <h1>)
+  const slideOne = (
+    <>
+      <div className="hero_section__media" data-hero-media>
+        <picture>
+          <source media="(max-width: 767.98px)" srcSet={heroImage.srcMobile} />
+          <img src={heroImage.src} alt={t("imageAlt")} width={heroImage.width} height={heroImage.height} fetchPriority="high" decoding="async" />
+        </picture>
+        <AmbientVideo desktop={heroVideo.desktop} mobile={heroVideo.mobile} labels={videoLabels} slot={0} className="hero_section__video" />
+        <span className="hero_section__fade" aria-hidden="true" />
+      </div>
+      <div className="container hero_section__inner">
+        <div className="hero_section__content">
+          <p className="hero_section__eyebrow" data-hero-item data-slide-item style={k(0)}>
+            <span>{t("eyebrowA")}</span>
+            <span aria-hidden="true">-</span>
+            <span>{t("eyebrowB")}</span>
+          </p>
+          <h1 id="hero-title" className="hero_section__title" data-hero-item data-slide-item data-type="title" style={k(1)}>
+            {t.rich("title", richTags)}
+          </h1>
+          <div className="hero_section__lead" data-hero-item data-slide-item style={k(2)}>
+            <p data-type="lead">{t("lead")}</p>
+            <div className="hero_section__ctas">
+              <Button href={heroLinks.primary} withArrow>
+                {t("primaryCta")}
+              </Button>
+              <Button href={heroLinks.secondary} variant="outline">
+                {t("secondaryCta")}
+              </Button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+
+  // Slide 2 — "Glass Wave" background (GetLayers); copy reuses the approved Home "Why WAPTCO" strings until dedicated slide copy is supplied
+  const slideTwo = (
+    <>
+      <div className="hero_section__media">
+        <picture>
+          <source media="(max-width: 767.98px)" srcSet={glassSlide.poster.srcMobile} />
+          <img src={glassSlide.poster.src} alt="" width={glassSlide.poster.width} height={glassSlide.poster.height} loading="lazy" decoding="async" fetchPriority="low" />
+        </picture>
+        <AmbientVideo
+          desktop={glassSlide.video.desktop}
+          mobile={glassSlide.video.mobile}
+          poster={{ desktop: glassSlide.poster.src, mobile: glassSlide.poster.srcMobile }}
+          labels={videoLabels}
+          slot={1}
+          className="hero_section__video"
+        />
+        <span className="hero_section__fade" aria-hidden="true" />
+      </div>
+      <div className="container hero_section__inner">
+        <div className="hero_section__content">
+          <p className="hero_section__eyebrow" data-slide-item style={k(0)}>
+            <span>{tw("commitmentLabel")}</span>
+          </p>
+          <h2 className="hero_section__title" data-slide-item data-type="title" style={k(1)}>
+            {tw.rich("title", richTags)}
+          </h2>
+          <div className="hero_section__lead" data-slide-item style={k(2)}>
+            <p data-type="lead">{tw("commitmentBody")}</p>
+            <div className="hero_section__ctas">
+              <Button href={glassSlide.links.primary} withArrow>
+                {tn("cta")}
+              </Button>
+              <Button href={glassSlide.links.secondary} variant="outline">
+                {ta("discover")}
+              </Button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+
+  return (
+    <HeroMotion>
+      <section className="hero_section" id="top" aria-labelledby="hero-title">
+        <HeroSlider
+          slides={[
+            { key: "water", content: slideOne },
+            { key: "glass", className: "hero_slide--glass", content: slideTwo },
+          ]}
+          labels={{
+            region: t("slider.region"),
+            slide: t("slider.slide"),
+            goTo: t("slider.goTo"),
+            prev: t("slider.prev"),
+            next: t("slider.next"),
+            pause: t("slider.pause"),
+            play: t("slider.play"),
+          }}
+        />
+      </section>
+    </HeroMotion>
+  );
+}

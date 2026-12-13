@@ -1,0 +1,266 @@
+@use "helper" as *;
+
+.compliance_section {
+  @include section-pad(130px, 120px);
+  background: var(--c-bg);
+
+  &__row {
+    row-gap: 48px;
+    justify-content: space-between;
+  }
+  &__title {
+    @include display-heading;
+    margin-bottom: 24px;
+  }
+  &__body {
+    color: var(--c-muted);
+    line-height: 1.65;
+    max-width: 400px;
+    margin: 0 0 32px;
+  }
+  &__media {
+    max-width: 442px;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    margin-bottom: 32px;
+    img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 442 / 120;
+      object-fit: cover;
+      object-position: 50% 30%;
+    }
+  }
+}
+
+.comp_accordion {
+  border-top: 1px solid var(--c-border);
+}
+.comp_item {
+  position: relative;
+  isolation: isolate;
+  border-bottom: 1px solid var(--c-border);
+
+  // surface wipes in from the reading start
+  &__sweep {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(90deg, #eef2fa 0%, var(--c-surface) 55%, rgba(246, 248, 252, 0.6) 100%);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.7s var(--ease-expo);
+    [dir="rtl"] & {
+      transform-origin: right center;
+      background: linear-gradient(270deg, #eef2fa 0%, var(--c-surface) 55%, rgba(246, 248, 252, 0.6) 100%);
+    }
+    .is_open & {
+      transform: scaleX(1);
+    }
+  }
+  // accent rail on the reading-start edge
+  &__rail {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: 3px;
+    background: linear-gradient(180deg, var(--c-cyan), #3b5bc4);
+    transform: scaleY(0);
+    transform-origin: top;
+    transition: transform 0.65s var(--ease-expo) 0.05s;
+    .is_open & {
+      transform: scaleY(1);
+    }
+  }
+  // hover underline that grows from the start
+  &::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: -1px;
+    height: 1px;
+    background: var(--c-ink);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.6s var(--ease-expo);
+    [dir="rtl"] & {
+      transform-origin: right;
+    }
+  }
+
+  &__heading {
+    margin: 0;
+  }
+  &__trigger {
+    display: grid;
+    grid-template-columns: 1fr 44px;
+    align-items: center;
+    gap: 20px;
+    width: 100%;
+    min-height: 104px;
+    padding: 20px 0;
+    border: 0;
+    background: none;
+    text-align: start;
+    cursor: pointer;
+    color: var(--c-ink);
+    transition: padding 0.6s var(--ease-expo);
+    @include focus-ring;
+    .is_open & {
+      padding-inline: 28px 18px;
+    }
+  }
+  &__title {
+    font-size: clamp(1.0625rem, 0.95rem + 0.45vw, 1.3125rem);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    transition: color 0.4s;
+    .is_open & {
+      color: var(--c-navy-900);
+    }
+  }
+
+  // plus → minus inside a disc that fills from the centre
+  &__icon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid var(--c-border-2);
+    color: var(--c-ink);
+    overflow: hidden;
+    transition:
+      border-color 0.4s,
+      color 0.4s,
+      transform 0.6s var(--ease-spring);
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: var(--c-navy-900);
+      transform: scale(0);
+      transition: transform 0.55s var(--ease-expo);
+    }
+    .is_open & {
+      border-color: var(--c-navy-900);
+      color: #fff;
+      transform: rotate(180deg);
+      &::before {
+        transform: scale(1);
+      }
+    }
+  }
+  &__bar {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 13px;
+    height: 1.5px;
+    margin: -0.75px 0 0 -6.5px;
+    border-radius: 2px;
+    background: currentColor;
+    transition: transform 0.55s var(--ease-expo);
+    &--v {
+      transform: rotate(90deg);
+      .is_open & {
+        transform: rotate(0deg) scaleX(0.001);
+      }
+    }
+  }
+
+  @include hover {
+    &::after {
+      transform: scaleX(1);
+    }
+    &:not(.is_open) .comp_item__icon {
+      border-color: var(--c-ink);
+      transform: rotate(90deg);
+    }
+    &:not(.is_open) .comp_item__trigger {
+      padding-inline-start: 10px;
+    }
+  }
+  &.is_open::after {
+    transform: scaleX(0);
+  }
+
+  &__panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.6s var(--ease-expo);
+    .is_open & {
+      grid-template-rows: 1fr;
+    }
+  }
+  &__panel_inner {
+    overflow: hidden;
+    padding-inline: 28px 74px;
+    transition: padding 0.6s var(--ease-expo);
+    .is_open & {
+      padding-bottom: 32px;
+    }
+    p,
+    li {
+      opacity: 0;
+      transform: translateY(14px);
+      filter: blur(4px);
+      transition:
+        opacity 0.25s,
+        transform 0.25s,
+        filter 0.25s;
+    }
+    .is_open & p,
+    .is_open & li {
+      opacity: 1;
+      transform: none;
+      filter: none;
+      transition:
+        opacity 0.7s var(--ease-out),
+        transform 0.8s var(--ease-expo),
+        filter 0.7s var(--ease-out);
+      transition-delay: 0.18s;
+    }
+    .is_open & li {
+      transition-delay: calc(0.3s + var(--c, 0) * 0.07s);
+    }
+    p {
+      margin: 0 0 18px;
+      font-size: 0.9375rem;
+      line-height: 1.65;
+      color: var(--c-text-2);
+      max-width: 520px;
+    }
+    ul {
+      display: flex;
+      gap: 8px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    li {
+      @include eyebrow;
+      font-size: 0.625rem;
+      padding: 6px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--c-border-2);
+      background: #fff;
+      color: var(--c-ink);
+    }
+    @include down($bp-sm) {
+      padding-inline: 18px 18px;
+    }
+  }
+  @include down($bp-sm) {
+    &__trigger {
+      gap: 14px;
+      min-height: 84px;
+      .is_open & {
+        padding-inline: 18px 10px;
+      }
+    }
+  }
+}

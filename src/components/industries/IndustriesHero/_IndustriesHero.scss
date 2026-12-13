@@ -1,0 +1,109 @@
+@use "helper" as *;
+
+.ind_hero {
+  background: var(--c-bg);
+  border-bottom: 1px solid var(--c-border);
+  padding-bottom: clamp(56px, 7vw, 100px);
+  &__row {
+    row-gap: 40px;
+    align-items: center;
+  }
+  .page_intro__title {
+    margin-bottom: 36px;
+  }
+  &__cards {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 12px;
+    @include up($bp-lg) {
+      display: block;
+      position: relative;
+      margin-top: -12px;
+    }
+  }
+  &__card {
+    @include up($bp-lg) {
+      width: 78%;
+      & + & {
+        margin-top: 14px;
+      }
+      &--1 {
+        margin-inline-start: 4%;
+      }
+      &--2 {
+        margin-inline-start: 20%;
+      }
+      &--3 {
+        margin-inline-start: 10%;
+      }
+    }
+    a {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      height: 130px;
+      padding: 18px 18px 18px 20px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      color: #fff;
+      isolation: isolate;
+      box-shadow: 0 20px 40px -24px rgba(16, 26, 70, 0.55);
+      @include focus-ring;
+      @include up($bp-lg) {
+        height: 172px;
+      }
+      @include hover {
+        img {
+          transform: scale(1.05);
+        }
+        .ind_hero__card_icon {
+          transform: translateX(3px);
+          [dir="rtl"] & {
+            transform: translateX(-3px);
+          }
+        }
+      }
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: linear-gradient(to top, rgba(10, 25, 63, 0.82), rgba(10, 25, 63, 0.05) 70%);
+      }
+    }
+    img {
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.8s var(--ease-out);
+    }
+    &--1 img {
+      object-position: 50% 20%;
+    }
+    &--3 img {
+      object-position: 50% 45%;
+    }
+  }
+  &__card_label {
+    font-size: 1.125rem;
+    font-weight: 500;
+  }
+  &__card_icon {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--c-navy-900);
+    transition: transform 0.3s var(--ease-out);
+  }
+}

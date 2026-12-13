@@ -1,0 +1,42 @@
+@use "helper" as *;
+
+.ambient_video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.9s var(--ease-out);
+  pointer-events: none;
+  &.is_visible {
+    opacity: 1;
+  }
+}
+.ambient_video__anchor {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.ambient_video__btn {
+  position: absolute;
+  z-index: 2;
+  bottom: 16px;
+  inset-inline-end: 16px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  background: rgba(10, 25, 63, 0.45);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #fff;
+  cursor: pointer;
+  transition: background-color 0.25s;
+  @include focus-ring(#fff);
+  @include hover {
+    background: rgba(10, 25, 63, 0.7);
+  }
+}

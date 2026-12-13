@@ -1,0 +1,62 @@
+/** Typed content contracts for the Home page (mock API today, CMS later). */
+
+export type ImageAsset = {
+  src: string;
+  /** Optional smaller source for narrow viewports. */
+  srcMobile?: string;
+  alt: string;
+  width: number;
+  height: number;
+};
+
+export type MarqueeItem = { id: string; label: string; emphasis: boolean };
+
+export type ApproachStep = { id: string; numeral: string; title: string; body: string };
+
+export type CapabilityCard = {
+  id: string;
+  tag: string;
+  number: string;
+  title: string;
+  body: string;
+  chips: string[];
+  image: ImageAsset;
+  /** Destination URL is not defined in the approved design yet. */
+  href: string | null;
+};
+
+export type Stat = { id: string; value: string; label: string; /** Must be confirmed by client before launch. */ needsConfirmation: boolean };
+
+export type ValueCard = { id: string; number: string; title: string; body: string };
+
+export type IndustryTab = {
+  id: string;
+  label: string;
+  title: string;
+  /** null = copy not supplied in the approved PDF. */
+  body: string | null;
+  image: ImageAsset;
+};
+
+export type ComplianceItem = {
+  id: string;
+  letter: string;
+  title: string;
+  /** null = copy not supplied in the approved PDF. */
+  body: string | null;
+  chips: string[];
+};
+
+export type EcosystemCard = { id: string; eyebrow: string; title: string; body: string };
+
+export type HomeData = {
+  marquee: MarqueeItem[];
+  approach: ApproachStep[];
+  capabilities: CapabilityCard[];
+  stats: Stat[];
+  values: ValueCard[];
+  industries: IndustryTab[];
+  defaultIndustryId: string;
+  compliance: ComplianceItem[];
+  ecosystem: { left: EcosystemCard; right: EcosystemCard };
+};

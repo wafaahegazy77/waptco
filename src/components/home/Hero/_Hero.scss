@@ -1,0 +1,465 @@
+@use "helper" as *;
+
+.hero_section {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #fff;
+}
+
+// ---------- slider frame: slides stacked in one grid cell (height = tallest slide, no CLS) ----------
+.hero_slider {
+  position: relative;
+  &__track {
+    display: grid;
+    touch-action: pan-y;
+  }
+}
+.hero_slide {
+  grid-area: 1 / 1;
+  position: relative;
+  isolation: isolate;
+  z-index: 0;
+  &.is_active {
+    z-index: 2;
+  }
+  &.is_leaving {
+    z-index: 1;
+  }
+  &:not(.is_active):not(.is_leaving) {
+    visibility: hidden;
+  }
+}
+
+// ---------- media ----------
+.hero_section {
+  &__media picture {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  &__media {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    margin-top: 0;
+    overflow: hidden;
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 50%;
+      transform-origin: 70% 50%;
+    }
+  }
+  &__video {
+    object-position: 50% 50%;
+  }
+  &__fade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, #fff 0%, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0) 80%, #fff 100%);
+    pointer-events: none;
+  }
+
+  // ---------- content ----------
+  &__inner {
+    position: relative;
+    z-index: 1;
+  }
+  &__content {
+    padding-block: calc(var(--nav-h) + 28px) 8px;
+  }
+  &__eyebrow {
+    @include eyebrow;
+    font-size: 0.625rem;
+    font-weight: 500;
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    padding: 8px 14px;
+    margin: 0 0 24px;
+    border: 1px solid var(--c-border-2);
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.75);
+    color: var(--c-ink);
+  }
+  &__title {
+    @include display-heading(var(--fs-h1));
+    line-height: 1.08;
+    max-width: 13.5em;
+    margin-bottom: clamp(24px, 3.5vw, 44px);
+    :lang(ar) & {
+      line-height: 1.3;
+    }
+  }
+  &__lead {
+    border-inline-start: 2px solid var(--c-cyan);
+    padding-inline-start: clamp(16px, 1.6vw, 22px);
+    max-width: 640px;
+    p {
+      font-size: var(--fs-lead);
+      line-height: 1.6;
+      color: var(--c-text-2);
+      margin: 0 0 24px;
+    }
+  }
+  &__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}
+
+// Mobile: content first, art-directed media band below
+@include down($bp-md) {
+  .hero_slide {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+  }
+  .hero_section__media {
+    margin-top: -24px;
+  }
+  .hero_section__ctas .ui_btn {
+    flex: 1 1 auto;
+  }
+  .hero_slide--glass .hero_section__media {
+    margin-top: auto; // keep both slides' media bands bottom-aligned
+  }
+}
+
+// Tablet+: full-bleed media with the white fade from the PDF (Rectangle 2)
+@include up($bp-md) {
+  .hero_slide {
+    min-height: clamp(560px, 49vw, 741px);
+    display: flex;
+    align-items: center;
+  }
+  .hero_section {
+    &__media {
+      position: absolute;
+      inset: 0;
+      aspect-ratio: auto;
+      z-index: -1;
+      img,
+      video {
+        object-position: 100% 50%;
+      }
+    }
+    &__fade {
+      background: linear-gradient(
+        to right,
+        #fff 0%,
+        #fff 40%,
+        rgba(255, 255, 255, 0.97) 45%,
+        rgba(255, 255, 255, 0.7) 60%,
+        rgba(255, 255, 255, 0.36) 80%,
+        rgba(255, 255, 255, 0) 100%
+      );
+    }
+    &__inner {
+      width: 100%;
+    }
+    &__content {
+      padding-block: calc(var(--nav-h) + 40px) 96px;
+    }
+  }
+  // glass wave: lighter fade (the clip is already pale), wave kept opposite the text
+  .hero_slide--glass .hero_section__fade {
+    background: linear-gradient(to right, #fff 0%, rgba(255, 255, 255, 0.92) 34%, rgba(255, 255, 255, 0.55) 52%, rgba(255, 255, 255, 0) 72%);
+  }
+  .hero_slide--glass .hero_section__media img,
+  .hero_slide--glass .hero_section__video {
+    object-position: 50% 50%;
+  }
+}
+@include between-md-lg {
+  .hero_section__fade {
+    background: linear-gradient(to right, #fff 0%, rgba(255, 255, 255, 0.95) 55%, rgba(255, 255, 255, 0.55) 80%, rgba(255, 255, 255, 0.2) 100%);
+  }
+}
+
+// Mirror so the visual sits opposite the text.
+// Water slide: source has the wave on the right → flip in RTL.  Glass slide: wave on the left → flip in LTR.
+@include up($bp-md) {
+  [dir="rtl"] .hero_slide:not(.hero_slide--glass) .hero_section__media picture,
+  [dir="rtl"] .hero_slide:not(.hero_slide--glass) .hero_section__video,
+  [dir="rtl"] .hero_section__fade,
+  [dir="ltr"] .hero_slide--glass .hero_section__media picture,
+  [dir="ltr"] .hero_slide--glass .hero_section__video {
+    transform: scaleX(-1);
+  }
+}
+
+// ---------- slide transition ----------
+// Incoming media: slanted wave wipe from the reading end + zoom settle. Outgoing text lifts away,
+// incoming text rises in with a stagger. Initial (server) state is already final → no load animation cost.
+.hero_slide {
+  --wipe-from: polygon(100% 0, 100% 0, 118% 100%, 118% 100%);
+  --wipe-to: polygon(-18% 0, 100% 0, 100% 100%, 0 100%);
+  [dir="rtl"] & {
+    --wipe-from: polygon(-18% 0, -18% 0, 0 100%, 0 100%);
+    --wipe-to: polygon(0 0, 118% 0, 100% 100%, -18% 100%);
+  }
+  .hero_slider[data-dir="prev"] & {
+    --wipe-from: polygon(-18% 0, -18% 0, 0 100%, 0 100%);
+    --wipe-to: polygon(0 0, 118% 0, 100% 100%, -18% 100%);
+  }
+  [dir="rtl"] .hero_slider[data-dir="prev"] & {
+    --wipe-from: polygon(100% 0, 100% 0, 118% 100%, 118% 100%);
+    --wipe-to: polygon(-18% 0, 100% 0, 100% 100%, 0 100%);
+  }
+
+  .hero_section__media {
+    clip-path: var(--wipe-from);
+  }
+  &.is_active .hero_section__media,
+  &.is_leaving .hero_section__media {
+    clip-path: var(--wipe-to);
+  }
+  .is_touched &.is_active .hero_section__media {
+    transition: clip-path 1.35s cubic-bezier(0.77, 0, 0.18, 1);
+  }
+  .hero_section__media img,
+  .hero_section__video {
+    scale: 1.14;
+  }
+  &.is_active .hero_section__media img,
+  &.is_active .hero_section__video,
+  &.is_leaving .hero_section__media img,
+  &.is_leaving .hero_section__video {
+    scale: 1;
+  }
+  .is_touched &.is_active .hero_section__media img,
+  .is_touched &.is_active .hero_section__video {
+    transition: scale 2.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  &.is_leaving .hero_section__media {
+    filter: brightness(0.96);
+    transition: filter 1.2s;
+  }
+
+  // text
+  [data-slide-item] {
+    opacity: 0;
+    transform: translateY(26px);
+    filter: blur(6px);
+  }
+  &.is_active [data-slide-item] {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+  .is_touched &.is_active [data-slide-item] {
+    transition:
+      opacity 0.8s var(--ease-out),
+      transform 1s cubic-bezier(0.16, 1, 0.3, 1),
+      filter 0.8s var(--ease-out);
+    transition-delay: calc(0.45s + var(--k, 0) * 0.11s);
+  }
+  &.is_leaving [data-slide-item] {
+    opacity: 0;
+    transform: translateY(-18px);
+    filter: blur(4px);
+    transition:
+      opacity 0.45s ease,
+      transform 0.6s ease,
+      filter 0.45s ease;
+    transition-delay: calc(var(--k, 0) * 0.05s);
+  }
+}
+
+// ---------- controls ----------
+.hero_slider__controls {
+  position: absolute;
+  z-index: 5;
+  bottom: 16px;
+  inset-inline-end: 16px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(14px) saturate(1.3);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  box-shadow: 0 14px 34px -18px rgba(16, 26, 70, 0.35);
+  @include up($bp-md) {
+    bottom: 28px;
+    inset-inline-end: max(28px, calc((100vw - 1320px) / 2 + 12px));
+  }
+}
+.hero_slider__arrow,
+.hero_slider__toggle {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--c-ink);
+  cursor: pointer;
+  transition:
+    background-color 0.3s,
+    color 0.3s,
+    transform 0.4s var(--ease-spring);
+  @include focus-ring;
+  @include hover {
+    background: var(--c-navy-900);
+    color: #fff;
+  }
+  &:active {
+    transform: scale(0.92);
+  }
+}
+[dir="rtl"] .hero_slider__arrow svg {
+  transform: scaleX(-1);
+}
+.hero_slider__sep {
+  width: 1px;
+  height: 20px;
+  background: var(--c-border-2);
+  margin-inline: 2px;
+}
+.hero_slider__dots {
+  display: flex;
+  align-items: center;
+}
+.hero_slider__dot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding-inline: 8px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  color: var(--c-label);
+  @include focus-ring;
+  &.is_active {
+    color: var(--c-ink);
+  }
+}
+.hero_slider__num {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+}
+.hero_slider__bar {
+  position: relative;
+  width: 22px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--c-border-2);
+  overflow: hidden;
+  transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  .is_active > & {
+    width: 56px;
+  }
+}
+.hero_slider__fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--c-cyan), var(--c-navy-900));
+  transform-origin: left center;
+  [dir="rtl"] & {
+    transform-origin: right center;
+    background: linear-gradient(270deg, var(--c-cyan), var(--c-navy-900));
+  }
+  // autoplay: fills over the interval, its end advances the slide
+  .is_autoplay & {
+    animation: hero_progress var(--hero-interval, 8s) linear forwards;
+    animation-play-state: paused;
+  }
+  .is_autoplay.is_running & {
+    animation-play-state: running;
+  }
+}
+@keyframes hero_progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+// Load intro — CSS only, runs from first paint (no JS needed). `backwards` fill: once finished the
+// normal styles apply again, so it never fights the slide transitions later on.
+@include motion-ok {
+  .hero_motion [data-hero-item] {
+    animation: hero_item_in 1s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(0.1s + var(--k, 0) * 0.12s);
+  }
+  .hero_motion [data-hero-media] img {
+    animation: hero_media_in 1.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) backwards;
+  }
+}
+@keyframes hero_item_in {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+@keyframes hero_media_in {
+  from {
+    transform: scale(1.06);
+  }
+}
+@include down($bp-lg) {
+  @keyframes hero_item_in {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+  }
+}
+
+// ---------- typewriter (see typewriter.ts) ----------
+// Before JS starts typing, text that will be typed is hidden in place (only when motion is allowed).
+html.mo .hero_slide [data-type]:not(.tw_typing):not(.tw_done) {
+  visibility: hidden;
+}
+.tw_c {
+  opacity: 0;
+  filter: blur(4px);
+  transition:
+    opacity 0.28s ease-out,
+    filter 0.4s ease-out;
+  &.is_on {
+    opacity: 1;
+    filter: none;
+  }
+}
+.tw_typing {
+  position: relative;
+}
+.tw_caret {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  pointer-events: none;
+  &::after {
+    content: "";
+    position: absolute;
+    top: 8%;
+    bottom: 8%;
+    left: 1px;
+    width: max(2px, 0.06em);
+    border-radius: 2px;
+    background: linear-gradient(180deg, var(--c-cyan), #3b5bc4);
+    box-shadow: 0 0 10px rgba(71, 196, 210, 0.55);
+    animation: tw_blink 0.9s steps(1, end) infinite;
+  }
+}
+@keyframes tw_blink {
+  50% {
+    opacity: 0;
+  }
+}

@@ -1,0 +1,216 @@
+{
+  "heroCards": [
+    {
+      "id": "industrial",
+      "title": "Industrial Water Treatment",
+      "href": "#industrial",
+      "image": {
+        "src": "/images/industries/card-industrial.webp",
+        "width": 720,
+        "height": 789,
+        "alt": "Chemical drums and storage tanks at an industrial facility"
+      }
+    },
+    {
+      "id": "potable",
+      "title": "Potable-Water Treatment",
+      "href": "#potable",
+      "image": {
+        "src": "/images/industries/card-potable.webp",
+        "width": 720,
+        "height": 698,
+        "alt": "Planet Earth wrapped in a swirl of clear water"
+      }
+    },
+    {
+      "id": "process",
+      "title": "Process Water Applications",
+      "href": "#process",
+      "image": {
+        "src": "/images/industries/card-process.webp",
+        "width": 720,
+        "height": 618,
+        "alt": "A wave of clear water over a treatment facility"
+      }
+    }
+  ],
+  "factors": [
+    {
+      "id": "feed",
+      "strong": "Feed-Water",
+      "light": "Quality",
+      "body": "Source chemistry, hardness, TDS, organics, and microbial load dictate pretreatment and chemical selection."
+    },
+    {
+      "id": "operating",
+      "strong": "Operating",
+      "light": "Conditions",
+      "body": "Temperature, pressure, flow rates, metallurgy, and cycles of concentration define system stress."
+    },
+    {
+      "id": "target",
+      "strong": "Target",
+      "light": "Specifications",
+      "body": "Discharge limits, product purity, or regulatory compliance set the performance envelope."
+    },
+    {
+      "id": "process",
+      "strong": "Process",
+      "light": "Needs",
+      "body": "Whether for cooling, boiler feed, or direct reuse, the end-use drives treatment logic."
+    }
+  ],
+  "applications": [
+    {
+      "id": "industrial",
+      "index": "01 — Industrial",
+      "strong": "Industrial Water",
+      "light": "Treatment",
+      "body": "Industrial operations demand ultra-reliable water — from high-pressure boilers to cooling loops and process rinse. We engineer for uptime, chemical efficiency and minimal discharge.",
+      "chip": "Heavy-Duty Systems",
+      "links": [
+        {
+          "id": "boiler",
+          "label": "Boiler Feed & Steam Generation"
+        },
+        {
+          "id": "cooling",
+          "label": "Cooling Tower & Process Loops"
+        },
+        {
+          "id": "reuse",
+          "label": "Wastewater Reuse & ZLD"
+        }
+      ],
+      "image": {
+        "src": "/images/industries/industrial.webp",
+        "width": 1000,
+        "height": 958,
+        "alt": "Coastal industrial water treatment plant at sunset"
+      },
+      "highlight": {
+        "strong": "Up to 40% chemical savings",
+        "rest": "with adaptive dosing & real-time monitoring"
+      }
+    },
+    {
+      "id": "potable",
+      "index": "02 — Potable",
+      "strong": "Potable Water",
+      "light": "Treatment",
+      "body": "Safe, compliant drinking water for communities, campuses and remote operations. Designed for resilience, low energy and consistent quality across variable source waters.",
+      "chip": "Potable Certified",
+      "links": [
+        {
+          "id": "municipal",
+          "label": "Municipal & Community Supply"
+        },
+        {
+          "id": "borewell",
+          "label": "Borewell & Surface Water Treatment"
+        },
+        {
+          "id": "mobile",
+          "label": "Emergency & Mobile Units"
+        }
+      ],
+      "image": {
+        "src": "/images/industries/potable.webp",
+        "width": 1000,
+        "height": 969,
+        "alt": "Planet Earth wrapped in a swirl of clear water"
+      },
+      "stats": [
+        {
+          "value": "WHO",
+          "label": "Guideline compliant"
+        },
+        {
+          "value": "24/7",
+          "label": "Remote monitoring"
+        }
+      ]
+    },
+    {
+      "id": "process",
+      "index": "03 — Process",
+      "strong": "Process Water",
+      "light": "Treatment",
+      "body": "Tailored purity for manufacturing — ultrapure rinse, ingredient water and process recirculation that protects product quality and extends equipment life.",
+      "chip": "",
+      "links": [
+        {
+          "id": "ultrapure",
+          "label": "Ultrapure & High-Purity Systems"
+        },
+        {
+          "id": "food",
+          "label": "Food & Beverage Ingredient Water"
+        },
+        {
+          "id": "pharma",
+          "label": "Pharma & Microelectronics Grade"
+        }
+      ],
+      "image": {
+        "src": "/images/industries/process.webp",
+        "width": 1000,
+        "height": 859,
+        "alt": "A wave of clear water curving over a calm lake"
+      },
+      "badge": {
+        "title": "Closed Loop",
+        "body": "Recycle • Reuse • Reduce"
+      }
+    }
+  ],
+  "questions": [
+    {
+      "id": "source",
+      "kicker": "Source Analysis",
+      "number": "01",
+      "question": "What is your feed-water source and its seasonal variability?"
+    },
+    {
+      "id": "compliance",
+      "kicker": "Compliance",
+      "number": "02",
+      "question": "What discharge or potable standards must you meet locally?"
+    },
+    {
+      "id": "operations",
+      "kicker": "Operations",
+      "number": "03",
+      "question": "How does water impact uptime, energy and maintenance budgets?"
+    },
+    {
+      "id": "future",
+      "kicker": "Future Scale",
+      "number": "04",
+      "question": "Do you need modular expansion or zero-liquid discharge later?"
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "design",
+      "number": "01",
+      "title": "Custom System Design & Integration",
+      "body": "End-to-end engineering from pilot validation to commissioning with 3D modeling and digital twin.",
+      "tag": "2024"
+    },
+    {
+      "id": "monitoring",
+      "number": "02",
+      "title": "Smart Monitoring & Remote Operations",
+      "body": "IoT sensors, predictive alerts and 24/7 NOC to keep chemistry within spec and reduce site visits.",
+      "tag": "Live"
+    },
+    {
+      "id": "lifecycle",
+      "number": "03",
+      "title": "Lifecycle Service & Chemical Programs",
+      "body": "Preventive maintenance, spares, operator training and adaptive chemical supply for sustained performance.",
+      "tag": "360°"
+    }
+  ]
+}

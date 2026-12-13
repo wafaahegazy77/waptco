@@ -1,0 +1,17 @@
+{
+  "facts": [
+    { "id": "based", "label": "Based in", "value": "Saudi Arabia" },
+    { "id": "associated", "label": "Associated with", "value": "Tamimi Energy Holding" },
+    { "id": "focus", "label": "Focus", "value": "Technologies, treatment chemicals and technical services" }
+  ],
+  "pillars": [
+    { "id": "technology", "label": "Technology", "value": "Water treatment technology" },
+    { "id": "chemicals", "label": "Chemicals", "value": "Industrial and potable-water treatment chemicals" },
+    { "id": "services", "label": "Services", "value": "Technical services" }
+  ],
+  "why": [
+    { "id": "technology", "icon": "globe", "title": "International technology access", "body": "Access to international water treatment technology partners." },
+    { "id": "support", "icon": "chat", "title": "Technical communication and support", "body": "Chemical supply focused on industrial and specialist treatment requirements." },
+    { "id": "chemicals", "icon": "flask", "title": "Chemical sourcing and supply", "body": "Access to international water treatment technology partners." }
+  ]
+}

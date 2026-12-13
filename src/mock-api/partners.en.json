@@ -1,0 +1,197 @@
+{
+  "nodes": [
+    {
+      "id": "getwater",
+      "label": "Water treatment",
+      "mark": "GET Water",
+      "logo": {
+        "src": "/images/partners/logos/get-water.webp",
+        "width": 400,
+        "height": 307
+      }
+    },
+    {
+      "id": "gpds",
+      "label": "Power & automation",
+      "mark": "GPDS",
+      "logo": {
+        "src": "/images/partners/logos/gpds.webp",
+        "width": 400,
+        "height": 179
+      }
+    },
+    {
+      "id": "g3c",
+      "label": "Insulation",
+      "mark": "Global Construction",
+      "logo": {
+        "src": "/images/partners/logos/global-construction.webp",
+        "width": 400,
+        "height": 213
+      }
+    }
+  ],
+  "directory": [
+    {
+      "id": "getwater",
+      "number": "01",
+      "name": "GET Water Co. Ltd.",
+      "mark": "GET Water",
+      "logo": {
+        "src": "/images/partners/logos/get-water.webp",
+        "width": 400,
+        "height": 307
+      },
+      "category": "Water treatment & desalination",
+      "description": "Water treatment and desalination services delivered through a fleet of mobile treatment systems.",
+      "href": "https://tamimienergy.com/",
+      "details": [
+        {
+          "label": "Sector",
+          "value": "Water treatment & desalination"
+        },
+        {
+          "label": "Relationship",
+          "value": "Tamimi Energy company"
+        },
+        {
+          "label": "Group",
+          "value": "Tamimi Energy"
+        },
+        {
+          "label": "Based in",
+          "value": "Saudi Arabia"
+        }
+      ]
+    },
+    {
+      "id": "gpds",
+      "number": "02",
+      "name": "Gulf Power Distribution Systems Factory (GPDS)",
+      "mark": "GPDS",
+      "logo": {
+        "src": "/images/partners/logos/gpds.webp",
+        "width": 400,
+        "height": 179
+      },
+      "category": "Power distribution & automation",
+      "description": "Design, manufacture and installation of electrical control panels, power distribution systems and automation solutions.",
+      "href": "https://tamimienergy.com/",
+      "details": [
+        {
+          "label": "Sector",
+          "value": "Power distribution & automation"
+        },
+        {
+          "label": "Relationship",
+          "value": "Tamimi Energy company"
+        },
+        {
+          "label": "Group",
+          "value": "Tamimi Energy"
+        },
+        {
+          "label": "Based in",
+          "value": "Saudi Arabia"
+        }
+      ]
+    },
+    {
+      "id": "g3c",
+      "number": "03",
+      "name": "Global Construction Contracting Company (G3C)",
+      "mark": "Global Construction",
+      "logo": {
+        "src": "/images/partners/logos/global-construction.webp",
+        "width": 400,
+        "height": 213
+      },
+      "category": "Insulation, waterproofing & fireproofing",
+      "description": "Thermal insulation, waterproofing and fireproofing services; an Aramco-approved GBS company.",
+      "href": "https://tamimienergy.com/",
+      "details": [
+        {
+          "label": "Sector",
+          "value": "Insulation, waterproofing & fireproofing"
+        },
+        {
+          "label": "Relationship",
+          "value": "Tamimi Energy joint venture"
+        },
+        {
+          "label": "Group",
+          "value": "Tamimi Energy"
+        },
+        {
+          "label": "Based in",
+          "value": "Saudi Arabia"
+        }
+      ]
+    }
+  ],
+  "categories": [
+    {
+      "id": "c1",
+      "icon": "membrane",
+      "title": "Membrane filtration",
+      "body": "Ultrafiltration, nanofiltration and reverse osmosis systems for potable and process water production."
+    },
+    {
+      "id": "c2",
+      "icon": "dots",
+      "title": "Chemical treatment",
+      "body": "Coagulation, flocculation, disinfection and specialty chemical dosing with automated control."
+    },
+    {
+      "id": "c3",
+      "icon": "target",
+      "title": "Biological treatment",
+      "body": "Activated sludge, MBBR, MBR and nutrient removal technologies for municipal and industrial effluent."
+    },
+    {
+      "id": "c4",
+      "icon": "wave",
+      "title": "Monitoring & control",
+      "body": "Sensors, telemetry, SCADA and data platforms for real-time compliance and efficiency."
+    }
+  ],
+  "profileFields": [
+    {
+      "id": "f1",
+      "letter": "A",
+      "title": "Partner name",
+      "body": "Company name as authorised by the partner"
+    },
+    {
+      "id": "f2",
+      "letter": "B",
+      "title": "Relationship type",
+      "body": "Confirmed in a current signed authorisation"
+    },
+    {
+      "id": "f3",
+      "letter": "C",
+      "title": "Technology category",
+      "body": "The solution category the partner covers"
+    },
+    {
+      "id": "f4",
+      "letter": "D",
+      "title": "Geographic scope",
+      "body": "Territory, only where requested and verified"
+    },
+    {
+      "id": "f5",
+      "letter": "E",
+      "title": "Approved brand assets",
+      "body": "Logo used only with written permission"
+    },
+    {
+      "id": "f6",
+      "letter": "F",
+      "title": "Available technical information",
+      "body": "A factual description and approved literature"
+    }
+  ],
+  "_source": "Companies, sectors and descriptions paraphrased from the official Tamimi Energy site (https://tamimienergy.com/), 2026-11-12. Logo files supplied by Inspire Studio (client assets), 2026-11-12."
+}

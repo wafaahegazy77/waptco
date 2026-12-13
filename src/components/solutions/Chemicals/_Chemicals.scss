@@ -1,0 +1,62 @@
+@use "helper" as *;
+
+.chem_families {
+  display: grid;
+  gap: 10px;
+  list-style: none;
+  margin: 0 0 32px;
+  padding: 0;
+  max-width: 540px;
+  @include up($bp-sm) {
+    grid-template-columns: 1fr 1fr;
+  }
+  li {
+    padding: 12px 12px 13px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.05);
+  }
+  p {
+    margin: 0 0 3px;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  span {
+    font-size: 0.75rem;
+    color: rgba(255, 255, 255, 0.6);
+  }
+}
+.chem_spec {
+  position: absolute;
+  bottom: 20px;
+  inset-inline-end: 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 12px 12px 16px;
+  border-radius: 12px;
+  background: rgba(10, 25, 63, 0.82);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #fff;
+  p {
+    margin: 0;
+  }
+  &__title {
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+  &__body {
+    font-size: 0.6875rem;
+    color: rgba(255, 255, 255, 0.7);
+  }
+  &__icon {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--c-cyan);
+    color: var(--c-navy-900);
+  }
+}

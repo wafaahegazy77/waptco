@@ -1,0 +1,47 @@
+{
+  "_review": "ترجمة عربية مقترحة — تحتاج اعتماد العميل.",
+  "anchors": [
+    { "id": "technologies", "number": "01", "title": "تقنيات معالجة المياه", "href": "#technologies" },
+    { "id": "chemicals", "number": "02", "title": "كيماويات المعالجة", "href": "#chemicals" },
+    { "id": "support", "number": "03", "title": "الدعم الفني", "href": "#support" }
+  ],
+  "matrix": {
+    "columns": [
+      { "number": "01", "label": "التقنيات" },
+      { "number": "02", "label": "الكيماويات" },
+      { "number": "03", "label": "الدعم" }
+    ],
+    "rows": [
+      { "id": "process", "label": "العملية", "cells": [true, true, false] },
+      { "id": "quality", "label": "جودة المياه", "cells": [true, true, false] },
+      { "id": "documentation", "label": "التوثيق", "cells": [false, true, true] },
+      { "id": "operating", "label": "متطلبات التشغيل", "cells": [false, false, true] }
+    ]
+  },
+  "technologies": { "chips": ["الترشيح الفائق", "أنظمة التناضح العكسي", "راتنجات التبادل الأيوني", "أحواض الترويق"] },
+  "chemicals": {
+    "families": [
+      { "id": "antiscalants", "title": "مانعات الترسب", "meta": "التناضح العكسي • الغلايات" },
+      { "id": "biocides", "title": "المبيدات الحيوية", "meta": "مؤكسدة • غير مؤكسدة" },
+      { "id": "coagulants", "title": "مواد التخثير", "meta": "عضوية • غير عضوية" },
+      { "id": "cleaners", "title": "منظفات", "meta": "حمضية • قلوية" }
+    ]
+  },
+  "support": {
+    "steps": [
+      { "id": "audit", "title": "تدقيق الموقع والتحليل المخبري", "body": "تحليل شامل لمياه التغذية والترسبات والأحياء الدقيقة مع تقارير مفصلة." },
+      { "id": "commissioning", "title": "التشغيل والتدريب", "body": "بدء التشغيل في الموقع، وإعداد إجراءات التشغيل القياسية، وتدريب المشغلين، والتهيئة على السلامة." },
+      { "id": "optimization", "title": "التحسين المستمر", "body": "مراقبة عن بُعد، ومراجعات ربع سنوية، وضبط الكيماويات، ومؤشرات أداء." }
+    ]
+  },
+  "catalogue": {
+    "updated": "آخر تحديث: أكتوبر 2026",
+    "rows": [
+      { "id": "cooling", "category": "معالجة مياه التبريد", "families": "مثبطات التآكل والترسب، والمشتتات", "status": "on_enquiry" },
+      { "id": "boiler", "category": "معالجة مياه الغلايات", "families": "مزيلات الأكسجين، ومعززات القلوية، ومعالجة المتكثفات", "status": "on_enquiry" },
+      { "id": "membrane", "category": "كيماويات الأغشية", "families": "مانعات الترسب، والمنظفات، والمبيدات الحيوية", "status": "in_stock" },
+      { "id": "wastewater", "category": "معالجة مياه الصرف", "families": "مواد التخثير والتلبيد، ومعدّلات الأس الهيدروجيني", "status": "on_enquiry" },
+      { "id": "additives", "category": "إضافات العمليات", "families": "مضادات الرغوة، والمخلّبات، وخلطات متخصصة", "status": "custom" }
+    ]
+  }
+}

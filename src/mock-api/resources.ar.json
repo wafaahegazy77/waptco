@@ -1,0 +1,107 @@
+{
+  "_review": "ترجمة عربية مقترحة — تحتاج اعتماد العميل.",
+  "categories": [
+    {
+      "id": "company",
+      "title": "معلومات الشركة"
+    },
+    {
+      "id": "literature",
+      "title": "مطبوعات المنتجات"
+    },
+    {
+      "id": "datasheets",
+      "title": "صحائف البيانات الفنية"
+    },
+    {
+      "id": "safety",
+      "title": "وثائق السلامة"
+    },
+    {
+      "id": "publications",
+      "title": "المنشورات الفنية"
+    }
+  ],
+  "entries": [
+    {
+      "id": "profile",
+      "title": "ملف تعريفي تجريبي للشركة",
+      "description": "نموذج تخطيطي لملف تعريفي. كل قسم فيه عنصر نائب بانتظار محتوى WAPTCO المعتمد.",
+      "category": "company",
+      "format": "PDF",
+      "pages": 3,
+      "sampleAvailable": true,
+      "url": null
+    },
+    {
+      "id": "presentation",
+      "title": "عرض تقديمي مؤسسي تجريبي",
+      "description": "هيكل من أربع شرائح لعرض تقديمي مؤسسي. لا يتضمن محتوى تجاريًا أو فنيًا.",
+      "category": "company",
+      "format": "PDF",
+      "pages": 4,
+      "sampleAvailable": true,
+      "url": null
+    },
+    {
+      "id": "brochure",
+      "title": "كتيّب منتجات تجريبي",
+      "description": "يوضح أين ستظهر معلومات المنتجات المعتمدة. لا يتضمن منتجات أو درجات أو اعتمادات.",
+      "category": "literature",
+      "format": "PDF",
+      "pages": 1,
+      "sampleAvailable": true,
+      "url": null
+    },
+    {
+      "id": "infosheet",
+      "title": "نشرة معلومات منتج تجريبية",
+      "description": "مدخل توضيحي لنشرة معلومات منتج واحد، تُورَّد مع الكتالوج المعتمد.",
+      "category": "literature",
+      "format": "PDF",
+      "pages": null,
+      "sampleAvailable": false,
+      "url": null
+    },
+    {
+      "id": "tds",
+      "title": "صحيفة بيانات فنية تجريبية",
+      "description": "مدخل توضيحي. ستكون صحائف البيانات الفنية وثائق المصنّع نفسه، وتُنشر عند توريدها.",
+      "category": "datasheets",
+      "format": "PDF",
+      "pages": null,
+      "sampleAvailable": false,
+      "url": null
+    },
+    {
+      "id": "safety",
+      "title": "قائمة وثائق سلامة تجريبية",
+      "description": "مدخل توضيحي يبيّن أين ستُدرج صحائف بيانات السلامة عند توريدها من المصنّعين.",
+      "category": "safety",
+      "format": "قائمة",
+      "pages": null,
+      "sampleAvailable": false,
+      "url": null
+    },
+    {
+      "id": "overview",
+      "title": "نظرة عامة تجريبية على تقنية",
+      "description": "مدخل توضيحي لنظرة عامة على فئة تقنية، تُنشر بعد اعتمادها.",
+      "category": "publications",
+      "format": "PDF",
+      "pages": null,
+      "sampleAvailable": false,
+      "url": null
+    },
+    {
+      "id": "guide",
+      "title": "دليل تطبيق تجريبي",
+      "description": "نموذج تخطيطي لدليل تطبيق عام. لا يتضمن أي إرشادات تطبيقية أو فنية.",
+      "category": "publications",
+      "format": "PDF",
+      "pages": 2,
+      "sampleAvailable": true,
+      "url": null
+    }
+  ]
+}
