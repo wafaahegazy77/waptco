@@ -4,10 +4,10 @@ import PageIntro from "@/components/ui/PageIntro/PageIntro";
 import IntroMotion from "@/components/animations/IntroMotion";
 import { richTags } from "@/lib/richTags";
 
-export default async function ContactHero() {
+export default async function ContactHero({ stepLabels }: { stepLabels?: string[] }) {
   const t = await getTranslations("ContactPage.hero");
   const tc = await getTranslations("Common");
-  const steps = [t("step1"), t("step2"), t("step3")];
+  const steps = stepLabels?.length === 3 ? stepLabels : [t("step1"), t("step2"), t("step3")];
 
   return (
     <IntroMotion>

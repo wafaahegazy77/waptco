@@ -3,7 +3,7 @@
 import "./_EnquiryForm.scss";
 import { useId, useRef, useState, type FormEvent } from "react";
 import { ArrowRight, CheckIcon, PlusIcon, SparkIcon } from "@/components/ui/Icons/Icons";
-import { enquiryTypes, type EnquiryPayload, type EnquiryOption, type EnquiryResponse } from "@/types/contact";
+import { enquiryTypes, type ContactSettings, type EnquiryPayload, type EnquiryOption, type EnquiryResponse } from "@/types/contact";
 
 export type EnquiryLabels = {
   step1: string; step2: string; step3: string;
@@ -14,23 +14,24 @@ export type EnquiryLabels = {
   privacyTitle: string; privacyBody: string;
   submit: string; sending: string;
   summaryKicker: string; progress: string; nextTitle: string; nextBody: string; contactTitle: string; contactBody: string;
+  businessHours: string; map: string; reference: string;
   urgentTitle: string; urgentBody: string;
   errorRequired: string; errorEmail: string; errorSummary: string; errorServer: string;
-  successTitle: string; successBody: string; demoNotice: string; another: string;
+  successTitle: string; successBody: string; another: string;
 };
 
 type Field = "fullName" | "organisation" | "email" | "message";
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-export default function EnquiryForm({ labels, locale, types, defaultType, initialType = defaultType }: { labels: EnquiryLabels; locale: string; types: EnquiryOption[]; defaultType: string; initialType?: string }) {
+export default function EnquiryForm({ labels, locale, types, defaultType, settings, initialType = defaultType }: { labels: EnquiryLabels; locale: string; types: EnquiryOption[]; defaultType: string; settings?: ContactSettings; initialType?: string }) {
   const id = useId();
   const [type, setType] = useState(initialType);
   const [values, setValues] = useState({ fullName: "", organisation: "", email: "", phone: "", location: "", message: "", technicalDetails: "" });
   const [showTech, setShowTech] = useState(false);
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle");
-  const [mode, setMode] = useState<"demo" | "live">("demo");
   const [serverMessage, setServerMessage] = useState("");
+  const [reference, setReference] = useState("");
   const formRef = useRef<HTMLFormElement>(null);
 
   const set = (k: keyof typeof values) => (v: string) => {
@@ -72,8 +73,8 @@ export default function EnquiryForm({ labels, locale, types, defaultType, initia
       const res = await fetch("/api/enquiry", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
       const data = (await res.json()) as EnquiryResponse;
       if (data.ok) {
-        setMode(data.mode);
         setServerMessage(data.message ?? "");
+        setReference(data.reference ?? "");
         setStatus("done");
       } else setStatus("error");
     } catch {
@@ -85,6 +86,7 @@ export default function EnquiryForm({ labels, locale, types, defaultType, initia
     setValues({ fullName: "", organisation: "", email: "", phone: "", location: "", message: "", technicalDetails: "" });
     setType(defaultType);
     setShowTech(false);
+    setReference("");
     setStatus("idle");
   };
 
@@ -114,7 +116,7 @@ export default function EnquiryForm({ labels, locale, types, defaultType, initia
                 </span>
                 <h2>{labels.successTitle}</h2>
                 <p>{serverMessage || labels.successBody}</p>
-                {mode === "demo" && <p className="enq_success__demo">{labels.demoNotice}</p>}
+                {reference && <p><strong>{labels.reference}:</strong> <bdi>{reference}</bdi></p>}
                 <button type="button" className="enq_submit enq_submit--ghost" onClick={reset}>
                   {labels.another}
                 </button>
@@ -267,7 +269,15 @@ export default function EnquiryForm({ labels, locale, types, defaultType, initia
             </div>
             <div className="enq_note">
               <p className="enq_kicker">{labels.contactTitle}</p>
-              <p>{labels.contactBody}</p>
+              {settings && Object.values(settings).some(Boolean) ? (
+                <div className="enq_contact_details">
+                  {settings.headOffice && <p><strong>{labels.location}:</strong> {settings.headOffice}</p>}
+                  {settings.businessHours && <p><strong>{labels.businessHours}:</strong> {settings.businessHours}</p>}
+                  {settings.phone && <p><strong>{labels.phone}:</strong> <a href={`tel:${settings.phone.replace(/[^+\d]/g, "")}`} dir="ltr">{settings.phone}</a></p>}
+                  {settings.publicEmail && <p><strong>{labels.email}:</strong> <a href={`mailto:${settings.publicEmail}`} dir="ltr">{settings.publicEmail}</a></p>}
+                  {settings.mapLink && <p><a href={settings.mapLink} target="_blank" rel="noopener noreferrer">{labels.map}</a></p>}
+                </div>
+              ) : <p>{labels.contactBody}</p>}
             </div>
             <div className="enq_note enq_note--urgent">
               <span aria-hidden="true">

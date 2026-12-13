@@ -469,6 +469,9 @@
       "nextBody": "Your enquiry is directed to the relevant commercial or technical contact.",
       "contactTitle": "Contact details",
       "contactBody": "Official email, phone and office address will be published once confirmed by WAPTCO.",
+    "businessHours": "Business hours",
+    "map": "View map",
+    "reference": "Reference",
       "urgentTitle": "Need urgent support?",
       "urgentBody": "For operational emergencies, please contact your existing WAPTCO service representative.",
       "errorRequired": "This field is required.",
@@ -477,7 +480,6 @@
       "errorServer": "Your enquiry could not be submitted. Please try again.",
       "successTitle": "Thank you — your enquiry has been received.",
       "successBody": "It will be directed to the relevant commercial or technical contact.",
-      "demoNotice": "Demo mode: no enquiry service is connected yet, so this message was validated but not sent anywhere.",
       "another": "Submit another enquiry"
     }
   }

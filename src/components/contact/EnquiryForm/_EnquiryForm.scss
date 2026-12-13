@@ -443,6 +443,19 @@
     line-height: 1.55;
     color: var(--c-text-2);
   }
+  .enq_contact_details {
+    display: grid;
+    gap: 8px;
+    p + p {
+      margin-top: 0;
+    }
+    a {
+      color: var(--c-navy-900);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      overflow-wrap: anywhere;
+    }
+  }
   &--urgent {
     display: flex;
     gap: 14px;

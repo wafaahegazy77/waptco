@@ -2,9 +2,9 @@
 
 import { useSearchParams } from "next/navigation";
 import EnquiryForm, { type EnquiryLabels } from "./EnquiryForm";
-import type { EnquiryOption } from "@/types/contact";
+import type { ContactSettings, EnquiryOption } from "@/types/contact";
 
-type Props = { labels: EnquiryLabels; locale: string; types: EnquiryOption[]; defaultType: string };
+type Props = { labels: EnquiryLabels; locale: string; types: EnquiryOption[]; defaultType: string; settings?: ContactSettings };
 
 /** Reads ?type=<slug> to pre-select the enquiry type (also matches "support" to "technical-support"). */
 export default function EnquiryFormWithParams(props: Props) {
