@@ -24,12 +24,12 @@ export default async function AboutPage({ params }: Props) {
 
   return (
     <>
-      <AboutHero facts={data.facts} />
-      <Overview pillars={data.pillars} />
-      <VisionMission />
-      <AboutWhy items={data.why} />
-      <GroupRelationship />
-      <Contact />
+      <AboutHero facts={data.facts} content={data.content.hero} />
+      <Overview pillars={data.pillars} content={data.content.overview} />
+      <VisionMission content={data.content.visionMission} />
+      <AboutWhy items={data.why} content={data.content.whySection} />
+      <GroupRelationship content={data.content.group} />
+      <Contact aboutContent={data.content.contact} />
     </>
   );
 }

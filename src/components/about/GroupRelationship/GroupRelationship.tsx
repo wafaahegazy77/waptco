@@ -4,8 +4,9 @@ import { getTranslations } from "next-intl/server";
 import SectionTag from "@/components/ui/SectionTag/SectionTag";
 import Reveal from "@/components/animations/Reveal";
 import { richTags } from "@/lib/richTags";
+import type { AboutPageCopy } from "@/types/about";
 
-export default async function GroupRelationship() {
+export default async function GroupRelationship({ content }: { content?: AboutPageCopy["group"] }) {
   const t = await getTranslations("AboutPage.group");
   const tc = await getTranslations("Common");
 
@@ -14,15 +15,27 @@ export default async function GroupRelationship() {
       <div className="container">
         <div className="row group_section__row">
           <div className="col-12 col-lg-6">
-            <SectionTag>{t("tag")}</SectionTag>
+            <SectionTag>{content?.label ?? t("tag")}</SectionTag>
             <h2 id="group-title" className="group_section__title">
-              {t.rich("title", richTags)}
+              {content?.heading ?? t.rich("title", richTags)}
             </h2>
-            <p className="group_section__body">{t("body")}</p>
+            <p className="group_section__body">{content?.paragraph ?? t("body")}</p>
           </div>
           <div className="col-12 col-lg-5">
             <Reveal className="group_chart">
               <div className="group_chart__parent">
+                {content?.image && (
+                  <Image
+                    src={content.image}
+                    alt={t("groupName")}
+                    width={360}
+                    height={120}
+                    sizes="180px"
+                    loading="lazy"
+                    unoptimized
+                    style={{ display: "block", width: "min(180px, 100%)", maxHeight: 64, height: "auto", objectFit: "contain", margin: "0 auto 16px" }}
+                  />
+                )}
                 <p>{t("groupLabel")}</p>
                 <p className="group_chart__name">{t("groupName")}</p>
               </div>
