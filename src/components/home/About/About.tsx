@@ -1,6 +1,7 @@
 import "./_About.scss";
 import "./_DrawnLogoImage.scss";
-import { getTranslations } from "next-intl/server";
+import Image from "next/image";
+import { getHomeSection } from "@/lib/api/homeCopy";
 import SectionTag from "@/components/ui/SectionTag/SectionTag";
 import SmartLink from "@/components/ui/SmartLink/SmartLink";
 import { ArrowRight } from "@/components/ui/Icons/Icons";
@@ -11,7 +12,7 @@ import { aboutImage, discoverHref } from "./aboutData";
 import DrawnLogoImage from "./DrawnLogoImage";
 
 export default async function About({ steps }: { steps: ApproachStep[] }) {
-  const t = await getTranslations("About");
+  const { t, image, href } = await getHomeSection("About");
 
   return (
     <section className="about_section" id="about" aria-labelledby="about-title">
@@ -32,6 +33,10 @@ export default async function About({ steps }: { steps: ApproachStep[] }) {
 
           <div className="col-12 col-lg-8">
             <Reveal className="about_section__media">
+              {/* The drawn-logo effect belongs to the bundled photo only */}
+              {image ? (
+                <Image src={image} alt={t("imageAlt")} width={aboutImage.width} height={aboutImage.height} style={{ width: "100%", height: "auto" }} />
+              ) : (
               <DrawnLogoImage
                 clean={aboutImage.clean}
                 strokes={aboutImage.strokes}
@@ -40,6 +45,7 @@ export default async function About({ steps }: { steps: ApproachStep[] }) {
                 height={aboutImage.height}
                 sizes="(min-width: 1200px) 786px, (min-width: 992px) 62vw, 100vw"
               />
+              )}
             </Reveal>
             <p className="about_section__body">{t("body")}</p>
 
@@ -57,7 +63,7 @@ export default async function About({ steps }: { steps: ApproachStep[] }) {
               ))}
             </ol>
 
-            <SmartLink href={discoverHref} className="about_section__discover">
+            <SmartLink href={href("button", discoverHref)} className="about_section__discover">
               <span>{t("discover")}</span>
               <span className="about_section__discover_icon">
                 <ArrowRight />

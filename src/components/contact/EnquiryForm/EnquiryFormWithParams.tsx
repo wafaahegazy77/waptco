@@ -2,12 +2,14 @@
 
 import { useSearchParams } from "next/navigation";
 import EnquiryForm, { type EnquiryLabels } from "./EnquiryForm";
-import { enquiryTypes, type EnquiryType } from "@/types/contact";
+import type { EnquiryOption } from "@/types/contact";
 
-/** Reads ?type=technologies|chemicals|support|general to pre-select the enquiry type. */
-export default function EnquiryFormWithParams({ labels, locale }: { labels: EnquiryLabels; locale: string }) {
-  const sp = useSearchParams();
-  const raw = sp.get("type");
-  const initial: EnquiryType = enquiryTypes.includes(raw as EnquiryType) ? (raw as EnquiryType) : "general";
-  return <EnquiryForm key={initial} labels={labels} locale={locale} initialType={initial} />;
+type Props = { labels: EnquiryLabels; locale: string; types: EnquiryOption[]; defaultType: string };
+
+/** Reads ?type=<slug> to pre-select the enquiry type (also matches "support" to "technical-support"). */
+export default function EnquiryFormWithParams(props: Props) {
+  const raw = useSearchParams().get("type");
+  const match = raw ? (props.types.find((o) => o.slug === raw) ?? props.types.find((o) => o.slug.includes(raw))) : undefined;
+  const initial = match?.slug ?? props.defaultType;
+  return <EnquiryForm key={initial} {...props} initialType={initial} />;
 }

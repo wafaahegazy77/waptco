@@ -1,12 +1,12 @@
 import "./_Capabilities.scss";
-import { getTranslations } from "next-intl/server";
+import { getHomeSection } from "@/lib/api/homeCopy";
 import SectionTag from "@/components/ui/SectionTag/SectionTag";
 import { richTags } from "@/lib/richTags";
 import type { CapabilityCard } from "@/types/home";
 import CapabilitiesSlider from "./CapabilitiesSlider";
 
 export default async function Capabilities({ cards }: { cards: CapabilityCard[] }) {
-  const t = await getTranslations("Capabilities");
+  const { t } = await getHomeSection("Capabilities");
 
   return (
     <section className="capabilities_section" id="capabilities" aria-labelledby="capabilities-title">

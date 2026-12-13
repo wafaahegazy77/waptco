@@ -22,7 +22,11 @@ const nextConfig: NextConfig = {
     ];
   },
   sassOptions: {
-    loadPaths: ["src/app/styles/scss", "node_modules"],
+    loadPaths: [
+      "src/app/styles/scss",
+      "node_modules",
+      "node_modules/bootstrap/scss",
+    ],
     silenceDeprecations: ["import", "global-builtin", "color-functions", "if-function"],
     quietDeps: true,
   },

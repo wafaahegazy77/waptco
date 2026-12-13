@@ -1,7 +1,7 @@
 import "./_Compliance.scss";
 import type { CSSProperties } from "react";
 import Image from "next/image";
-import { getTranslations } from "next-intl/server";
+import { getHomeSection } from "@/lib/api/homeCopy";
 import SectionTag from "@/components/ui/SectionTag/SectionTag";
 import Button from "@/components/ui/Button/Button";
 import { richTags } from "@/lib/richTags";
@@ -10,7 +10,7 @@ import ComplianceAccordion from "./ComplianceAccordion";
 import { complianceImage, documentationHref } from "./complianceData";
 
 export default async function Compliance({ items }: { items: ComplianceItem[] }) {
-  const t = await getTranslations("Compliance");
+  const { t, href } = await getHomeSection("Compliance");
 
   return (
     <section className="compliance_section" aria-labelledby="compliance-title">
@@ -26,7 +26,7 @@ export default async function Compliance({ items }: { items: ComplianceItem[] })
               <Image src={complianceImage.src} alt={t("imageAlt")} width={complianceImage.width} height={complianceImage.height} sizes="(min-width: 992px) 442px, 100vw" loading="lazy" />
             </div>
             <div data-reveal="up" style={{ "--d": "0.2s" } as CSSProperties}>
-              <Button href={documentationHref} withArrow className="compliance_section__cta">
+              <Button href={href("button", documentationHref)} withArrow className="compliance_section__cta">
                 {t("cta")}
               </Button>
             </div>

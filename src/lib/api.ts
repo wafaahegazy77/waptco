@@ -6,11 +6,17 @@ import axios, { type AxiosInstance } from "axios";
  */
 export const API_BASE_URL = process.env.API_BASE_URL ?? "";
 
+/** Public WAPTCO API; kept separate because API_BASE_URL may point at the CMS. */
+export const PUBLIC_API_BASE_URL = (
+  process.env.WAPTCO_PUBLIC_API_BASE_URL || "https://waptco-api.gamal.inspire-sa.com"
+).replace(/\/+$/, "");
+
 export const endpoints = {
   home: (locale: string) => `/pages/home?locale=${encodeURIComponent(locale)}`,
 } as const;
 
 let client: AxiosInstance | null = null;
+let publicClient: AxiosInstance | null = null;
 
 export function getApiClient(): AxiosInstance | null {
   if (!API_BASE_URL) return null;
@@ -22,6 +28,35 @@ export function getApiClient(): AxiosInstance | null {
     });
   }
   return client;
+}
+
+/** Public backend endpoints do not require CMS credentials. */
+export function getPublicApiClient(): AxiosInstance {
+  if (!publicClient) {
+    publicClient = axios.create({
+      baseURL: PUBLIC_API_BASE_URL,
+      timeout: 10_000,
+    });
+  }
+  return publicClient;
+}
+
+/** Resolves backend upload paths while leaving approved absolute HTTP(S) media URLs intact. */
+export function resolvePublicMediaUrl(path: string | null | undefined): string | null {
+  if (!path) return null;
+  const value = path.trim();
+  if (!value) return null;
+
+  try {
+    const url = /^https?:\/\//i.test(value)
+      ? new URL(value)
+      : value.startsWith("/uploads/") || value.startsWith("uploads/")
+        ? new URL(value, `${PUBLIC_API_BASE_URL}/`)
+        : null;
+    return url && (url.protocol === "https:" || url.protocol === "http:") ? url.toString() : null;
+  } catch {
+    return null;
+  }
 }
 
 /** Only allows http(s), mailto, tel, hash and root-relative links coming from a CMS. */

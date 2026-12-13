@@ -1,12 +1,13 @@
 import "./_Industries.scss";
 import { getTranslations } from "next-intl/server";
+import { getHomeSection } from "@/lib/api/homeCopy";
 import SectionTag from "@/components/ui/SectionTag/SectionTag";
 import { richTags } from "@/lib/richTags";
 import type { IndustryTab } from "@/types/home";
 import IndustriesTabs from "./IndustriesTabs";
 
 export default async function Industries({ tabs, defaultId }: { tabs: IndustryTab[]; defaultId: string }) {
-  const t = await getTranslations("Industries");
+  const { t } = await getHomeSection("Industries");
   const tc = await getTranslations("Common");
   const th = await getTranslations("Hero");
 

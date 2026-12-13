@@ -17,17 +17,18 @@ export type ContactSplitProps = {
   /** Floating badge over the image (Home & About). */
   badge?: { title: string; body: string };
   imageAlt: string;
+  imageSrc?: string | null;
 };
 
 export const contactSplitImage = { src: "/images/home/contact/contact-earth.webp", width: 1672, height: 941 };
 
 /** Navy split CTA with the earth image (Home, About, Solutions). */
-export default function ContactSplit({ id, tag, title, body, primary, secondary, info, badge, imageAlt }: ContactSplitProps) {
+export default function ContactSplit({ id, tag, title, body, primary, secondary, info, badge, imageAlt, imageSrc }: ContactSplitProps) {
   const titleId = `${id ?? "contact"}-title`;
   return (
     <section className={`contact_section ${info ? "" : "contact_section--compact"}`} id={id} aria-labelledby={titleId}>
       <div className="contact_section__media" data-reveal="globe">
-        <Image src={contactSplitImage.src} alt={imageAlt} width={contactSplitImage.width} height={contactSplitImage.height} sizes="(min-width: 992px) 45vw, 100vw" loading="lazy" />
+        <Image src={imageSrc ?? contactSplitImage.src} alt={imageAlt} width={contactSplitImage.width} height={contactSplitImage.height} sizes="(min-width: 992px) 45vw, 100vw" loading="lazy" />
         <span className="contact_section__media_fade" aria-hidden="true" />
         <span className="contact_section__sheen" aria-hidden="true" />
         {badge && (

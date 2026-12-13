@@ -1,5 +1,5 @@
 import "./_WhyWaptco.scss";
-import { getTranslations } from "next-intl/server";
+import { getHomeSection } from "@/lib/api/homeCopy";
 import SectionTag from "@/components/ui/SectionTag/SectionTag";
 import Reveal from "@/components/animations/Reveal";
 import CountUp from "@/components/animations/CountUp";
@@ -7,7 +7,7 @@ import { richTags } from "@/lib/richTags";
 import type { Stat, ValueCard } from "@/types/home";
 
 export default async function WhyWaptco({ stats, values }: { stats: Stat[]; values: ValueCard[] }) {
-  const t = await getTranslations("Why");
+  const { t } = await getHomeSection("Why");
 
   return (
     <section className="why_section" aria-labelledby="why-title">

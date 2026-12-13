@@ -1,6 +1,7 @@
 import "./_Ecosystem.scss";
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
+import { getHomeSection } from "@/lib/api/homeCopy";
 import SectionTag from "@/components/ui/SectionTag/SectionTag";
 import { richTags } from "@/lib/richTags";
 import type { HomeData } from "@/types/home";
@@ -13,7 +14,7 @@ import type { HomeData } from "@/types/home";
  *  4. the "TAMIMI ENERGY" outline watermark is drawn stroke by stroke.
  */
 export default async function Ecosystem({ cards }: { cards: HomeData["ecosystem"] }) {
-  const t = await getTranslations("Ecosystem");
+  const { t, image } = await getHomeSection("Ecosystem");
   const tc = await getTranslations("Common");
 
   return (
@@ -31,7 +32,7 @@ export default async function Ecosystem({ cards }: { cards: HomeData["ecosystem"
           <div className="eco_section__logo_card">
             <span className="eco_section__ripple" aria-hidden="true" />
             <span className="eco_section__ripple eco_section__ripple--2" aria-hidden="true" />
-            <Image src="/images/shared/logo/waptco-logo.webp" alt={tc("logoAlt")} width={390} height={111} sizes="232px" loading="lazy" />
+            <Image src={image ?? "/images/shared/logo/waptco-logo.webp"} alt={tc("logoAlt")} width={390} height={111} sizes="232px" loading="lazy" />
             <span className="eco_section__caption" lang="en" dir="ltr">
               {t("logoCaption")}
             </span>

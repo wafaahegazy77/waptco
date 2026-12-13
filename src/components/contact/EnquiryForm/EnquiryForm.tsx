@@ -3,11 +3,10 @@
 import "./_EnquiryForm.scss";
 import { useId, useRef, useState, type FormEvent } from "react";
 import { ArrowRight, CheckIcon, PlusIcon, SparkIcon } from "@/components/ui/Icons/Icons";
-import { enquiryTypes, type EnquiryPayload, type EnquiryResponse, type EnquiryType } from "@/types/contact";
+import { enquiryTypes, type EnquiryPayload, type EnquiryOption, type EnquiryResponse } from "@/types/contact";
 
 export type EnquiryLabels = {
   step1: string; step2: string; step3: string;
-  types: Record<EnquiryType, { title: string; body: string }>;
   typesLegend: string;
   fullName: string; organisation: string; email: string; emailHint: string; phone: string; phoneHint: string; optional: string;
   location: string; message: string; messageHint: string;
@@ -23,14 +22,15 @@ export type EnquiryLabels = {
 type Field = "fullName" | "organisation" | "email" | "message";
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-export default function EnquiryForm({ labels, locale, initialType = "general" }: { labels: EnquiryLabels; locale: string; initialType?: EnquiryType }) {
+export default function EnquiryForm({ labels, locale, types, defaultType, initialType = defaultType }: { labels: EnquiryLabels; locale: string; types: EnquiryOption[]; defaultType: string; initialType?: string }) {
   const id = useId();
-  const [type, setType] = useState<EnquiryType>(initialType);
+  const [type, setType] = useState(initialType);
   const [values, setValues] = useState({ fullName: "", organisation: "", email: "", phone: "", location: "", message: "", technicalDetails: "" });
   const [showTech, setShowTech] = useState(false);
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle");
   const [mode, setMode] = useState<"demo" | "live">("demo");
+  const [serverMessage, setServerMessage] = useState("");
   const formRef = useRef<HTMLFormElement>(null);
 
   const set = (k: keyof typeof values) => (v: string) => {
@@ -73,6 +73,7 @@ export default function EnquiryForm({ labels, locale, initialType = "general" }:
       const data = (await res.json()) as EnquiryResponse;
       if (data.ok) {
         setMode(data.mode);
+        setServerMessage(data.message ?? "");
         setStatus("done");
       } else setStatus("error");
     } catch {
@@ -82,7 +83,7 @@ export default function EnquiryForm({ labels, locale, initialType = "general" }:
 
   const reset = () => {
     setValues({ fullName: "", organisation: "", email: "", phone: "", location: "", message: "", technicalDetails: "" });
-    setType("general");
+    setType(defaultType);
     setShowTech(false);
     setStatus("idle");
   };
@@ -112,7 +113,7 @@ export default function EnquiryForm({ labels, locale, initialType = "general" }:
                   <CheckIcon size={22} />
                 </span>
                 <h2>{labels.successTitle}</h2>
-                <p>{labels.successBody}</p>
+                <p>{serverMessage || labels.successBody}</p>
                 {mode === "demo" && <p className="enq_success__demo">{labels.demoNotice}</p>}
                 <button type="button" className="enq_submit enq_submit--ghost" onClick={reset}>
                   {labels.another}
@@ -132,15 +133,15 @@ export default function EnquiryForm({ labels, locale, initialType = "general" }:
                     {labels.step1}
                   </legend>
                   <div className="enq_types" role="radiogroup" aria-label={labels.typesLegend}>
-                    {enquiryTypes.map((tp) => (
-                      <label key={tp} className={`enq_type enq_type--${tp} ${type === tp ? "is_selected" : ""}`}>
+                    {types.map(({ slug: tp, title, body }, i) => (
+                      <label key={tp} className={`enq_type enq_type--${enquiryTypes[i % enquiryTypes.length]} ${type === tp ? "is_selected" : ""}`}>
                         <input type="radio" name="type" value={tp} checked={type === tp} onChange={() => setType(tp)} />
                         <span className="enq_type__mark" aria-hidden="true">
                           <i />
                           <i />
                         </span>
-                        <span className="enq_type__title">{labels.types[tp].title}</span>
-                        <span className="enq_type__body">{labels.types[tp].body}</span>
+                        <span className="enq_type__title">{title}</span>
+                        <span className="enq_type__body">{body}</span>
                         <span className="enq_type__check" aria-hidden="true">
                           <CheckIcon size={11} />
                         </span>
@@ -246,7 +247,7 @@ export default function EnquiryForm({ labels, locale, initialType = "general" }:
           <aside className="col-12 col-lg-4 enq_aside">
             <div className="enq_summary">
               <p className="enq_kicker">{labels.summaryKicker}</p>
-              <p className="enq_summary__type">{labels.types[type].title}</p>
+              <p className="enq_summary__type">{types.find((o) => o.slug === type)?.title}</p>
               <p className="enq_summary__progress">{labels.progress.replace("{done}", String(doneCount)).replace("{total}", String(required.length))}</p>
               <span className="enq_summary__bar" aria-hidden="true">
                 <span style={{ width: `${(doneCount / required.length) * 100}%` }} />

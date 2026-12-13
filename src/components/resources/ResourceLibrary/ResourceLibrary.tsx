@@ -26,7 +26,7 @@ export default async function ResourceLibrary({ data }: { data: ResourcesData })
         searchLabel: t("searchLabel"),
         all: t("all"),
         filtersLabel: t("filtersLabel"),
-        countTemplate: t("countTemplate"),
+        countTemplate: t.raw("countTemplate"),
         pages: t("pages"),
         page: t("page"),
         sampleAvailable: t("sampleAvailable"),

@@ -1,6 +1,7 @@
 import "./_Hero.scss";
+import { getHomeHero } from "@/lib/api/home";
 import type { CSSProperties } from "react";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import Button from "@/components/ui/Button/Button";
 import { richTags } from "@/lib/richTags";
 import HeroMotion from "./HeroMotion";
@@ -15,6 +16,7 @@ export default async function Hero() {
   const ta = await getTranslations("About");
   const tw = await getTranslations("Why");
   const tn = await getTranslations("Navbar");
+  const cms = await getHomeHero(await getLocale());
   const videoLabels = { pause: t("videoPause"), play: t("videoPlay") };
 
   // Slide 1 — the approved hero (unchanged content; still the page's LCP + only <h1>)
@@ -22,30 +24,37 @@ export default async function Hero() {
     <>
       <div className="hero_section__media" data-hero-media>
         <picture>
-          <source media="(max-width: 767.98px)" srcSet={heroImage.srcMobile} />
-          <img src={heroImage.src} alt={t("imageAlt")} width={heroImage.width} height={heroImage.height} fetchPriority="high" decoding="async" />
+          <source media="(max-width: 767.98px)" srcSet={cms?.image ?? heroImage.srcMobile} />
+          <img src={cms?.image ?? heroImage.src} alt={t("imageAlt")} width={heroImage.width} height={heroImage.height} fetchPriority="high" decoding="async" />
         </picture>
-        <AmbientVideo desktop={heroVideo.desktop} mobile={heroVideo.mobile} labels={videoLabels} slot={0} className="hero_section__video" />
+        {/* The bundled video would cover an image uploaded in the CMS */}
+        {!cms?.image && <AmbientVideo desktop={heroVideo.desktop} mobile={heroVideo.mobile} labels={videoLabels} slot={0} className="hero_section__video" />}
         <span className="hero_section__fade" aria-hidden="true" />
       </div>
       <div className="container hero_section__inner">
         <div className="hero_section__content">
           <p className="hero_section__eyebrow" data-hero-item data-slide-item style={k(0)}>
-            <span>{t("eyebrowA")}</span>
-            <span aria-hidden="true">-</span>
-            <span>{t("eyebrowB")}</span>
+            {cms ? (
+              <span>{cms.one.eyebrow}</span>
+            ) : (
+              <>
+                <span>{t("eyebrowA")}</span>
+                <span aria-hidden="true">-</span>
+                <span>{t("eyebrowB")}</span>
+              </>
+            )}
           </p>
           <h1 id="hero-title" className="hero_section__title" data-hero-item data-slide-item data-type="title" style={k(1)}>
-            {t.rich("title", richTags)}
+            {cms ? cms.one.title : t.rich("title", richTags)}
           </h1>
           <div className="hero_section__lead" data-hero-item data-slide-item style={k(2)}>
-            <p data-type="lead">{t("lead")}</p>
+            <p data-type="lead">{cms?.one.lead ?? t("lead")}</p>
             <div className="hero_section__ctas">
-              <Button href={heroLinks.primary} withArrow>
-                {t("primaryCta")}
+              <Button href={cms?.one.primary.href ?? heroLinks.primary} withArrow>
+                {cms?.one.primary.label ?? t("primaryCta")}
               </Button>
-              <Button href={heroLinks.secondary} variant="outline">
-                {t("secondaryCta")}
+              <Button href={cms?.one.secondary.href ?? heroLinks.secondary} variant="outline">
+                {cms?.one.secondary.label ?? t("secondaryCta")}
               </Button>
             </div>
           </div>
@@ -75,19 +84,19 @@ export default async function Hero() {
       <div className="container hero_section__inner">
         <div className="hero_section__content">
           <p className="hero_section__eyebrow" data-slide-item style={k(0)}>
-            <span>{tw("commitmentLabel")}</span>
+            <span>{cms?.two.eyebrow ?? tw("commitmentLabel")}</span>
           </p>
           <h2 className="hero_section__title" data-slide-item data-type="title" style={k(1)}>
-            {tw.rich("title", richTags)}
+            {cms ? cms.two.title : tw.rich("title", richTags)}
           </h2>
           <div className="hero_section__lead" data-slide-item style={k(2)}>
-            <p data-type="lead">{tw("commitmentBody")}</p>
+            <p data-type="lead">{cms?.two.lead ?? tw("commitmentBody")}</p>
             <div className="hero_section__ctas">
-              <Button href={glassSlide.links.primary} withArrow>
-                {tn("cta")}
+              <Button href={cms?.two.primary.href ?? glassSlide.links.primary} withArrow>
+                {cms?.two.primary.label ?? tn("cta")}
               </Button>
-              <Button href={glassSlide.links.secondary} variant="outline">
-                {ta("discover")}
+              <Button href={cms?.two.secondary.href ?? glassSlide.links.secondary} variant="outline">
+                {cms?.two.secondary.label ?? ta("discover")}
               </Button>
             </div>
           </div>
@@ -106,8 +115,8 @@ export default async function Hero() {
           ]}
           labels={{
             region: t("slider.region"),
-            slide: t("slider.slide"),
-            goTo: t("slider.goTo"),
+            slide: t.raw("slider.slide"),
+            goTo: t.raw("slider.goTo"),
             prev: t("slider.prev"),
             next: t("slider.next"),
             pause: t("slider.pause"),

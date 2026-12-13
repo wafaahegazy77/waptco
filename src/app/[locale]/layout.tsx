@@ -48,7 +48,7 @@ export default async function LocaleLayout({ children, params }: Props) {
         <script dangerouslySetInnerHTML={{ __html: motionBootScript }} />
         <OrganizationJsonLd locale={locale} />
       </head>
-      <body>
+      <body suppressHydrationWarning>
         <a href="#main" className="skip_link">
           {tc("skipToContent")}
         </a>
