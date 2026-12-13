@@ -6,20 +6,21 @@ import { PlusIcon } from "@/components/ui/Icons/Icons";
 import { routes } from "@/lib/routes";
 import type { ChemicalFamily } from "@/types/solutions";
 import type { ReactNode } from "react";
+import type { SolutionsData } from "@/types/solutions";
 
-export default async function Chemicals({ families }: { families: ChemicalFamily[] }) {
+export default async function Chemicals({ families, content }: { families: ChemicalFamily[]; content?: SolutionsData["chemicals"]["content"] }) {
   const t = await getTranslations("SolutionsPage.chemicals");
   return (
     <SolutionBlock
       id="chemicals"
       variant="dark"
       mediaSide="end"
-      image={{ src: "/images/solutions/chemicals.webp", alt: t("imageAlt"), width: 1000, height: 978 }}
+      image={{ src: content?.image ?? "/images/solutions/chemicals.webp", alt: t("imageAlt"), width: 1000, height: 978 }}
       overlay={
         <div className="chem_spec">
           <div>
-            <p className="chem_spec__title">{t("specTitle")}</p>
-            <p className="chem_spec__body">{t("specBody")}</p>
+            <p className="chem_spec__title">{content?.badgeTitle ?? t("specTitle")}</p>
+            <p className="chem_spec__body">{content?.badgeSubtitle ?? t("specBody")}</p>
           </div>
           <span className="chem_spec__icon" aria-hidden="true">
             <PlusIcon size={11} />
@@ -27,10 +28,10 @@ export default async function Chemicals({ families }: { families: ChemicalFamily
         </div>
       }
       index="02 / 03"
-      kicker={t("kicker")}
-      title={t.rich("title", { em: (c: ReactNode) => <em>{c}</em> })}
+      kicker={content?.kicker ?? t("kicker")}
+      title={content?.title ?? t.rich("title", { em: (c: ReactNode) => <em>{c}</em> })}
     >
-      <p className="sol_block__text">{t("body")}</p>
+      <p className="sol_block__text">{content?.body ?? t("body")}</p>
       <ul className="chem_families">
         {families.map((f) => (
           <li key={f.id}>
@@ -40,11 +41,11 @@ export default async function Chemicals({ families }: { families: ChemicalFamily
         ))}
       </ul>
       <div className="sol_actions">
-        <SmartLink href={routes.solutionsCatalogue} className="sol_pill_btn sol_pill_btn--white">
-          {t("ctaPrimary")}
+        <SmartLink href={content?.buttons[0]?.href ?? routes.solutionsCatalogue} className="sol_pill_btn sol_pill_btn--white">
+          {content?.buttons[0]?.label ?? t("ctaPrimary")}
         </SmartLink>
-        <SmartLink href={routes.resourcesLibrary} className="sol_pill_btn sol_pill_btn--ghost">
-          {t("ctaSecondary")}
+        <SmartLink href={content?.buttons[1]?.href ?? routes.resourcesLibrary} className="sol_pill_btn sol_pill_btn--ghost">
+          {content?.buttons[1]?.label ?? t("ctaSecondary")}
         </SmartLink>
       </div>
     </SolutionBlock>

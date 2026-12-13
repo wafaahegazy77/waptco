@@ -6,7 +6,7 @@ import { CheckIcon } from "@/components/ui/Icons/Icons";
 import { richTags } from "@/lib/richTags";
 import type { SolutionsData } from "@/types/solutions";
 
-export default async function ProcessFramework({ matrix }: { matrix: SolutionsData["matrix"] }) {
+export default async function ProcessFramework({ matrix, content }: { matrix: SolutionsData["matrix"]; content?: SolutionsData["framework"] }) {
   const t = await getTranslations("SolutionsPage.framework");
 
   return (
@@ -14,11 +14,11 @@ export default async function ProcessFramework({ matrix }: { matrix: SolutionsDa
       <div className="container">
         <div className="row framework_section__row">
           <div className="col-12 col-lg-5">
-            <SectionTag>{t("tag")}</SectionTag>
+            <SectionTag>{content?.label ?? t("tag")}</SectionTag>
             <h2 id="framework-title" className="framework_section__title">
-              {t.rich("title", richTags)}
+              {content?.title ?? t.rich("title", richTags)}
             </h2>
-            <p className="framework_section__body">{t("body")}</p>
+            <p className="framework_section__body">{content?.paragraph ?? t("body")}</p>
           </div>
           <div className="col-12 col-lg-6">
             <div className="framework_card" data-reveal="matrix">
@@ -51,7 +51,7 @@ export default async function ProcessFramework({ matrix }: { matrix: SolutionsDa
                   ))}
                 </tbody>
               </table>
-              <p className="framework_card__note">{t("note")}</p>
+              <p className="framework_card__note">{content?.summary ?? t("note")}</p>
             </div>
           </div>
         </div>

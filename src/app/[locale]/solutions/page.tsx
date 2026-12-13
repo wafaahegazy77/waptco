@@ -28,22 +28,23 @@ export default async function SolutionsPage({ params }: Props) {
 
   return (
     <>
-      <SolutionsHero anchors={data.anchors} />
-      <ProcessFramework matrix={data.matrix} />
+      <SolutionsHero anchors={data.anchors} content={data.hero} />
+      <ProcessFramework matrix={data.matrix} content={data.framework} />
       <div className="sol_blocks_wrap">
-        <Technologies chips={data.technologies.chips} />
-        <Chemicals families={data.chemicals.families} />
-        <Support steps={data.support.steps} />
+        <Technologies chips={data.technologies.chips} content={data.technologies.content} />
+        <Chemicals families={data.chemicals.families} content={data.chemicals.content} />
+        <Support steps={data.support.steps} content={data.support.content} />
       </div>
       <Catalogue catalogue={data.catalogue} />
       <ContactSplit
         id="solutions-contact"
         tag={t("tag")}
-        title={t.rich("title", richTags)}
-        body={t("body")}
-        primary={{ label: t("primaryCta"), href: routes.contactType("technologies") }}
-        secondary={{ label: t("secondaryCta"), href: routes.about }}
+        title={data.contact.heading ?? t.rich("title", richTags)}
+        body={data.contact.text ?? t("body")}
+        primary={{ label: data.contact.button1.label ?? t("primaryCta"), href: data.contact.button1.href ?? routes.contactType("technologies") }}
+        secondary={{ label: data.contact.button2.label ?? t("secondaryCta"), href: data.contact.button2.href ?? routes.about }}
         imageAlt={t("imageAlt")}
+        imageSrc={data.contact.image}
       />
     </>
   );

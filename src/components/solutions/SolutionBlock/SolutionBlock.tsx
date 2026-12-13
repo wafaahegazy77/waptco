@@ -23,7 +23,7 @@ export default function SolutionBlock({ id, variant, mediaSide, image, overlay, 
       <div className="container">
         <Reveal className="sol_block__card">
           <div className="sol_block__media" data-reveal="media">
-            <Image src={image.src} alt={image.alt} width={image.width} height={image.height} sizes="(min-width: 992px) 600px, 100vw" loading="lazy" />
+            <Image src={image.src} alt={image.alt} width={image.width} height={image.height} sizes="(min-width: 992px) 600px, 100vw" loading="lazy" unoptimized />
             {overlay}
           </div>
           <div className="sol_block__content">

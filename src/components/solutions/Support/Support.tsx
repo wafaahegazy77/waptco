@@ -5,20 +5,21 @@ import SmartLink from "@/components/ui/SmartLink/SmartLink";
 import { ArrowRight } from "@/components/ui/Icons/Icons";
 import { routes } from "@/lib/routes";
 import type { SupportStep } from "@/types/solutions";
+import type { SolutionsData } from "@/types/solutions";
 
-export default async function Support({ steps }: { steps: SupportStep[] }) {
+export default async function Support({ steps, content }: { steps: SupportStep[]; content?: SolutionsData["support"]["content"] }) {
   const t = await getTranslations("SolutionsPage.support");
   return (
     <SolutionBlock
       id="support"
       variant="tint"
       mediaSide="start"
-      image={{ src: "/images/solutions/support.webp", alt: t("imageAlt"), width: 1000, height: 1062 }}
+      image={{ src: content?.image ?? "/images/solutions/support.webp", alt: t("imageAlt"), width: 1000, height: 1062 }}
       index="03 / 03"
-      kicker={t("kicker")}
-      title={t("title")}
+      kicker={content?.kicker ?? t("kicker")}
+      title={content?.title ?? t("title")}
     >
-      <p className="sol_block__text">{t("body")}</p>
+      <p className="sol_block__text">{content?.body ?? t("body")}</p>
       <ol className="support_steps">
         {steps.map((s, i) => (
           <li key={s.id}>
@@ -30,8 +31,8 @@ export default async function Support({ steps }: { steps: SupportStep[] }) {
           </li>
         ))}
       </ol>
-      <SmartLink href={routes.contactType("support")} className="sol_pill_btn sol_pill_btn--navy">
-        <span>{t("cta")}</span>
+      <SmartLink href={content?.buttons[0]?.href ?? routes.contactType("support")} className="sol_pill_btn sol_pill_btn--navy">
+        <span>{content?.buttons[0]?.label ?? t("cta")}</span>
         <ArrowRight size={12} />
       </SmartLink>
     </SolutionBlock>
