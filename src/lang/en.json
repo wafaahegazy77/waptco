@@ -361,7 +361,7 @@
   "ResourcesPage": {
     "meta": {
       "title": "Technical Information & Resources — WAPTCO",
-      "description": "WAPTCO's resource library: company information, product literature, technical data sheets, safety documentation and technical publications (sample entries)."
+    "description": "Browse WAPTCO company information, product literature, technical data sheets, safety documentation and technical publications."
     },
     "hero": {
       "crumb": "Resources",
@@ -387,9 +387,9 @@
     },
     "library": {
       "categoriesTitle": "<b>Library</b><br></br>categories",
-      "categoriesIntro": "The library is organised into five intended categories. Each currently holds sample entries only. Select a category to filter the library.",
-      "libraryTitle": "<b>Sample</b><br></br>Resource Library",
-      "libraryIntro": "Search and filter the sample entries. Files marked \"Sample file available\" are watermarked placeholders with no technical content. The other entries have no file attached.",
+    "categoriesIntro": "Browse company information, product literature, data sheets, safety documents and technical publications.",
+    "libraryTitle": "<b>Resource</b><br></br>Library",
+    "libraryIntro": "Search and filter published resources. Preview an available PDF or download it for reference.",
       "entries": "entries",
       "entry": "entry",
       "view": "View",
@@ -397,16 +397,15 @@
       "searchLabel": "Search resources by title",
       "all": "All",
       "filtersLabel": "Filter by category",
-      "countTemplate": "{shown} of {total} sample resources",
+    "countTemplate": "{shown} of {total} resources",
       "pages": "pages",
       "page": "page",
-      "sampleAvailable": "Sample file available",
-      "noFile": "No file — demonstration entry",
+    "fileAvailable": "File available",
+    "noFile": "No file attached",
       "preview": "Preview",
       "download": "Download",
-      "downloadSample": "Download sample",
-      "empty": "No sample resources match your search.",
-      "dialogNote": "The sample file for this entry has not been supplied yet. It will be available here once WAPTCO provides it."
+    "empty": "No resources match your search.",
+    "dialogNote": "A preview has not been supplied for this resource yet."
     }
   },
   "ContactPage": {

@@ -100,17 +100,17 @@ export default function DirectoryBrowser({ entries, labels }: Props) {
               </dl>
               {current.href ? (
                 <a className="dir_browser__profile" href={current.href} target="_blank" rel="noopener noreferrer">
-                  {labels.viewProfile}
+                  {current.linkLabel || labels.viewProfile}
                   <span className="visually_hidden"> ({current.name})</span>
                   <ArrowRight size={11} />
                 </a>
               ) : (
                 <span className="dir_browser__profile">
-                  {labels.viewProfile}
+                  {current.linkLabel || labels.viewProfile}
                   <span className="visually_hidden"> — {labels.pending}</span>
                 </span>
               )}
-              <p className="dir_browser__source">{labels.sourceNote}</p>
+              <p className="dir_browser__source">{current.sourceNote || labels.sourceNote}</p>
             </div>
           </m.div>
         </AnimatePresence>

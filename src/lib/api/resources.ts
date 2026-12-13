@@ -1,7 +1,296 @@
 import "server-only";
-import type { ResourcesData } from "@/types/resources";
-import { loadPageData } from "./page";
+import { cache } from "react";
+import type { ResourceCategory, ResourceEntry, ResourcesCopy, ResourcesData } from "@/types/resources";
+import { getPublicApiClient, PUBLIC_API_BASE_URL, resolvePublicMediaUrl, safeHref } from "@/lib/api";
 import ar from "@/mock-api/resources.ar.json";
 import en from "@/mock-api/resources.en.json";
 
-export const getResourcesData = (locale: string) => loadPageData<ResourcesData>("resources", locale, { ar, en });
+type ApiRecord = Record<string, unknown>;
+type ApiSection = { key?: unknown; content?: unknown; external?: unknown };
+type ApiEnvelope<T> = { data?: T };
+type LegacyMockEntry = Omit<ResourceEntry, "fileAvailable" | "previewUrl" | "downloadUrl"> & { sampleAvailable?: boolean; url?: string | null };
+type LegacyMockData = { categories: ResourceCategory[]; entries: LegacyMockEntry[] };
+
+const mockData = { ar: ar as unknown as LegacyMockData, en: en as unknown as LegacyMockData };
+const samplePlaceholders = new Set([
+  "example", "description", "details", "introduction", "directory", "browse", "search", "guide",
+  "discuss", "contact", "contact us", "مثال", "الوصف", "التفاصيل", "مقدمة", "الدليل", "تصفح", "بحث", "ناقش", "تواصل", "تواصل معنا",
+]);
+
+function isRecord(value: unknown): value is ApiRecord {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function records(value: unknown): ApiRecord[] {
+  if (Array.isArray(value)) return value.filter(isRecord);
+  return isRecord(value) ? [value] : [];
+}
+
+function usableText(value: string): string | null {
+  const text = value.trim();
+  const marker = text.toLocaleLowerCase().replace(/[؟?!.,،؛:]+$/g, "").trim();
+  return text && !samplePlaceholders.has(marker) ? text : null;
+}
+
+function localized(value: unknown, locale: string): string | null {
+  if (typeof value === "string") return usableText(value);
+  if (!isRecord(value)) return null;
+  const preferred = value[locale];
+  const alternate = value[locale === "ar" ? "en" : "ar"];
+  if (typeof preferred === "string") return usableText(preferred) ?? (typeof alternate === "string" ? usableText(alternate) : null);
+  return typeof alternate === "string" ? usableText(alternate) : null;
+}
+
+function text(record: ApiRecord, key: string, locale: string): string | null {
+  return localized(record[key], locale);
+}
+
+function paragraph(record: ApiRecord, key: string, locale: string): string | null {
+  const value = text(record, key, locale);
+  return value && value.length >= 24 ? value : null;
+}
+
+function sectionByKey(sections: ApiSection[], key: string): ApiSection | undefined {
+  return sections.find((section) => section.key === key);
+}
+
+function contentOf(section: ApiSection | undefined): ApiRecord {
+  return isRecord(section?.content) ? section.content : {};
+}
+
+function slugOf(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const slug = value.trim().toLowerCase();
+  return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) ? slug : null;
+}
+
+function resourceId(value: unknown, fallback: string): string {
+  if (typeof value === "string" && /^[\w-]{1,128}$/.test(value)) return value;
+  if (typeof value === "number" && Number.isSafeInteger(value)) return String(value);
+  return fallback;
+}
+
+function orderOf(value: unknown, fallback: number): number {
+  const parsed = typeof value === "number" ? value : typeof value === "string" ? Number(value) : NaN;
+  return Number.isFinite(parsed) ? parsed : fallback;
+}
+
+function isPublished(value: unknown): boolean {
+  return value !== false && value !== 0 && value !== "0";
+}
+
+function safeInternalUrl(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const safe = safeHref(value);
+  return safe && safe.startsWith("/") && !safe.startsWith("//") ? safe : null;
+}
+
+function safeExternalUrl(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const safe = safeHref(value);
+  return safe && /^https?:\/\//i.test(safe) ? safe : null;
+}
+
+function samePageAnchor(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const safe = safeHref(value);
+  if (!safe || safe.startsWith("//")) return null;
+  if (/^#[\w-]+$/.test(safe)) return safe;
+  try {
+    const url = new URL(safe, "https://waptco.local");
+    const pathMatches = /(?:^|\/)resources\/?$/.test(url.pathname);
+    const protocolMatches = url.origin === "https://waptco.local" || url.protocol === "https:" || url.protocol === "http:";
+    return protocolMatches && pathMatches && /^#[\w-]+$/.test(url.hash) ? url.hash : null;
+  } catch {
+    return null;
+  }
+}
+
+function fileUrl(value: unknown, id: string, locale: string, action: "preview" | "download"): string | null {
+  if (typeof value !== "string" || !value.trim()) return null;
+  try {
+    const base = new URL(`${PUBLIC_API_BASE_URL}/`);
+    const url = new URL(value.trim(), base);
+    const expectedPath = `/api/v1/public/resources/${encodeURIComponent(id)}/files/${locale.toUpperCase()}/${action}`;
+    if (url.origin !== base.origin || url.pathname.replace(/\/$/, "") !== expectedPath) return null;
+    return url.toString();
+  } catch {
+    return null;
+  }
+}
+
+function fallbackData(locale: string): ResourcesData {
+  const source = locale === "en" ? mockData.en : mockData.ar;
+  return {
+    categories: source.categories.map((category) => ({ ...category })),
+    entries: source.entries.map((entry) => ({
+      id: entry.id,
+      title: entry.title,
+      description: entry.description,
+      category: entry.category,
+      format: entry.format,
+      pages: entry.pages,
+      fileAvailable: Boolean(entry.url),
+      previewUrl: null,
+      downloadUrl: entry.url ?? null,
+    })),
+  };
+}
+
+function categoryRows(value: unknown, locale: string, fallback: ResourceCategory[]): { categories: ResourceCategory[]; apiIdToSlug: Map<string, string> } {
+  const rows = records(value).filter((item) => isPublished(item.published));
+  const apiIdToSlug = new Map<string, string>();
+  const mapped = rows.flatMap((item, index) => {
+    const title = text(item, "name", locale);
+    const slug = slugOf(item.slug);
+    if (!title || !slug) return [];
+    if (typeof item.id === "string" || typeof item.id === "number") apiIdToSlug.set(String(item.id), slug);
+    return [{ category: { id: slug, title }, order: orderOf(item.order, index + 1) }];
+  }).sort((a, b) => a.order - b.order).map(({ category }) => category);
+  return { categories: mapped.length ? mapped : fallback, apiIdToSlug };
+}
+
+function mergeUniqueRecords(...sources: unknown[]): ApiRecord[] {
+  const seen = new Set<string>();
+  const merged: ApiRecord[] = [];
+  for (const source of sources) {
+    records(source).forEach((item, index) => {
+      const key = resourceId(item.id, `source-${merged.length}-${index}`);
+      if (seen.has(key)) return;
+      seen.add(key);
+      merged.push(item);
+    });
+  }
+  return merged;
+}
+
+function mapResource(
+  item: ApiRecord,
+  index: number,
+  locale: string,
+  categories: ResourceCategory[],
+  apiIdToSlug: Map<string, string>,
+): { entry: ResourceEntry; categoryTitle: string | null } | null {
+  const title = text(item, "title", locale);
+  const description = text(item, "description", locale);
+  if (!title || !description) return null;
+
+  const id = resourceId(item.id, `resource-${index + 1}`);
+  const category = isRecord(item.category) ? item.category : {};
+  const slug = slugOf(category.slug)
+    ?? (category.id == null ? null : apiIdToSlug.get(String(category.id)))
+    ?? slugOf(category.id);
+  const categoryName = text(category, "name", locale);
+  const resolvedCategory = slug
+    ?? (categories.length === 1 ? categories[0].id : null)
+    ?? "uncategorized";
+  const files = isRecord(item.files) ? item.files : {};
+  const localizedFiles = isRecord(files[locale.toUpperCase()]) ? files[locale.toUpperCase()] as ApiRecord : {};
+  const previewUrl = fileUrl(localizedFiles.preview, id, locale, "preview");
+  const downloadUrl = fileUrl(localizedFiles.download, id, locale, "download");
+  const rawFormat = typeof item.format === "string" && item.format.trim() ? item.format.trim() : "PDF";
+  const pagesValue = Number(item.pages);
+  const pages = Number.isInteger(pagesValue) && pagesValue > 0 ? pagesValue : null;
+
+  return {
+    entry: {
+      id,
+      title,
+      description,
+      category: resolvedCategory,
+      format: rawFormat,
+      pages,
+      fileAvailable: Boolean(previewUrl || downloadUrl),
+      previewUrl,
+      downloadUrl,
+    },
+    categoryTitle: categoryName,
+  };
+}
+
+export const getResourcesData = cache(async (locale: string): Promise<ResourcesData> => {
+  const fallback = fallbackData(locale);
+  const api = getPublicApiClient();
+  const [pageResult, libraryResult] = await Promise.allSettled([
+    api.get<ApiEnvelope<{ sections?: unknown }>>("/api/v1/public/pages-home/resources", { headers: { Accept: "application/json" } }),
+    api.get<ApiEnvelope<unknown>>("/api/v1/public/resources", { headers: { Accept: "application/json" } }),
+  ]);
+
+  if (pageResult.status === "rejected") console.warn("[api/resources-page] using bundled page copy:", (pageResult.reason as Error).message);
+  if (libraryResult.status === "rejected") console.warn("[api/resources-library] using bundled resource data:", (libraryResult.reason as Error).message);
+
+  const pagePayload = pageResult.status === "fulfilled" && isRecord(pageResult.value.data?.data)
+    ? pageResult.value.data.data
+    : {};
+  const sections = records(pagePayload.sections) as ApiSection[];
+  const libraryPayload = libraryResult.status === "fulfilled" && isRecord(libraryResult.value.data?.data)
+    ? libraryResult.value.data.data
+    : {};
+
+  const heroSection = sectionByKey(sections, "hero");
+  const categoriesSection = sectionByKey(sections, "categories");
+  const librarySection = sectionByKey(sections, "library");
+  const ctaSection = sectionByKey(sections, "callToAction");
+  const heroContent = contentOf(heroSection);
+  const categoriesContent = contentOf(categoriesSection);
+  const libraryContent = contentOf(librarySection);
+  const ctaContent = contentOf(ctaSection);
+  const ctaExternal = ctaSection?.external;
+  const ctaSource = isRecord(ctaExternal) && isRecord(ctaExternal.content) ? ctaExternal.content : ctaContent;
+  const primaryButton = isRecord(heroContent.button1) ? heroContent.button1 : {};
+  const secondaryButton = isRecord(heroContent.button2) ? heroContent.button2 : {};
+  const ctaButton = isRecord(ctaSource.button) ? ctaSource.button : {};
+
+  const categorySectionRows = categoriesSection?.external;
+  const categorySource = records(libraryPayload.categories).length ? libraryPayload.categories : categorySectionRows;
+  const mappedCategories = categoryRows(categorySource, locale, fallback.categories);
+  const resourceSource = mergeUniqueRecords(
+    libraryPayload.resources,
+    libraryPayload.hero,
+    librarySection?.external,
+    heroSection?.external,
+  );
+  const mappedResources = resourceSource
+    .map((item, index) => mapResource(item, index, locale, mappedCategories.categories, mappedCategories.apiIdToSlug))
+    .filter((item): item is { entry: ResourceEntry; categoryTitle: string | null } => item !== null)
+    .sort((a, b) => orderOf(resourceSource.find((item) => String(item.id) === a.entry.id)?.order, 0) - orderOf(resourceSource.find((item) => String(item.id) === b.entry.id)?.order, 0));
+
+  const copy: ResourcesCopy = {
+    hero: {
+      title: text(heroContent, "heading", locale),
+      lead: paragraph(heroContent, "intro", locale),
+      primaryLabel: localized(primaryButton.label, locale),
+      primaryHref: samePageAnchor(primaryButton.link),
+      secondaryLabel: localized(secondaryButton.label, locale),
+      secondaryHref: safeInternalUrl(secondaryButton.link),
+    },
+    categories: { title: text(categoriesContent, "heading", locale), intro: text(categoriesContent, "intro", locale) },
+    library: {
+      title: text(libraryContent, "heading", locale),
+      intro: paragraph(libraryContent, "note", locale) ?? paragraph(libraryContent, "intro", locale),
+      searchPlaceholder: text(libraryContent, "searchPlaceholder", locale),
+    },
+    cta: {
+      title: text(ctaSource, "heading", locale),
+      body: paragraph(ctaSource, "text", locale),
+      button: localized(ctaButton.label, locale),
+      href: safeExternalUrl(ctaButton.link) ?? safeInternalUrl(ctaButton.link),
+      image: typeof ctaSource.backgroundImage === "string" ? resolvePublicMediaUrl(ctaSource.backgroundImage) : null,
+    },
+  };
+
+  if (!mappedResources.length) return { ...fallback, copy };
+
+  const categories = [...mappedCategories.categories];
+  mappedResources.forEach(({ entry, categoryTitle }) => {
+    if (categories.some((category) => category.id === entry.category)) return;
+    const fallbackCategory = fallback.categories.find((category) => category.id === entry.category);
+    categories.push({ id: entry.category, title: categoryTitle ?? fallbackCategory?.title ?? entry.category });
+  });
+
+  return {
+    categories,
+    entries: mappedResources.map(({ entry }) => entry),
+    copy,
+  };
+});

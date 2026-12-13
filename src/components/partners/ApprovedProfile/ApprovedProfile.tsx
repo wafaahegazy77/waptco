@@ -4,20 +4,20 @@ import { getTranslations } from "next-intl/server";
 import SectionTag from "@/components/ui/SectionTag/SectionTag";
 import { ProfileIcon } from "./profileIcons";
 import { richTags } from "@/lib/richTags";
-import type { ProfileField } from "@/types/partners";
+import type { PartnersCopy, ProfileField } from "@/types/partners";
 
-export default async function ApprovedProfile({ fields }: { fields: ProfileField[] }) {
+export default async function ApprovedProfile({ fields, copy }: { fields: ProfileField[]; copy?: PartnersCopy["profile"] }) {
   const t = await getTranslations("PartnersPage.profile");
   return (
     <section className="profile_section" aria-labelledby="profile-title">
       <div className="container">
         <div className="row profile_section__row">
           <div className="col-12 col-lg-5">
-            <SectionTag>{t("tag")}</SectionTag>
+            <SectionTag>{copy?.tag ?? t("tag")}</SectionTag>
             <h2 id="profile-title" className="profile_section__title">
-              {t.rich("title", richTags)}
+              {copy?.title ?? t.rich("title", richTags)}
             </h2>
-            <p className="profile_section__body">{t("body")}</p>
+            <p className="profile_section__body">{copy?.body ?? t("body")}</p>
             <div className="profile_section__media" data-reveal="media">
               <Image src="/images/partners/approved-profile.webp" alt={t("imageAlt")} width={900} height={330} sizes="(min-width: 992px) 442px, 100vw" loading="lazy" />
             </div>

@@ -6,7 +6,7 @@ import type { ResourceCategoryId, ResourceEntry, ResourcesData } from "@/types/r
 
 type Labels = Record<
   | "entries" | "entry" | "view" | "search" | "searchLabel" | "all" | "filtersLabel" | "countTemplate" | "pages" | "page"
-  | "sampleAvailable" | "noFile" | "preview" | "download" | "downloadSample" | "empty" | "dialogNote" | "fileNotSupplied" | "close",
+  | "fileAvailable" | "noFile" | "preview" | "download" | "empty" | "dialogNote" | "fileNotSupplied" | "close",
   string
 >;
 type Props = {
@@ -116,7 +116,7 @@ export default function LibraryBrowser({ data, text, labels }: Props) {
             <ul className="lib_grid">
               {visible.map((e) => (
                 <li key={e.id} className="lib_card" data-category={e.category} data-id={e.id}>
-                  <span className={`lib_card__file ${e.sampleAvailable ? "is_filled" : ""}`} aria-hidden="true">
+                    <span className={`lib_card__file ${e.fileAvailable ? "is_filled" : ""}`} aria-hidden="true">
                     <span>{e.format}</span>
                   </span>
                   <div className="lib_card__body">
@@ -125,20 +125,20 @@ export default function LibraryBrowser({ data, text, labels }: Props) {
                     <p className="lib_card__meta">
                       <strong>{catTitle(e.category)}</strong>
                       <span>{meta(e)}</span>
-                      <span className={e.sampleAvailable ? "is_ok" : ""}>{e.sampleAvailable ? labels.sampleAvailable : labels.noFile}</span>
+                      <span className={e.fileAvailable ? "is_ok" : ""}>{e.fileAvailable ? labels.fileAvailable : labels.noFile}</span>
                     </p>
                     <div className="lib_card__actions">
                       <button type="button" className="lib_btn lib_btn--ghost" onClick={() => openPreview(e)}>
                         {labels.preview}
                         <span className="visually_hidden">: {e.title}</span>
                       </button>
-                      {e.url ? (
-                        <a className="lib_btn lib_btn--solid" href={e.url} download>
-                          {e.sampleAvailable ? labels.downloadSample : labels.download}
+                      {e.downloadUrl ? (
+                        <a className="lib_btn lib_btn--solid" href={e.downloadUrl}>
+                          {labels.download}
                         </a>
                       ) : (
-                        <button type="button" className={`lib_btn ${e.sampleAvailable ? "lib_btn--solid" : "lib_btn--muted"}`} disabled title={labels.fileNotSupplied}>
-                          {e.sampleAvailable ? labels.downloadSample : labels.download}
+                        <button type="button" className="lib_btn lib_btn--muted" disabled title={labels.fileNotSupplied}>
+                          {labels.download}
                           <span className="visually_hidden"> — {labels.fileNotSupplied}</span>
                         </button>
                       )}
@@ -157,7 +157,7 @@ export default function LibraryBrowser({ data, text, labels }: Props) {
             <button type="button" className="lib_dialog__close" onClick={() => dialogRef.current?.close()} aria-label={labels.close}>
               <CloseIcon size={14} />
             </button>
-            <span className={`lib_card__file ${preview.sampleAvailable ? "is_filled" : ""}`} aria-hidden="true">
+            <span className={`lib_card__file ${preview.fileAvailable ? "is_filled" : ""}`} aria-hidden="true">
               <span>{preview.format}</span>
             </span>
             <h2 id="lib-dialog-title">{preview.title}</h2>
@@ -166,9 +166,14 @@ export default function LibraryBrowser({ data, text, labels }: Props) {
               <span>{meta(preview)}</span>
             </p>
             <p>{preview.description}</p>
-            <p className="lib_dialog__note">
-              <strong>{labels.fileNotSupplied}.</strong> {labels.dialogNote}
-            </p>
+            {preview.previewUrl ? (
+              <iframe className="lib_dialog__preview" src={preview.previewUrl} title={`${labels.preview}: ${preview.title}`} />
+            ) : (
+              <p className="lib_dialog__note">
+                {!preview.fileAvailable && <strong>{labels.fileNotSupplied}. </strong>}
+                {labels.dialogNote}
+              </p>
+            )}
           </div>
         )}
       </dialog>

@@ -286,10 +286,12 @@
 }
 .lib_dialog {
   width: min(520px, calc(100% - 32px));
+  max-height: min(88vh, 900px);
   padding: 0;
   border: 0;
   border-radius: var(--radius-lg);
   box-shadow: 0 40px 80px -30px rgba(6, 16, 50, 0.5);
+  overflow: auto;
   &::backdrop {
     background: rgba(6, 16, 50, 0.55);
     backdrop-filter: blur(3px);
@@ -331,5 +333,14 @@
     background: var(--c-surface);
     border-inline-start: 3px solid var(--c-cyan);
     font-size: 0.875rem !important;
+  }
+  &__preview {
+    display: block;
+    width: 100%;
+    height: min(62vh, 680px);
+    margin-top: 18px;
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-sm);
+    background: #f4f5f8;
   }
 }

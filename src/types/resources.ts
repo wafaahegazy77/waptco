@@ -1,4 +1,4 @@
-export type ResourceCategoryId = "company" | "literature" | "datasheets" | "safety" | "publications";
+export type ResourceCategoryId = string;
 export type ResourceCategory = { id: ResourceCategoryId; title: string };
 export type ResourceEntry = {
   id: string;
@@ -8,9 +8,16 @@ export type ResourceEntry = {
   /** Display format, e.g. "PDF" or "Listing". */
   format: string;
   pages: number | null;
-  /** Sample file is promised by the design but NOT supplied yet → url stays null. */
-  sampleAvailable: boolean;
-  url: string | null;
+  fileAvailable: boolean;
+  previewUrl: string | null;
+  downloadUrl: string | null;
 };
 
-export type ResourcesData = { categories: ResourceCategory[]; entries: ResourceEntry[] };
+export type ResourcesCopy = {
+  hero?: { title: string | null; lead: string | null; primaryLabel: string | null; primaryHref: string | null; secondaryLabel: string | null; secondaryHref: string | null };
+  categories?: { title: string | null; intro: string | null };
+  library?: { title: string | null; intro: string | null; searchPlaceholder: string | null };
+  cta?: { title: string | null; body: string | null; button: string | null; href: string | null; image: string | null };
+};
+
+export type ResourcesData = { categories: ResourceCategory[]; entries: ResourceEntry[]; copy?: ResourcesCopy };

@@ -1,10 +1,10 @@
 import "./_PartnerDirectory.scss";
 import { getTranslations } from "next-intl/server";
 import { richTags } from "@/lib/richTags";
-import type { DirectoryEntry } from "@/types/partners";
+import type { DirectoryEntry, PartnersCopy } from "@/types/partners";
 import DirectoryBrowser from "./DirectoryBrowser";
 
-export default async function PartnerDirectory({ entries }: { entries: DirectoryEntry[] }) {
+export default async function PartnerDirectory({ entries, copy }: { entries: DirectoryEntry[]; copy?: PartnersCopy["directory"] }) {
   const t = await getTranslations("PartnersPage.directory");
   const tc = await getTranslations("Common");
   return (
@@ -13,11 +13,11 @@ export default async function PartnerDirectory({ entries }: { entries: Directory
         <div className="row directory_section__head">
           <div className="col-12 col-lg-6">
             <h2 id="directory-title" className="directory_section__title">
-              {t.rich("title", richTags)}
+              {copy?.title ?? t.rich("title", richTags)}
             </h2>
           </div>
           <div className="col-12 col-lg-5">
-            <p className="directory_section__intro">{t("intro")}</p>
+            <p className="directory_section__intro">{copy?.intro ?? t("intro")}</p>
           </div>
         </div>
         <DirectoryBrowser

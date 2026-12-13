@@ -27,12 +27,17 @@ export default async function PartnersPage({ params }: Props) {
 
   return (
     <>
-      <PartnersHero nodes={data.nodes} />
-      <Relationships />
-      <PartnerDirectory entries={data.directory} />
-      <TechCategories categories={data.categories} />
-      <ApprovedProfile fields={data.profileFields} />
-      <CtaBanner title={t.rich("title", richTags)} body={t("body")} cta={{ label: t("cta"), href: routes.contact }} />
+      <PartnersHero nodes={data.nodes} copy={data.copy?.hero} />
+      <Relationships copy={data.copy?.relationships} />
+      <PartnerDirectory entries={data.directory} copy={data.copy?.directory} />
+      <TechCategories categories={data.categories} copy={data.copy?.categories} />
+      <ApprovedProfile fields={data.profileFields} copy={data.copy?.profile} />
+      <CtaBanner
+        title={data.copy?.cta?.title ?? t.rich("title", richTags)}
+        body={data.copy?.cta?.body ?? t("body")}
+        cta={{ label: data.copy?.cta?.button ?? t("cta"), href: data.copy?.cta?.href ?? routes.contact }}
+        image={data.copy?.cta?.image}
+      />
     </>
   );
 }

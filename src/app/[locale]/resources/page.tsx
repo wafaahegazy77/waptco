@@ -24,9 +24,14 @@ export default async function ResourcesPage({ params }: Props) {
 
   return (
     <>
-      <ResourcesHero />
-      <ResourceLibrary data={data} />
-      <CtaBanner title={t.rich("title", richTags)} body={t("body")} cta={{ label: t("cta"), href: routes.contact }} />
+      <ResourcesHero copy={data.copy?.hero} />
+      <ResourceLibrary data={data} copy={data.copy} />
+      <CtaBanner
+        title={data.copy?.cta?.title ?? t.rich("title", richTags)}
+        body={data.copy?.cta?.body ?? t("body")}
+        cta={{ label: data.copy?.cta?.button ?? t("cta"), href: data.copy?.cta?.href ?? routes.contact }}
+        image={data.copy?.cta?.image}
+      />
     </>
   );
 }

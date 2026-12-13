@@ -7,11 +7,12 @@ import IntroMotion from "@/components/animations/IntroMotion";
 import Button from "@/components/ui/Button/Button";
 import { richTags } from "@/lib/richTags";
 import { routes } from "@/lib/routes";
+import type { ResourcesCopy } from "@/types/resources";
 
 /** Decorative document covers, built in HTML/CSS (crisp at any size, translatable, no "SAMPLE" watermark). */
 const docs = ["presentation", "brochure", "profile"] as const;
 
-export default async function ResourcesHero() {
+export default async function ResourcesHero({ copy }: { copy?: ResourcesCopy["hero"] }) {
   const t = await getTranslations("ResourcesPage.hero");
   const tc = await getTranslations("Common");
 
@@ -21,12 +22,12 @@ export default async function ResourcesHero() {
         <div className="container page_hero_pad">
           <div className="row res_hero__row">
             <div className="col-12 col-lg-6">
-              <PageIntro crumbs={[{ label: tc("home"), href: "/" }, { label: t("crumb") }]} crumbsLabel={tc("breadcrumbLabel")} tag={t("tag")} title={t.rich("title", richTags)} lead={t("lead")}>
-                <Button href="#library" withArrow>
-                  {t("ctaPrimary")}
+              <PageIntro crumbs={[{ label: tc("home"), href: "/" }, { label: t("crumb") }]} crumbsLabel={tc("breadcrumbLabel")} tag={t("tag")} title={copy?.title ?? t.rich("title", richTags)} lead={copy?.lead ?? t("lead")}>
+                <Button href={copy?.primaryHref ?? routes.resourcesLibrary} withArrow>
+                  {copy?.primaryLabel ?? t("ctaPrimary")}
                 </Button>
-                <Button href={routes.contactType("chemicals")} variant="outline">
-                  {t("ctaSecondary")}
+                <Button href={copy?.secondaryHref ?? routes.contactType("chemicals")} variant="outline">
+                  {copy?.secondaryLabel ?? t("ctaSecondary")}
                 </Button>
               </PageIntro>
             </div>
