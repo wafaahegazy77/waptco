@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import type { ContactFieldCopy, ContactFieldKey, ContactPageData, EnquiryOption } from "@/types/contact";
 import { getPublicApiClient, safeHref } from "@/lib/api";
+import { getPublicSettings } from "@/lib/api/settings";
 
 type ApiRecord = Record<string, unknown>;
 type ApiSection = { key?: unknown; content?: unknown; external?: unknown; defaultTypeSlug?: unknown };
@@ -85,6 +86,24 @@ function mapUrl(value: unknown): string | null {
 }
 
 export const getContactPageData = cache(async (locale: string): Promise<ContactPageData | null> => {
+  const publicSettings = await getPublicSettings(locale);
+  const fallbackFromSettings = (): ContactPageData | null => publicSettings ? {
+    types: publicSettings.enquiryTypes,
+    defaultType: publicSettings.enquiryTypes[0]?.slug ?? "",
+    steps: [],
+    step1Question: null,
+    submitLabel: null,
+    fields: {},
+    settings: {
+      headOffice: setting(publicSettings.contactInfo.headOffice, locale),
+      businessHours: setting(publicSettings.contactInfo.businessHours, locale),
+      phone: publicSettings.contactInfo.phone,
+      publicEmail: publicSettings.contactInfo.publicEmail,
+      mapLink: publicSettings.contactInfo.mapLink,
+    },
+    sideNotes: { nextTitle: null, nextBody: null, urgentTitle: null, urgentBody: null },
+  } : null;
+
   try {
     const response = await getPublicApiClient().get<ApiEnvelope<{ sections?: unknown }>>(
       "/api/v1/public/pages-home/contact",
@@ -92,7 +111,7 @@ export const getContactPageData = cache(async (locale: string): Promise<ContactP
     );
     const page = response.data?.data;
     const sections = records(page?.sections) as ApiSection[];
-    if (!sections.length) return null;
+    if (!sections.length) return fallbackFromSettings();
 
     const section = (key: string) => sections.find((item) => item.key === key);
     const intro = contentOf(section("intro"));
@@ -101,13 +120,14 @@ export const getContactPageData = cache(async (locale: string): Promise<ContactP
     const sideNotes = contentOf(section("sideNotes"));
     const settingsRaw = section("sideNotes")?.external;
     const settings = isRecord(settingsRaw) ? settingsRaw : {};
-    const options = records(formSection?.external).flatMap((item): EnquiryOption[] => {
+    const apiOptions = records(formSection?.external).flatMap((item): EnquiryOption[] => {
       const slug = fieldSlug(item.slug);
       const title = localized(item.name, locale);
       if (!slug || !title) return [];
       return [{ slug, title, body: localized(item.description, locale) ?? "" }];
     });
-    if (!options.length) return null;
+    const options = apiOptions.length ? apiOptions : publicSettings?.enquiryTypes ?? [];
+    if (!options.length) return fallbackFromSettings();
 
     const rawDefault = fieldSlug(formSection?.defaultTypeSlug) ?? fieldSlug(form.defaultTypeSlug);
     const defaultType = options.find((option) => option.slug === rawDefault)?.slug ?? options[0].slug;
@@ -115,8 +135,10 @@ export const getContactPageData = cache(async (locale: string): Promise<ContactP
     const steps = rawSteps.map((value) => localized(value, locale)).filter((value): value is string => Boolean(value));
     const mail = setting(settings.publicEmail, locale);
     const phone = setting(settings.phone, locale);
-    const validEmail = mail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail) ? mail : null;
-    const cleanPhone = phone && phone.length <= 80 ? phone : null;
+    const validEmail = mail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)
+      ? mail
+      : publicSettings?.contactInfo.publicEmail ?? null;
+    const cleanPhone = phone && phone.length <= 80 ? phone : publicSettings?.contactInfo.phone ?? null;
 
     return {
       types: options,
@@ -126,11 +148,11 @@ export const getContactPageData = cache(async (locale: string): Promise<ContactP
       submitLabel: text(form, "sendButtonLabel", locale),
       fields: mapFields(form.fields, locale),
       settings: {
-        headOffice: setting(settings.headOffice, locale),
-        businessHours: setting(settings.businessHours, locale),
+        headOffice: setting(settings.headOffice, locale) ?? setting(publicSettings?.contactInfo.headOffice, locale),
+        businessHours: setting(settings.businessHours, locale) ?? setting(publicSettings?.contactInfo.businessHours, locale),
         phone: cleanPhone,
         publicEmail: validEmail,
-        mapLink: mapUrl(settings.mapLink),
+        mapLink: mapUrl(settings.mapLink) ?? publicSettings?.contactInfo.mapLink ?? null,
       },
       sideNotes: {
         nextTitle: text(sideNotes, "whatHappensNextTitle", locale),
@@ -141,6 +163,6 @@ export const getContactPageData = cache(async (locale: string): Promise<ContactP
     };
   } catch (error) {
     console.warn("[api/contact-page] using local contact content:", (error as Error).message);
-    return null;
+    return fallbackFromSettings();
   }
 });

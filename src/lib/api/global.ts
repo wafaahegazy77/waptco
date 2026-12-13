@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
-import { getPublicApiClient, resolvePublicMediaUrl } from "@/lib/api";
+import { getPublicApiClient, resolvePublicMediaUrl, safeHref } from "@/lib/api";
+import { getPublicSettings } from "@/lib/api/settings";
 
 type LocalizedText = { en?: string | null; ar?: string | null };
 type ApiHeaderSolution = {
@@ -43,6 +44,16 @@ function media(value: unknown): string | null {
   return typeof value === "string" ? resolvePublicMediaUrl(value) : null;
 }
 
+function externalUrl(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const href = safeHref(value);
+  return href && /^https?:\/\//i.test(href) ? href : null;
+}
+
+function localizedOr(value: unknown, fallback: LocalizedText | null | undefined): LocalizedText | null {
+  return isLocalizedText(value) && (Boolean(value.en?.trim()) || Boolean(value.ar?.trim())) ? value : fallback ?? null;
+}
+
 function solutions<T extends { key?: string; anchor?: string; name?: LocalizedText }>(value: unknown): T[] {
   if (!Array.isArray(value)) return [];
   return value.filter(
@@ -55,28 +66,30 @@ function solutions<T extends { key?: string; anchor?: string; name?: LocalizedTe
 }
 
 export const getPublicHeaderData = cache(async (): Promise<PublicHeaderData | null> => {
+  const settings = await getPublicSettings();
   try {
     const { data } = await getPublicApiClient().get<ApiEnvelope<{
       branding?: { logo?: string | null };
       solutions?: unknown;
     }>>("/api/v1/public/global/header", { headers: { Accept: "application/json" } });
     const payload = data?.data;
-    if (!payload) return null;
+    if (!payload) return settings ? { logo: settings.branding.headerLogo, solutions: [] } : null;
 
     const headerSolutions = solutions<ApiHeaderSolution>(payload.solutions).filter(
       (item) => isLocalizedText(item.menuLabel),
     );
     return {
-      logo: media(payload.branding?.logo),
+      logo: media(payload.branding?.logo) ?? settings?.branding.headerLogo ?? null,
       solutions: headerSolutions,
     };
   } catch (error) {
     console.warn("[api/global-header] using local header data:", (error as Error).message);
-    return null;
+    return settings ? { logo: settings.branding.headerLogo, solutions: [] } : null;
   }
 });
 
 export const getPublicFooterData = cache(async (): Promise<PublicFooterData | null> => {
+  const settings = await getPublicSettings();
   try {
     const { data } = await getPublicApiClient().get<ApiEnvelope<{
       branding?: { logo?: string | null };
@@ -85,24 +98,43 @@ export const getPublicFooterData = cache(async (): Promise<PublicFooterData | nu
       solutions?: unknown;
     }>>("/api/v1/public/global/footer", { headers: { Accept: "application/json" } });
     const payload = data?.data;
-    if (!payload) return null;
+    if (!payload) {
+      return settings ? {
+        logo: settings.branding.footerLogo,
+        tagline: settings.footer.tagline,
+        enquiriesText: settings.footer.enquiriesText,
+        copyright: settings.footer.copyright,
+        socialLinks: settings.socialLinks,
+        solutions: [],
+      } : null;
+    }
 
     const rawSocialLinks = isObject(payload.socialLinks) ? payload.socialLinks : {};
     const socialLinks = Object.fromEntries(
-      Object.entries(rawSocialLinks).map(([key, value]) => [key, typeof value === "string" ? value : null]),
+      [...new Set([...Object.keys(settings?.socialLinks ?? {}), ...Object.keys(rawSocialLinks)])].map((key) => [
+        key,
+        externalUrl(rawSocialLinks[key]) ?? settings?.socialLinks[key] ?? null,
+      ]),
     );
 
     return {
-      logo: media(payload.branding?.logo),
-      tagline: isLocalizedText(payload.content?.tagline) ? payload.content.tagline : null,
-      enquiriesText: isLocalizedText(payload.content?.enquiriesText) ? payload.content.enquiriesText : null,
-      copyright: isLocalizedText(payload.content?.copyright) ? payload.content.copyright : null,
+      logo: media(payload.branding?.logo) ?? settings?.branding.footerLogo ?? null,
+      tagline: localizedOr(payload.content?.tagline, settings?.footer.tagline),
+      enquiriesText: localizedOr(payload.content?.enquiriesText, settings?.footer.enquiriesText),
+      copyright: localizedOr(payload.content?.copyright, settings?.footer.copyright),
       socialLinks,
       solutions: solutions<ApiFooterSolution>(payload.solutions),
     };
   } catch (error) {
     console.warn("[api/global-footer] using local footer data:", (error as Error).message);
-    return null;
+    return settings ? {
+      logo: settings.branding.footerLogo,
+      tagline: settings.footer.tagline,
+      enquiriesText: settings.footer.enquiriesText,
+      copyright: settings.footer.copyright,
+      socialLinks: settings.socialLinks,
+      solutions: [],
+    } : null;
   }
 });
 

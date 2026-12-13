@@ -12,6 +12,7 @@ import OrganizationJsonLd from "@/components/seo/OrganizationJsonLd";
 import MotionDirector, { motionBootScript } from "@/components/animations/MotionDirector";
 import Navbar from "@/components/layout/Navbar/Navbar";
 import Footer from "@/components/layout/Footer/Footer";
+import { getPublicSettings } from "@/lib/api/settings";
 import "@/app/styles/scss/style.scss";
 
 type Props = { children: ReactNode; params: Promise<{ locale: string }> };
@@ -27,11 +28,13 @@ export const revalidate = 300;
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "Meta" });
+  const settings = await getPublicSettings();
   return {
     metadataBase,
     applicationName: "WAPTCO",
     title: t("title"),
     description: t("description"),
+    icons: settings?.branding.favicon ? { icon: settings.branding.favicon } : undefined,
     formatDetection: { telephone: false, email: false, address: false },
     robots: isIndexable ? { index: true, follow: true } : { index: false, follow: false },
   };
