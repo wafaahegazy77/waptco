@@ -5,10 +5,17 @@ import SmartLink from "@/components/ui/SmartLink/SmartLink";
 import Button from "@/components/ui/Button/Button";
 import { creditLink, footerCompany, footerSolutions, socialLinks } from "./footerData";
 import { enquiryHref } from "../Navbar/navbarData";
+import { getPublicFooterData, localizedText, solutionAnchorHref } from "@/lib/api/global";
+import { resolvePublicMediaUrl, safeHref } from "@/lib/api";
+import { getLocale } from "next-intl/server";
 
 export default async function Footer() {
   const t = await getTranslations("Footer");
   const tc = await getTranslations("Common");
+  const locale = await getLocale();
+  const apiFooter = await getPublicFooterData();
+  const logo = resolvePublicMediaUrl(apiFooter?.logo) ?? "/images/shared/logo/waptco-logo-white.webp";
+  const footerSolutionsByKey = new Map(apiFooter?.solutions.map((item) => [item.key, item]) ?? []);
 
   return (
     <footer className="site_footer">
@@ -16,23 +23,22 @@ export default async function Footer() {
         <div className="row site_footer__top">
           <div className="col-12 col-lg-4 site_footer__brand">
             <Image
-              src="/images/shared/logo/waptco-logo-white.webp"
+              src={logo}
               alt={tc("logoAlt")}
               width={1204}
               height={233}
               sizes="122px"
               className="site_footer__logo"
               loading="lazy"
+              unoptimized
             />
             <p>
-              {t("tagline1")}
-              <br />
-              {t("tagline2")}
+              {localizedText(apiFooter?.tagline, locale) ?? <>{t("tagline1")}<br />{t("tagline2")}</>}
             </p>
             <ul className="site_footer__social" aria-label={t("socialLabel")}>
               {socialLinks.map((s) => (
                 <li key={s.id}>
-                  <SmartLink href={s.href} ariaLabel={s.label} className="site_footer__social_link">
+                  <SmartLink href={safeHref(apiFooter?.socialLinks[s.id]) ?? s.href} ariaLabel={s.label} className="site_footer__social_link">
                     <Image src={s.icon} alt="" width={108} height={108} loading="lazy" />
                   </SmartLink>
                 </li>
@@ -56,7 +62,11 @@ export default async function Footer() {
             <ul>
               {footerSolutions.map((l) => (
                 <li key={l.key}>
-                  <SmartLink href={l.href}>{t(`links.${l.key}`)}</SmartLink>
+                  <SmartLink
+                    href={solutionAnchorHref(footerSolutionsByKey.get(l.key === "waterTech" ? "technologies" : l.key)?.anchor, l.href)}
+                  >
+                    {localizedText(footerSolutionsByKey.get(l.key === "waterTech" ? "technologies" : l.key)?.name, locale) ?? t(`links.${l.key}`)}
+                  </SmartLink>
                 </li>
               ))}
             </ul>
@@ -64,7 +74,7 @@ export default async function Footer() {
 
           <div className="col-12 col-md-4 col-lg-3 site_footer__col">
             <h2>{t("enquiries")}</h2>
-            <p>{t("enquiriesBody")}</p>
+            <p>{localizedText(apiFooter?.enquiriesText, locale) ?? t("enquiriesBody")}</p>
             <Button href={enquiryHref} variant="white" className="site_footer__cta">
               {t("cta")}
             </Button>
@@ -73,7 +83,7 @@ export default async function Footer() {
 
         <div className="site_footer__bottom">
           <div className="site_footer__legal">
-            <p>{t("copyright")}</p>
+            <p>{localizedText(apiFooter?.copyright, locale) ?? t("copyright")}</p>
             <ul>
               <li>{t("privacy")}</li>
               <li aria-hidden="true">•</li>

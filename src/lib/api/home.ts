@@ -19,7 +19,7 @@ function toHomeData(sections: Section[], locale: string, mock: HomeData): HomeDa
     if (!s) throw new Error(`missing section "${key}"`);
     return s;
   };
-  // CMS media is relative to the API origin; keep the bundled image while none is uploaded.
+  // Backend upload paths resolve against the public API; keep the bundled image when absent.
   const image = (src: string | null, fallback: ImageAsset, alt: string): ImageAsset => {
     const resolved = resolvePublicMediaUrl(src);
     return resolved ? { ...fallback, src: resolved, srcMobile: undefined, alt } : fallback;
@@ -81,7 +81,7 @@ export const fetchSections = cache(async (): Promise<Section[] | null> => {
   }
 });
 
-/** Real API when API_BASE_URL is configured, otherwise (or on failure) the local mock JSON. */
+/** Public API data when available; otherwise use the bundled mock JSON. */
 export async function getHomeData(locale: string): Promise<HomeData> {
   const mock = mocks[locale] ?? mocks.ar;
   const sections = await fetchSections();

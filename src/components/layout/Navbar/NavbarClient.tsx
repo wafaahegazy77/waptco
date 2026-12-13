@@ -19,13 +19,14 @@ export type MegaData = {
 
 type Props = {
   locale: string;
+  logo: string;
   items: { key: string; href: string; label: string }[];
   labels: { aria: string; cta: string; open: string; close: string; lang: string; langLabel: string; logoAlt: string };
   enquiryHref: string;
   mega: MegaData;
 };
 
-export default function NavbarClient({ locale, items, labels, enquiryHref, mega }: Props) {
+export default function NavbarClient({ locale, logo, items, labels, enquiryHref, mega }: Props) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [megaOpen, setMegaOpen] = useState(false);
@@ -130,7 +131,7 @@ export default function NavbarClient({ locale, items, labels, enquiryHref, mega 
       >
         <div className="site_nav__bar">
           <Link scroll={false} href="/" className="site_nav__logo" onClick={close}>
-            <Image src="/images/shared/logo/waptco-logo.webp" alt={labels.logoAlt} width={390} height={111} priority sizes="130px" />
+            <Image src={logo} alt={labels.logoAlt} width={390} height={111} priority sizes="130px" unoptimized />
           </Link>
 
           <nav className="site_nav__links" aria-label={labels.aria}>

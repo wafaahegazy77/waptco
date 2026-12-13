@@ -20,6 +20,9 @@ export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
 
+// Refresh shared header/footer data and page content periodically.
+export const revalidate = 300;
+
 /** Site-wide defaults; every page (incl. Home) sets its own title/description/canonical via pageMetadata(). */
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
