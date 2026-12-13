@@ -20,7 +20,7 @@ export default async function ContactHero({ stepLabels }: { stepLabels?: string[
             <div className="col-12 col-lg-4">
               <ol className="contact_hero__steps" aria-label={t("stepsLabel")} data-intro-media>
                 {steps.map((s, i) => (
-                  <li key={s}>
+                  <li key={`contact-step-${i}`}>
                     <span aria-hidden="true">{i + 1}</span>
                     {s}
                   </li>

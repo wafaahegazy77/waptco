@@ -9,8 +9,8 @@ type ApiSection = { key?: unknown; content?: unknown; external?: unknown; defaul
 type ApiEnvelope<T> = { data?: T };
 
 const placeholders = new Set([
-  "example", "description", "details", "help", "introduction", "we will respond", "contact us",
-  "مثال", "الوصف", "التفاصيل", "مساعدة", "مقدمة", "سنرد", "تواصل معنا",
+  "example", "placeholder", "test", "testing", "description", "details", "help", "introduction", "we will respond", "contact us",
+  "مثال", "نص تجريبي", "اختبار", "الوصف", "التفاصيل", "مساعدة", "مقدمة", "سنرد", "تواصل معنا",
 ]);
 
 function isRecord(value: unknown): value is ApiRecord {
