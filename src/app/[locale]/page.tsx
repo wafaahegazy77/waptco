@@ -14,7 +14,7 @@ import Ecosystem from "@/components/home/Ecosystem/Ecosystem";
 import Contact from "@/components/home/Contact/Contact";
 
 // Re-read the CMS at most every 5 minutes.
-export const revalidate = 300;
+export const revalidate = 60;
 
 type Props = { params: Promise<{ locale: string }> };
 

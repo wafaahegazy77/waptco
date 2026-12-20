@@ -9,7 +9,7 @@ import { enquiryTypes } from "@/types/contact";
 import { getContactPageData } from "@/lib/api/contact";
 
 // Re-read the CMS at most every 5 minutes (same as the backend cache).
-export const revalidate = 300;
+export const revalidate = 60;
 
 type Props = { params: Promise<{ locale: string }> };
 
