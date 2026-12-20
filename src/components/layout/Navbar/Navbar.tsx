@@ -29,8 +29,8 @@ export default async function Navbar() {
         number: c.number,
         href: solutionAnchorHref(apiItem?.anchor, c.href),
         image: { src: c.image, w: c.w, h: c.h },
-        title: localizedText(apiItem?.menuLabel, locale) ?? t(`mega.cards.${c.key}.title`),
-        kicker: localizedText(apiItem?.name, locale) ?? t(`mega.cards.${c.key}.kicker`),
+        title: localizedText(apiItem?.name, locale) ?? t(`mega.cards.${c.key}.title`),
+        kicker: localizedText(apiItem?.menuLabel, locale) ?? t(`mega.cards.${c.key}.kicker`),
       };
     }),
     related: solutionsRelated.map((r) => ({ key: r.key, href: r.href, label: t(`mega.relatedLinks.${r.key}`) })),
