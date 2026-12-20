@@ -77,7 +77,8 @@ function blockContent(section: ApiRecord, listing: ApiRecord, locale: string): S
 
   return {
     kicker: text("menuLabel"),
-    title: text("sectionHeading") ?? text("name"),
+    // The listing name is the editable Full Solution Name; sectionHeading can lag behind it.
+    title: textAt(listing, "name", locale) ?? text("sectionHeading") ?? text("name"),
     body: text("fullDescription") ?? text("shortDescription"),
     note: text("note"),
     image: mediaAt(section, "image") ?? mediaAt(listing, "image"),
@@ -98,7 +99,8 @@ function normalizedAnchors(
     if (!isRecord(value) || typeof value.key !== "string") return [];
     const rawAnchor = typeof value.anchor === "string" ? value.anchor.replace(/^#/, "") : "";
     if (!/^[\w-]+$/.test(rawAnchor)) return [];
-    const title = localized(value.sectionHeading, locale) ?? localized(value.name, locale)
+    const listingName = localized(solutions.find((item) => item.key === value.key)?.name, locale);
+    const title = listingName ?? localized(value.sectionHeading, locale) ?? localized(value.name, locale)
       ?? localized(value.menuLabel, locale);
     if (!title) return [];
     const number = value.number == null ? String(index + 1).padStart(2, "0") : String(value.number).padStart(2, "0");
