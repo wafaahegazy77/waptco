@@ -242,6 +242,7 @@
       "kicker": "Chemical Programme",
       "title": "Industrial <em>Chemicals</em>",
       "body": "High-performance formulations engineered for scale inhibition, corrosion control, biological growth prevention, and process optimization. Manufactured to ISO 9001 with full batch traceability.",
+      "noteLabel": "Note:",
       "ctaPrimary": "Browse Catalogue",
       "ctaSecondary": "MSDS Library",
       "specTitle": "Dosing Skid • 400L",
@@ -252,6 +253,7 @@
       "kicker": "Lifecycle Services",
       "title": "Technical Support",
       "body": "Our field engineers and process chemists stay with you from commissioning through optimization — ensuring uptime, compliance, and chemical efficiency.",
+      "noteLabel": "Note:",
       "cta": "Schedule Technical Review",
       "imageAlt": "Two Saudi laboratory specialists examining water samples"
     },

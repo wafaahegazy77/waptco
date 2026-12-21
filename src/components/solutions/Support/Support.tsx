@@ -20,6 +20,11 @@ export default async function Support({ steps, content }: { steps: SupportStep[]
       title={content?.title ?? t("title")}
     >
       <p className="sol_block__text">{content?.body ?? t("body")}</p>
+      {content?.note && (
+        <p className="sol_block__note">
+          <strong>{t("noteLabel")}</strong> {content.note}
+        </p>
+      )}
       <ol className="support_steps">
         {steps.map((s, i) => (
           <li key={s.id}>

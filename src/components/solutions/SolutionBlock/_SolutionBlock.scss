@@ -82,6 +82,18 @@
     margin: 0 0 24px;
     max-width: 480px;
   }
+  &__note {
+    font-size: 0.875rem;
+    line-height: 1.55;
+    color: var(--c-text-2);
+    margin: 0 0 24px;
+    padding-inline-start: 16px;
+    border-inline-start: 2px solid var(--c-cyan);
+    max-width: 470px;
+    strong {
+      color: var(--c-navy-900);
+    }
+  }
 
   // ---- variants ----
   &--light &__card {
@@ -100,6 +112,12 @@
   }
   &--dark &__text {
     color: rgba(255, 255, 255, 0.78);
+  }
+  &--dark &__note {
+    color: rgba(255, 255, 255, 0.78);
+    strong {
+      color: #fff;
+    }
   }
   &--dark &__kicker {
     color: rgba(255, 255, 255, 0.55);

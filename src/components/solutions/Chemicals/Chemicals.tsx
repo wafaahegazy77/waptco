@@ -32,6 +32,11 @@ export default async function Chemicals({ families, content }: { families: Chemi
       title={content?.title ?? t.rich("title", { em: (c: ReactNode) => <em>{c}</em> })}
     >
       <p className="sol_block__text">{content?.body ?? t("body")}</p>
+      {content?.note && (
+        <p className="sol_block__note">
+          <strong>{t("noteLabel")}</strong> {content.note}
+        </p>
+      )}
       <ul className="chem_families">
         {families.map((f) => (
           <li key={f.id}>

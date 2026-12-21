@@ -20,7 +20,7 @@ export default async function Technologies({ chips, content }: { chips: string[]
       title={content?.title ?? t("title")}
     >
       <p className="sol_block__text">{content?.body ?? t("body")}</p>
-      <p className="tech_note">
+      <p className="sol_block__note">
         <strong>{t("noteLabel")}</strong> {content?.note ?? t("note")}
       </p>
       <ul className="tech_chips" aria-label={t("chipsLabel")}>
