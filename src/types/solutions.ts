@@ -10,7 +10,7 @@ export type SolutionBlockContent = {
   kicker: string | null;
   title: string | null;
   body: string | null;
-  note: string | null;
+  note: string | null | undefined;
   image: string | null;
   badgeTitle: string | null;
   badgeSubtitle: string | null;

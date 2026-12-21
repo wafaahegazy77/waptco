@@ -8,6 +8,7 @@ import type { SolutionsData } from "@/types/solutions";
 
 export default async function Technologies({ chips, content }: { chips: string[]; content?: SolutionsData["technologies"]["content"] }) {
   const t = await getTranslations("SolutionsPage.technologies");
+  const note = content?.note === undefined ? t("note") : content.note;
   return (
     <SolutionBlock
       id="technologies"
@@ -20,9 +21,11 @@ export default async function Technologies({ chips, content }: { chips: string[]
       title={content?.title ?? t("title")}
     >
       <p className="sol_block__text">{content?.body ?? t("body")}</p>
-      <p className="sol_block__note">
-        <strong>{t("noteLabel")}</strong> {content?.note ?? t("note")}
-      </p>
+      {note && (
+        <p className="sol_block__note">
+          <strong>{t("noteLabel")}</strong> {note}
+        </p>
+      )}
       <ul className="tech_chips" aria-label={t("chipsLabel")}>
         {chips.map((c) => (
           <li key={c}>{c}</li>

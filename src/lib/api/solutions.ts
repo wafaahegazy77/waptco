@@ -46,6 +46,18 @@ function mediaAt(record: ApiRecord, key: string): string | null {
   return typeof record[key] === "string" ? resolvePublicMediaUrl(record[key] as string) : null;
 }
 
+function optionalTextAt(
+  section: ApiRecord,
+  listing: ApiRecord,
+  key: string,
+  locale: string,
+  sectionAvailable: boolean,
+): string | null | undefined {
+  if (sectionAvailable) return textAt(section, key, locale);
+  if (Object.prototype.hasOwnProperty.call(listing, key)) return textAt(listing, key, locale);
+  return Object.keys(listing).length ? null : undefined;
+}
+
 function href(value: unknown): string | null {
   if (typeof value !== "string") return null;
   const safe = safeHref(value);
@@ -68,7 +80,7 @@ function usableButtons(value: unknown, fallback: unknown, locale: string): Solut
   return buttonList(fallback, locale).filter((item) => item.label || item.href);
 }
 
-function blockContent(section: ApiRecord, listing: ApiRecord, locale: string): SolutionBlockContent {
+function blockContent(section: ApiRecord, listing: ApiRecord, locale: string, sectionAvailable: boolean): SolutionBlockContent {
   const text = (key: string) => textAt(section, key, locale) ?? textAt(listing, key, locale);
   const badge = (record: ApiRecord, key: string) => (isRecord(record[key]) ? (record[key] as ApiRecord) : {});
   const badgeData = badge(section, "imageBadge");
@@ -80,7 +92,7 @@ function blockContent(section: ApiRecord, listing: ApiRecord, locale: string): S
     // The listing name is the editable Full Solution Name; sectionHeading can lag behind it.
     title: textAt(listing, "name", locale) ?? text("sectionHeading") ?? text("name"),
     body: text("fullDescription") ?? text("shortDescription"),
-    note: text("note"),
+    note: optionalTextAt(section, listing, "note", locale, sectionAvailable),
     image: mediaAt(section, "image") ?? mediaAt(listing, "image"),
     badgeTitle: textAt(badgeData, "title", locale) ?? textAt(listBadge, "title", locale),
     badgeSubtitle: textAt(badgeData, "subtitle", locale) ?? textAt(listBadge, "subtitle", locale),
@@ -199,7 +211,7 @@ function catalogueRows(value: unknown, locale: string, fallback: CatalogueRow[])
 function fallbackData(locale: string): SolutionsData {
   const base = locale === "en" ? mocks.en : mocks.ar;
   const emptyBlock = (): SolutionBlockContent => ({
-    kicker: null, title: null, body: null, note: null, image: null,
+    kicker: null, title: null, body: null, note: undefined, image: null,
     badgeTitle: null, badgeSubtitle: null, buttons: [],
   });
   return {
@@ -304,7 +316,7 @@ export const getSolutionsData = cache(async (locale: string): Promise<SolutionsD
         const values = (fromPage.length ? fromPage : fromListing).map((value) => typeof value === "string" ? value : localized(value, locale)).filter((value): value is string => Boolean(value));
         return values.length ? values : fallback.technologies.chips;
       })(),
-      content: blockContent(technologiesSection, technologiesListing, locale),
+      content: blockContent(technologiesSection, technologiesListing, locale, Boolean(pageSection("technologies"))),
     },
     chemicals: {
       families: chemicalFamilies(
@@ -314,7 +326,7 @@ export const getSolutionsData = cache(async (locale: string): Promise<SolutionsD
         locale,
         fallback.chemicals.families,
       ),
-      content: blockContent(chemicalsSection, chemicalsListing, locale),
+      content: blockContent(chemicalsSection, chemicalsListing, locale, Boolean(pageSection("chemicals"))),
     },
     support: {
       steps: supportSteps(
@@ -324,7 +336,7 @@ export const getSolutionsData = cache(async (locale: string): Promise<SolutionsD
         locale,
         fallback.support.steps,
       ),
-      content: blockContent(supportSection, supportListing, locale),
+      content: blockContent(supportSection, supportListing, locale, Boolean(pageSection("support"))),
     },
     catalogue: {
       rows: catalogueRows(catalogueSource, locale, fallback.catalogue.rows),
