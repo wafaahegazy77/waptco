@@ -24,11 +24,13 @@ export default async function Hero() {
     <>
       <div className="hero_section__media" data-hero-media>
         <picture>
-          <source media="(max-width: 767.98px)" srcSet={cms?.image ?? heroImage.srcMobile} />
-          <img src={cms?.image ?? heroImage.src} alt={t("imageAlt")} width={heroImage.width} height={heroImage.height} fetchPriority="high" decoding="async" />
+          {(cms?.image == null || cms.image) && <>
+            <source media="(max-width: 767.98px)" srcSet={cms?.image ?? heroImage.srcMobile} />
+            <img src={cms?.image ?? heroImage.src} alt={t("imageAlt")} width={heroImage.width} height={heroImage.height} fetchPriority="high" decoding="async" />
+          </>}
         </picture>
         {/* The bundled video would cover an image uploaded in the CMS */}
-        {!cms?.image && <AmbientVideo desktop={heroVideo.desktop} mobile={heroVideo.mobile} labels={videoLabels} slot={0} className="hero_section__video" />}
+        {(!cms || cms.image == null) && <AmbientVideo desktop={heroVideo.desktop} mobile={heroVideo.mobile} labels={videoLabels} slot={0} className="hero_section__video" />}
         <span className="hero_section__fade" aria-hidden="true" />
       </div>
       <div className="container hero_section__inner">
@@ -50,12 +52,8 @@ export default async function Hero() {
           <div className="hero_section__lead" data-hero-item data-slide-item style={k(2)}>
             <p data-type="lead">{cms?.one.lead ?? t("lead")}</p>
             <div className="hero_section__ctas">
-              <Button href={cms?.one.primary.href ?? heroLinks.primary} withArrow>
-                {cms?.one.primary.label ?? t("primaryCta")}
-              </Button>
-              <Button href={cms?.one.secondary.href ?? heroLinks.secondary} variant="outline">
-                {cms?.one.secondary.label ?? t("secondaryCta")}
-              </Button>
+              {cms?.one.primary.label !== "" && <Button href={cms?.one.primary.href ?? heroLinks.primary} withArrow>{cms?.one.primary.label ?? t("primaryCta")}</Button>}
+              {cms?.one.secondary.label !== "" && <Button href={cms?.one.secondary.href ?? heroLinks.secondary} variant="outline">{cms?.one.secondary.label ?? t("secondaryCta")}</Button>}
             </div>
           </div>
         </div>
@@ -92,12 +90,8 @@ export default async function Hero() {
           <div className="hero_section__lead" data-slide-item style={k(2)}>
             <p data-type="lead">{cms?.two.lead ?? tw("commitmentBody")}</p>
             <div className="hero_section__ctas">
-              <Button href={cms?.two.primary.href ?? glassSlide.links.primary} withArrow>
-                {cms?.two.primary.label ?? tn("cta")}
-              </Button>
-              <Button href={cms?.two.secondary.href ?? glassSlide.links.secondary} variant="outline">
-                {cms?.two.secondary.label ?? ta("discover")}
-              </Button>
+              {cms?.two.primary.label !== "" && <Button href={cms?.two.primary.href ?? glassSlide.links.primary} withArrow>{cms?.two.primary.label ?? tn("cta")}</Button>}
+              {cms?.two.secondary.label !== "" && <Button href={cms?.two.secondary.href ?? glassSlide.links.secondary} variant="outline">{cms?.two.secondary.label ?? ta("discover")}</Button>}
             </div>
           </div>
         </div>

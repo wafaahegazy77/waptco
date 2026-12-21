@@ -28,7 +28,7 @@ export default function ContactSplit({ id, tag, title, body, primary, secondary,
   return (
     <section className={`contact_section ${info ? "" : "contact_section--compact"}`} id={id} aria-labelledby={titleId}>
       <div className="contact_section__media" data-reveal="globe">
-        <Image src={imageSrc ?? contactSplitImage.src} alt={imageAlt} width={contactSplitImage.width} height={contactSplitImage.height} sizes="(min-width: 992px) 45vw, 100vw" loading="lazy" />
+        {(imageSrc == null || imageSrc) && <Image src={imageSrc ?? contactSplitImage.src} alt={imageAlt} width={contactSplitImage.width} height={contactSplitImage.height} sizes="(min-width: 992px) 45vw, 100vw" loading="lazy" />}
         <span className="contact_section__media_fade" aria-hidden="true" />
         <span className="contact_section__sheen" aria-hidden="true" />
         {badge && (
@@ -53,12 +53,8 @@ export default function ContactSplit({ id, tag, title, body, primary, secondary,
             </h2>
             <p className="contact_section__body">{body}</p>
             <div className="contact_section__ctas">
-              <Button href={primary.href} variant="white" size="lg">
-                {primary.label}
-              </Button>
-              <Button href={secondary.href} variant="ghost_dark" size="lg">
-                {secondary.label}
-              </Button>
+              {primary.label !== "" && <Button href={primary.href} variant="white" size="lg">{primary.label}</Button>}
+              {secondary.label !== "" && <Button href={secondary.href} variant="ghost_dark" size="lg">{secondary.label}</Button>}
             </div>
             {info && (
               <dl className="contact_section__info">

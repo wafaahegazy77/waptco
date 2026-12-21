@@ -9,16 +9,17 @@ import type { SolutionAnchor, SolutionsData } from "@/types/solutions";
 export default async function SolutionsHero({ anchors, content }: { anchors: SolutionAnchor[]; content?: SolutionsData["hero"] }) {
   const t = await getTranslations("SolutionsPage.hero");
   const tc = await getTranslations("Common");
+  const image = content?.image == null ? "/images/solutions/solutions-hero.webp" : content.image;
 
   return (
     <IntroMotion>
       <section className="solutions_hero page_hero_pad" aria-labelledby="page-title">
         <div className="solutions_hero__panel">
-          <picture>
-            <source media="(max-width: 767.98px)" srcSet={content?.image ?? "/images/solutions/solutions-hero-mobile.webp"} />
+          {image && <picture>
+            <source media="(max-width: 767.98px)" srcSet={image === "/images/solutions/solutions-hero.webp" ? "/images/solutions/solutions-hero-mobile.webp" : image} />
             {/* plain <img> inside <picture>: next/image `priority` would preload the 2400px desktop file on phones too */}
-            <img className="solutions_hero__bg" src={content?.image ?? "/images/solutions/solutions-hero.webp"} alt="" width={2400} height={1256} fetchPriority="high" decoding="async" />
-          </picture>
+            <img className="solutions_hero__bg" src={image} alt="" width={2400} height={1256} fetchPriority="high" decoding="async" />
+          </picture>}
           <div className="container solutions_hero__inner">
             <PageIntro
               tone="dark"

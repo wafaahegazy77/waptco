@@ -9,6 +9,7 @@ import type { SolutionsData } from "@/types/solutions";
 
 export default async function Support({ steps, content }: { steps: SupportStep[]; content?: SolutionsData["support"]["content"] }) {
   const t = await getTranslations("SolutionsPage.support");
+  const button = content?.buttons?.[0];
   return (
     <SolutionBlock
       id="support"
@@ -36,10 +37,12 @@ export default async function Support({ steps, content }: { steps: SupportStep[]
           </li>
         ))}
       </ol>
-      <SmartLink href={content?.buttons[0]?.href ?? routes.contactType("support")} className="sol_pill_btn sol_pill_btn--navy">
-        <span>{content?.buttons[0]?.label ?? t("cta")}</span>
-        <ArrowRight size={12} />
-      </SmartLink>
+      {(!content?.buttons || (button && button.label !== "")) && (
+        <SmartLink href={button?.href ?? routes.contactType("support")} className="sol_pill_btn sol_pill_btn--navy">
+          <span>{button?.label ?? t("cta")}</span>
+          <ArrowRight size={12} />
+        </SmartLink>
+      )}
     </SolutionBlock>
   );
 }

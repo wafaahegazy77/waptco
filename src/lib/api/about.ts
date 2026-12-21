@@ -1,7 +1,8 @@
 import "server-only";
 import { cache } from "react";
 import type { AboutData, AboutPageCopy, IconKey, LabelValue, WhyItem } from "@/types/about";
-import { getPublicApiClient, resolvePublicMediaUrl, safeHref } from "@/lib/api";
+import { getPublicApiClient, publicMediaField, safeHref } from "@/lib/api";
+import { localizedPublicText } from "@/lib/api/normalize";
 import aboutAr from "@/mock-api/about.ar.json";
 import aboutEn from "@/mock-api/about.en.json";
 
@@ -18,12 +19,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function localized(value: unknown, locale: string): string | null {
-  if (!isRecord(value)) return null;
-  const preferred = value[locale];
-  const fallback = value[locale === "ar" ? "en" : "ar"];
-  if (typeof preferred === "string" && preferred.trim()) return preferred.trim();
-  if (typeof fallback === "string" && fallback.trim()) return fallback.trim();
-  return null;
+  return localizedPublicText(value, locale);
 }
 
 function contentOf(section: ApiSection | undefined): Record<string, unknown> {
@@ -35,16 +31,30 @@ function textAt(content: Record<string, unknown>, key: string, locale: string): 
 }
 
 function imageAt(content: Record<string, unknown>, key: string): string | null {
-  const value = content[key];
-  return typeof value === "string" ? resolvePublicMediaUrl(value) : null;
+  return publicMediaField(content[key]);
 }
 
 function linkAt(content: Record<string, unknown>, key: string): string | null {
   const button = content[key];
-  if (!isRecord(button) || typeof button.link !== "string") return null;
+  if (button === null) return "";
+  if (!isRecord(button)) return null;
+  if (Object.prototype.hasOwnProperty.call(button, "link") && typeof button.link !== "string") return "";
+  if (typeof button.link !== "string") return null;
+  if (!button.link.trim()) return "";
   const safe = safeHref(button.link);
   if (!safe || safe.startsWith("//")) return null;
   return safe.startsWith("/") && !safe.startsWith("//") ? safe.replace(/\/+([?#]|$)/, "$1") || "/" : safe;
+}
+
+function buttonLabel(content: Record<string, unknown>, key: string, locale: string, fallback: Record<string, unknown>): string | null {
+  if (Object.prototype.hasOwnProperty.call(content, key)) {
+    const button = content[key];
+    if (button === null) return "";
+    if (isRecord(button) && Object.prototype.hasOwnProperty.call(button, "label")) return localized(button.label, locale);
+  }
+  const button = fallback[key];
+  if (button === null) return "";
+  return isRecord(button) ? localized(button.label, locale) : null;
 }
 
 function labelValues(
@@ -54,7 +64,7 @@ function labelValues(
   labelKey = "label",
   valueKey = "value",
 ): LabelValue[] {
-  if (!Array.isArray(value) || value.length === 0) return fallbacks;
+  if (!Array.isArray(value)) return fallbacks;
   return value.flatMap((item, index) => {
     if (!isRecord(item)) return [];
     const fallback = fallbacks[index];
@@ -66,7 +76,7 @@ function labelValues(
 }
 
 function whyItems(value: unknown, locale: string, fallbacks: WhyItem[]): WhyItem[] {
-  if (!Array.isArray(value) || value.length === 0) return fallbacks;
+  if (!Array.isArray(value)) return fallbacks;
   const icons: IconKey[] = ["globe", "chat", "flask"];
   return value.flatMap((item, index) => {
     if (!isRecord(item)) return [];
@@ -122,11 +132,9 @@ function pageCopy(sections: ApiSection[], locale: string): AboutPageCopy {
       label: textAt(contact, "label", locale) ?? textAt(externalContent, "label", locale),
       heading: textAt(contact, "heading", locale) ?? textAt(externalContent, "heading", locale),
       text: textAt(contact, "text", locale) ?? textAt(externalContent, "text", locale),
-      button1Label: textAt(isRecord(contact.button1) ? contact.button1 : {}, "label", locale)
-        ?? textAt(isRecord(externalContent.button1) ? externalContent.button1 : {}, "label", locale),
+      button1Label: buttonLabel(contact, "button1", locale, externalContent),
       button1Href: linkAt(contact, "button1") ?? linkAt(externalContent, "button1"),
-      button2Label: textAt(isRecord(contact.button2) ? contact.button2 : {}, "label", locale)
-        ?? textAt(isRecord(externalContent.button2) ? externalContent.button2 : {}, "label", locale),
+      button2Label: buttonLabel(contact, "button2", locale, externalContent),
       button2Href: linkAt(contact, "button2") ?? linkAt(externalContent, "button2"),
       image: imageAt(contact, "imagePanel") ?? imageAt(externalContent, "imagePanel"),
       imageTitle: textAt(contact, "imagePanelTitle", locale) ?? textAt(externalContent, "imagePanelTitle", locale),
@@ -158,9 +166,9 @@ export const getAboutData = cache(async (locale: string): Promise<AboutData> => 
     const why = whyItems(whySection.items, locale, whyFallback);
 
     return {
-      facts: facts.length ? facts : fallback.facts,
-      pillars: pillars.length ? pillars : fallback.pillars,
-      why: why.length ? why : whyFallback,
+      facts,
+      pillars,
+      why,
       content: pageCopy(sections, locale),
     };
   } catch (error) {

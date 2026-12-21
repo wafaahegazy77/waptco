@@ -3,6 +3,7 @@ import { cache } from "react";
 import type { ContactFieldCopy, ContactFieldKey, ContactPageData, EnquiryOption } from "@/types/contact";
 import { getPublicApiClient, safeHref } from "@/lib/api";
 import { getPublicSettings } from "@/lib/api/settings";
+import { localizedPublicText } from "@/lib/api/normalize";
 
 type ApiRecord = Record<string, unknown>;
 type ApiSection = { key?: unknown; content?: unknown; external?: unknown; defaultTypeSlug?: unknown };
@@ -22,16 +23,7 @@ function records(value: unknown): ApiRecord[] {
 }
 
 function localized(value: unknown, locale: string): string | null {
-  const get = (candidate: unknown) => {
-    if (typeof candidate !== "string") return null;
-    const text = candidate.trim();
-    const marker = text.toLocaleLowerCase().replace(/[؟?!.,،؛:]+$/g, "").trim();
-    return text && !placeholders.has(marker) ? text : null;
-  };
-  if (typeof value === "string") return get(value);
-  if (!isRecord(value)) return null;
-  const primary = get(value[locale]);
-  return primary ?? get(value[locale === "ar" ? "en" : "ar"]);
+  return localizedPublicText(value, locale, placeholders);
 }
 
 function text(record: ApiRecord, key: string, locale: string): string | null {
@@ -40,6 +32,7 @@ function text(record: ApiRecord, key: string, locale: string): string | null {
 
 function paragraph(record: ApiRecord, key: string, locale: string): string | null {
   const value = text(record, key, locale);
+  if (value === "") return "";
   return value && value.length >= 24 ? value : null;
 }
 
@@ -75,12 +68,15 @@ function mapFields(value: unknown, locale: string): ContactFieldCopy {
 }
 
 function setting(value: unknown, locale: string): string | null {
-  if (typeof value === "string") return value.trim() || null;
+  if (typeof value === "string") return value.trim();
+  if (value === null) return "";
   return localized(value, locale);
 }
 
 function mapUrl(value: unknown): string | null {
+  if (value === null) return "";
   if (typeof value !== "string") return null;
+  if (!value.trim()) return "";
   const safe = safeHref(value);
   return safe && /^https?:\/\//i.test(safe) ? safe : null;
 }
@@ -131,19 +127,19 @@ export const getContactPageData = cache(async (locale: string): Promise<ContactP
 
     const rawDefault = fieldSlug(formSection?.defaultTypeSlug) ?? fieldSlug(form.defaultTypeSlug);
     const defaultType = options.find((option) => option.slug === rawDefault)?.slug ?? options[0].slug;
-    const rawSteps = Array.isArray(intro.stepLabels) ? intro.stepLabels : [];
-    const steps = rawSteps.map((value) => localized(value, locale)).filter((value): value is string => Boolean(value));
+    const rawSteps = Array.isArray(intro.stepLabels) ? intro.stepLabels : null;
+    const steps = rawSteps ? Array.from({ length: 3 }, (_, index) => localized(rawSteps[index], locale) ?? "") : [];
     const mail = setting(settings.publicEmail, locale);
     const phone = setting(settings.phone, locale);
-    const validEmail = mail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)
+    const validEmail = mail === "" ? "" : mail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)
       ? mail
       : publicSettings?.contactInfo.publicEmail ?? null;
-    const cleanPhone = phone && phone.length <= 80 ? phone : publicSettings?.contactInfo.phone ?? null;
+    const cleanPhone = phone === "" ? "" : phone && phone.length <= 80 ? phone : publicSettings?.contactInfo.phone ?? null;
 
     return {
       types: options,
       defaultType,
-      steps: steps.length === 3 ? steps : [],
+      steps,
       step1Question: text(form, "step1Question", locale),
       submitLabel: text(form, "sendButtonLabel", locale),
       fields: mapFields(form.fields, locale),

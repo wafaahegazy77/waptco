@@ -14,7 +14,7 @@ export default async function Applications({ items }: { items: Application[] }) 
         {items.map((a, i) => (
           <Reveal as="article" key={a.id} className={`app_block ${i % 2 === 1 ? "app_block--reverse" : ""}`}>
             <div className="app_block__media" id={a.id} data-reveal="media">
-              <Image src={a.image.src} alt={a.image.alt} width={a.image.width} height={a.image.height} sizes="(min-width: 992px) 560px, 100vw" loading="lazy" />
+              {a.image.src && <Image src={a.image.src} alt={a.image.alt} width={a.image.width} height={a.image.height} sizes="(min-width: 992px) 560px, 100vw" loading="lazy" />}
               {a.chip && <span className="app_block__chip">{a.chip}</span>}
               {a.badge && (
                 <div className="app_block__badge">

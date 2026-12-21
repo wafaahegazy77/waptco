@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import type { HomeData, ImageAsset } from "@/types/home";
-import { getPublicApiClient, resolvePublicMediaUrl } from "@/lib/api";
+import { getPublicApiClient, publicMediaField } from "@/lib/api";
 import homeAr from "@/mock-api/home.ar.json";
 import homeEn from "@/mock-api/home.en.json";
 
@@ -20,9 +20,10 @@ function toHomeData(sections: Section[], locale: string, mock: HomeData): HomeDa
     return s;
   };
   // Backend upload paths resolve against the public API; keep the bundled image when absent.
-  const image = (src: string | null, fallback: ImageAsset, alt: string): ImageAsset => {
-    const resolved = resolvePublicMediaUrl(src);
-    return resolved ? { ...fallback, src: resolved, srcMobile: undefined, alt } : fallback;
+  const image = (src: unknown, fallback: ImageAsset, alt: string): ImageAsset => {
+    const resolved = publicMediaField(src);
+    if (resolved === null) return fallback;
+    return { ...fallback, src: resolved || null, srcMobile: undefined, alt };
   };
   const at = <T>(list: T[], i: number) => list[i % list.length];
 
@@ -130,7 +131,7 @@ export async function getHomeHero(locale: string) {
   });
 
   return {
-    image: resolvePublicMediaUrl(hero.backgroundImage),
+    image: hero.backgroundImage === undefined ? null : publicMediaField(hero.backgroundImage),
     one: slide(hero.kicker, hero.heading, hero.summary, hero),
     two: slide(intro.label, intro.heading, intro.supportingText, intro),
   };

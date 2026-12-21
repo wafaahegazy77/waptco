@@ -93,7 +93,7 @@ export default function CapabilitiesSlider({ cards, labels }: Props) {
 function CapCard({ card, linkLabel }: { card: CapabilityCard; linkLabel: string }) {
   return (
     <article className="cap_card">
-      <Image className="cap_card__img" src={card.image.src} alt={card.image.alt} width={card.image.width} height={card.image.height} sizes="(min-width: 992px) 420px, 85vw" loading="lazy" />
+      {card.image.src && <Image className="cap_card__img" src={card.image.src} alt={card.image.alt} width={card.image.width} height={card.image.height} sizes="(min-width: 992px) 420px, 85vw" loading="lazy" />}
       <span className="cap_card__scrim" aria-hidden="true" />
       <div className="cap_card__top">
         <span className="cap_card__tag">{card.tag}</span>

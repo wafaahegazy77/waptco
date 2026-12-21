@@ -38,10 +38,12 @@ export default async function AboutHero({ facts, content }: { facts: LabelValue[
               ))}
             </dl>
           </div>
-          <picture className="about_hero__media">
-            <source media="(max-width: 767.98px)" srcSet={content?.image ?? aboutHeroImage.srcMobile} />
-            <img src={content?.image ?? aboutHeroImage.src} alt={t("imageAlt")} width={aboutHeroImage.width} height={aboutHeroImage.height} fetchPriority="high" decoding="async" />
-          </picture>
+          {(content?.image == null || content.image) && (
+            <picture className="about_hero__media">
+              <source media="(max-width: 767.98px)" srcSet={content?.image ?? aboutHeroImage.srcMobile} />
+              <img src={content?.image ?? aboutHeroImage.src} alt={t("imageAlt")} width={aboutHeroImage.width} height={aboutHeroImage.height} fetchPriority="high" decoding="async" />
+            </picture>
+          )}
         </div>
       </section>
     </IntroMotion>

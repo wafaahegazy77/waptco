@@ -22,10 +22,10 @@ export default function SolutionBlock({ id, variant, mediaSide, image, overlay, 
     <section id={id} className={`sol_block sol_block--${variant} sol_block--media-${mediaSide}`} aria-labelledby={`${id}-title`}>
       <div className="container">
         <Reveal className="sol_block__card">
-          <div className="sol_block__media" data-reveal="media">
+          {image.src && <div className="sol_block__media" data-reveal="media">
             <Image src={image.src} alt={image.alt} width={image.width} height={image.height} sizes="(min-width: 992px) 600px, 100vw" loading="lazy" unoptimized />
             {overlay}
-          </div>
+          </div>}
           <div className="sol_block__content">
             <p className="sol_block__kicker">
               <span dir="ltr">{index}</span>

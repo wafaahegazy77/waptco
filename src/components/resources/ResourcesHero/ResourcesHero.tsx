@@ -23,12 +23,8 @@ export default async function ResourcesHero({ copy }: { copy?: ResourcesCopy["he
           <div className="row res_hero__row">
             <div className="col-12 col-lg-6">
               <PageIntro crumbs={[{ label: tc("home"), href: "/" }, { label: t("crumb") }]} crumbsLabel={tc("breadcrumbLabel")} tag={t("tag")} title={copy?.title ?? t.rich("title", richTags)} lead={copy?.lead ?? t("lead")}>
-                <Button href={copy?.primaryHref ?? routes.resourcesLibrary} withArrow>
-                  {copy?.primaryLabel ?? t("ctaPrimary")}
-                </Button>
-                <Button href={copy?.secondaryHref ?? routes.contactType("chemicals")} variant="outline">
-                  {copy?.secondaryLabel ?? t("ctaSecondary")}
-                </Button>
+                {copy?.primaryLabel !== "" && <Button href={copy?.primaryHref ?? routes.resourcesLibrary} withArrow>{copy?.primaryLabel ?? t("ctaPrimary")}</Button>}
+                {copy?.secondaryLabel !== "" && <Button href={copy?.secondaryHref ?? routes.contactType("chemicals")} variant="outline">{copy?.secondaryLabel ?? t("ctaSecondary")}</Button>}
               </PageIntro>
             </div>
             <div className="col-12 col-lg-6">

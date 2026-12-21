@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import type { EnquiryOption } from "@/types/contact";
-import { getPublicApiClient, resolvePublicMediaUrl, safeHref } from "@/lib/api";
+import { getPublicApiClient, publicMediaField, safeHref } from "@/lib/api";
 
 export type LocalizedSetting = { en?: string; ar?: string };
 export type PublicSettings = {
@@ -41,29 +41,34 @@ function records(value: unknown): ApiRecord[] {
 }
 
 function cleanText(value: unknown): string | null {
+  if (value === null) return "";
   if (typeof value !== "string") return null;
   const text = value.trim();
   const marker = text.toLocaleLowerCase().replace(/[؟?!.,،؛:]+$/g, "").trim();
-  return text && !placeholders.has(marker) ? text : null;
+  return !text ? "" : !placeholders.has(marker) ? text : null;
 }
 
 function localized(value: unknown): LocalizedSetting | null {
+  if (value === null) return { en: "", ar: "" };
   if (!isRecord(value)) return null;
   const en = cleanText(value.en);
   const ar = cleanText(value.ar);
-  return en || ar ? { en: en ?? undefined, ar: ar ?? undefined } : null;
+  return en !== null || ar !== null ? { en: en ?? undefined, ar: ar ?? undefined } : null;
 }
 
 function stringValue(value: unknown, maxLength = 500): string | null {
   const text = cleanText(value);
+  if (text === "") return "";
   return text && text.length <= maxLength ? text : null;
 }
 
 function media(value: unknown): string | null {
-  return typeof value === "string" ? resolvePublicMediaUrl(value) : null;
+  return publicMediaField(value);
 }
 
 function externalUrl(value: unknown): string | null {
+  if (value === null) return "";
+  if (typeof value === "string" && !value.trim()) return "";
   if (typeof value !== "string") return null;
   const safe = safeHref(value);
   return safe && /^https?:\/\//i.test(safe) ? safe : null;
@@ -71,6 +76,7 @@ function externalUrl(value: unknown): string | null {
 
 function email(value: unknown): string | null {
   const candidate = stringValue(value, 255);
+  if (candidate === "") return "";
   return candidate && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(candidate) ? candidate : null;
 }
 
@@ -79,10 +85,12 @@ function enquiryTypes(value: unknown, locale: string): EnquiryOption[] {
     const slug = typeof item.slug === "string" && /^[a-z0-9][a-z0-9-]{0,119}$/i.test(item.slug) ? item.slug : null;
     const name = localized(item.name);
     if (!slug || !name) return [];
+    const title = (locale === "ar" ? name.ar ?? name.en : name.en ?? name.ar) ?? slug;
+    if (!title) return [];
     const description = localized(item.description);
     return [{
       slug,
-      title: (locale === "ar" ? name.ar ?? name.en : name.en ?? name.ar) ?? slug,
+      title,
       body: (locale === "ar" ? description?.ar ?? description?.en : description?.en ?? description?.ar) ?? "",
     }];
   });

@@ -59,6 +59,14 @@ export function resolvePublicMediaUrl(path: string | null | undefined): string |
   }
 }
 
+/** Keeps an explicitly cleared CMS media field distinct from a missing field. */
+export function publicMediaField(value: unknown): string | null {
+  if (value === undefined) return null;
+  if (value === null) return "";
+  if (typeof value !== "string" || !value.trim()) return "";
+  return resolvePublicMediaUrl(value) ?? "";
+}
+
 /** Only allows http(s), mailto, tel, hash and root-relative links coming from a CMS. */
 export function safeHref(href: string | null | undefined): string | null {
   if (!href) return null;

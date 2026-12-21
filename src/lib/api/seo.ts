@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { getPublicApiClient, resolvePublicMediaUrl } from "@/lib/api";
+import { getPublicApiClient, publicMediaField } from "@/lib/api";
 
 type ApiSeo = { key?: unknown; path?: unknown; title?: unknown; description?: unknown; image?: unknown };
 type ApiEnvelope<T> = { data?: T };
@@ -12,10 +12,11 @@ export type PublicSeoData = {
 };
 
 function text(value: unknown): string | null {
+  if (value === null) return "";
   if (typeof value !== "string") return null;
   const result = value.trim();
   const placeholder = result.toLocaleLowerCase().replace(/[؟?!.,،؛:]+$/g, "").trim();
-  return result && !["example", "placeholder", "مثال", "نص تجريبي"].includes(placeholder) ? result : null;
+  return !result ? "" : !["example", "placeholder", "مثال", "نص تجريبي"].includes(placeholder) ? result : null;
 }
 
 export const getPublicSeoData = cache(async (key: string, locale: string): Promise<PublicSeoData | null> => {
@@ -30,7 +31,7 @@ export const getPublicSeoData = cache(async (key: string, locale: string): Promi
     return {
       title: text(data.title),
       description: text(data.description),
-      image: typeof data.image === "string" ? resolvePublicMediaUrl(data.image) : null,
+      image: publicMediaField(data.image),
     };
   } catch (error) {
     console.warn(`[api/seo/${key}] using local metadata:`, (error as Error).message);

@@ -19,9 +19,7 @@ export default async function IndustriesHero({ cards, copy }: { cards: HeroCard[
           <div className="row ind_hero__row">
             <div className="col-12 col-lg-6">
               <PageIntro crumbs={[{ label: tc("home"), href: "/" }, { label: t("crumb") }]} crumbsLabel={tc("breadcrumbLabel")} tag={copy?.tag ?? t("tag")} title={copy?.title ?? t.rich("title", richTags)}>
-                <Button href={copy?.href ?? "#applications"} withArrow arrowIcon="down">
-                  {copy?.cta ?? t("cta")}
-                </Button>
+                {copy?.cta !== "" && <Button href={copy?.href ?? "#applications"} withArrow arrowIcon="down">{copy?.cta ?? t("cta")}</Button>}
               </PageIntro>
             </div>
             <div className="col-12 col-lg-6">
@@ -29,7 +27,7 @@ export default async function IndustriesHero({ cards, copy }: { cards: HeroCard[
                 {cards.map((c, i) => (
                   <li key={c.id} data-intro-media className={`ind_hero__card ind_hero__card--${i + 1}`}>
                     <a href={c.href}>
-                      <Image src={c.image.src} alt="" width={c.image.width} height={c.image.height} sizes="(min-width: 992px) 490px, 92vw" priority={i === 0} />
+                      {c.image.src && <Image src={c.image.src} alt="" width={c.image.width} height={c.image.height} sizes="(min-width: 992px) 490px, 92vw" priority={i === 0} />}
                       <span className="ind_hero__card_label">{c.title}</span>
                       <span className="ind_hero__card_icon" aria-hidden="true">
                         <ArrowRight size={14} />

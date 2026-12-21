@@ -5,6 +5,7 @@ import { EyeIcon, PinIcon } from "@/components/ui/Icons/Icons";
 import type { AboutPageCopy } from "@/types/about";
 
 function bodyCopy(value: string | null | undefined, labels: string[]): string | null {
+  if (value === "") return "";
   const text = value?.trim();
   if (!text) return null;
   const normalized = text.toLocaleLowerCase();

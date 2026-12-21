@@ -33,8 +33,10 @@ export default function IndustriesTabs({ tabs, defaultId, labels }: Props) {
   return (
     <div className="industries_panel" data-reveal="media">
       <picture className="industries_panel__media">
-        {current.image.srcMobile && <source media="(max-width: 767.98px)" srcSet={current.image.srcMobile} />}
-        <img src={current.image.src} alt={current.image.alt} width={current.image.width} height={current.image.height} loading="lazy" decoding="async" />
+        {current.image.src && <>
+          {current.image.srcMobile && <source media="(max-width: 767.98px)" srcSet={current.image.srcMobile} />}
+          <img src={current.image.src} alt={current.image.alt} width={current.image.width} height={current.image.height} loading="lazy" decoding="async" />
+        </>}
       </picture>
       <AmbientVideo
         desktop={industriesVideo.desktop}

@@ -11,7 +11,8 @@ import type {
   SolutionsData,
   SupportStep,
 } from "@/types/solutions";
-import { getPublicApiClient, resolvePublicMediaUrl, safeHref } from "@/lib/api";
+import { getPublicApiClient, publicMediaField, safeHref } from "@/lib/api";
+import { localizedPublicText } from "@/lib/api/normalize";
 import ar from "@/mock-api/solutions.ar.json";
 import en from "@/mock-api/solutions.en.json";
 
@@ -26,12 +27,7 @@ function isRecord(value: unknown): value is ApiRecord {
 }
 
 function localized(value: unknown, locale: string): string | null {
-  if (!isRecord(value)) return null;
-  const preferred = value[locale];
-  const fallback = value[locale === "ar" ? "en" : "ar"];
-  if (typeof preferred === "string" && preferred.trim()) return preferred.trim();
-  if (typeof fallback === "string" && fallback.trim()) return fallback.trim();
-  return null;
+  return localizedPublicText(value, locale);
 }
 
 function contentOf(section: ApiSection | undefined): ApiRecord {
@@ -43,7 +39,7 @@ function textAt(record: ApiRecord, key: string, locale: string): string | null {
 }
 
 function mediaAt(record: ApiRecord, key: string): string | null {
-  return typeof record[key] === "string" ? resolvePublicMediaUrl(record[key] as string) : null;
+  return publicMediaField(record[key]);
 }
 
 function optionalTextAt(
@@ -59,6 +55,8 @@ function optionalTextAt(
 }
 
 function href(value: unknown): string | null {
+  if (value === null) return "";
+  if (typeof value === "string" && !value.trim()) return "";
   if (typeof value !== "string") return null;
   const safe = safeHref(value);
   if (!safe || safe.startsWith("//")) return null;
@@ -66,6 +64,7 @@ function href(value: unknown): string | null {
 }
 
 function button(value: unknown, locale: string): SolutionButton {
+  if (value === null) return { label: "", href: "" };
   if (!isRecord(value)) return { label: null, href: null };
   return { label: localized(value.label, locale), href: href(value.link) };
 }
@@ -74,10 +73,13 @@ function buttonList(value: unknown, locale: string): SolutionButton[] {
   return Array.isArray(value) ? value.map((item) => button(item, locale)) : [];
 }
 
-function usableButtons(value: unknown, fallback: unknown, locale: string): SolutionButton[] {
+function usableButtons(value: unknown, fallback: unknown, locale: string): SolutionButton[] | undefined {
   const primary = buttonList(value, locale).filter((item) => item.label || item.href);
+  if (value === null || Array.isArray(value)) return primary;
   if (primary.length) return primary;
-  return buttonList(fallback, locale).filter((item) => item.label || item.href);
+  const secondary = buttonList(fallback, locale).filter((item) => item.label || item.href);
+  if (fallback === null || Array.isArray(fallback) || secondary.length) return secondary;
+  return undefined;
 }
 
 function blockContent(section: ApiRecord, listing: ApiRecord, locale: string, sectionAvailable: boolean): SolutionBlockContent {
@@ -118,7 +120,7 @@ function normalizedAnchors(
     const number = value.number == null ? String(index + 1).padStart(2, "0") : String(value.number).padStart(2, "0");
     return [{ id: value.key, number, title, href: `#${rawAnchor}` }];
   });
-  return anchors.length ? anchors : fallback;
+  return Array.isArray(values) ? anchors : anchors.length ? anchors : fallback;
 }
 
 function matrixData(
@@ -139,7 +141,7 @@ function matrixData(
   });
 
   const requirements = framework.requirements;
-  if (!Array.isArray(requirements) || requirements.length === 0) return { columns, rows: fallback.rows };
+  if (!Array.isArray(requirements)) return { columns, rows: fallback.rows };
   const rows: MatrixRow[] = requirements.flatMap((item, index) => {
     if (!isRecord(item)) return [];
     const prior = fallback.rows[index];
@@ -150,11 +152,11 @@ function matrixData(
     ) as [boolean, boolean, boolean];
     return [{ id: prior?.id ?? `requirement-${index + 1}`, label, cells }];
   });
-  return { columns, rows: rows.length ? rows : fallback.rows };
+  return { columns, rows };
 }
 
 function chemicalFamilies(value: unknown, locale: string, fallback: ChemicalFamily[]): ChemicalFamily[] {
-  if (!Array.isArray(value) || value.length === 0) return fallback;
+  if (!Array.isArray(value)) return fallback;
   const families = value.flatMap((item, index) => {
     if (!isRecord(item)) return [];
     const title = localized(item.name, locale) ?? localized(item.title, locale);
@@ -164,11 +166,11 @@ function chemicalFamilies(value: unknown, locale: string, fallback: ChemicalFami
       : "";
     return [{ id: fallback[index]?.id ?? `family-${index + 1}`, title, meta }];
   });
-  return families.length ? families : fallback;
+  return families;
 }
 
 function supportSteps(value: unknown, locale: string, fallback: SupportStep[]): SupportStep[] {
-  if (!Array.isArray(value) || value.length === 0) return fallback;
+  if (!Array.isArray(value)) return fallback;
   const steps = value.flatMap((item, index) => {
     if (!isRecord(item)) return [];
     const title = localized(item.title, locale);
@@ -176,7 +178,7 @@ function supportSteps(value: unknown, locale: string, fallback: SupportStep[]): 
     if (!title || !body) return [];
     return [{ id: fallback[index]?.id ?? `step-${index + 1}`, title, body }];
   });
-  return steps.length ? steps : fallback;
+  return steps;
 }
 
 function statusCode(value: unknown): CatalogueStatus {
@@ -187,7 +189,7 @@ function statusCode(value: unknown): CatalogueStatus {
 }
 
 function catalogueRows(value: unknown, locale: string, fallback: CatalogueRow[]): CatalogueRow[] {
-  if (!Array.isArray(value) || value.length === 0) return fallback;
+  if (!Array.isArray(value)) return fallback;
   const rows = value.flatMap((item, index) => {
     if (!isRecord(item)) return [];
     const category = localized(item.category, locale);
@@ -200,19 +202,19 @@ function catalogueRows(value: unknown, locale: string, fallback: CatalogueRow[])
     return [{
       id: typeof item.id === "string" ? item.id : fallback[index]?.id ?? `catalogue-${index + 1}`,
       category,
-      families: families || fallback[index]?.families || "",
+      families: Array.isArray(item.families) ? families : fallback[index]?.families || "",
       status: statusCode(code ?? availability.en),
       statusLabel: localized(availability, locale) ?? undefined,
     }];
   });
-  return rows.length ? rows : fallback;
+  return rows;
 }
 
 function fallbackData(locale: string): SolutionsData {
   const base = locale === "en" ? mocks.en : mocks.ar;
   const emptyBlock = (): SolutionBlockContent => ({
     kicker: null, title: null, body: null, note: undefined, image: null,
-    badgeTitle: null, badgeSubtitle: null, buttons: [],
+    badgeTitle: null, badgeSubtitle: null, buttons: undefined,
   });
   return {
     ...base,
@@ -258,7 +260,7 @@ export const getSolutionsData = cache(async (locale: string): Promise<SolutionsD
   const hero = sectionData("hero");
   const framework = sectionData("processFramework");
   const solutionSection = pageSection("solutionSections");
-  const pageAnchors = Array.isArray(solutionSection?.external) ? solutionSection.external : [];
+  const pageAnchors = Array.isArray(solutionSection?.external) ? solutionSection.external : undefined;
   const anchors = normalizedAnchors(pageAnchors, listingSolutions, locale, fallback.anchors);
   const matrix = matrixData(framework, pageAnchors, locale, fallback.matrix);
 
@@ -272,14 +274,18 @@ export const getSolutionsData = cache(async (locale: string): Promise<SolutionsD
   const catalogueInfoSection = pageSection("catalogueInformation");
   const catalogueInfo = contentOf(catalogueInfoSection);
   const catalogueExternal = isRecord(catalogueInfoSection?.external) ? catalogueInfoSection.external : {};
-  const pageCatalogue = Array.isArray(catalogueExternal.data) ? catalogueExternal.data : [];
+  const pageCatalogue = Array.isArray(catalogueExternal.data) ? catalogueExternal.data : undefined;
   const mainCatalogue = isRecord(listingPayload.catalogue) && Array.isArray(listingPayload.catalogue.data)
     ? listingPayload.catalogue.data
-    : [];
+    : undefined;
   const dedicatedCatalogue = catalogueResult.status === "fulfilled" && Array.isArray(catalogueResult.value.data?.data)
     ? catalogueResult.value.data.data
-    : [];
-  const catalogueSource = dedicatedCatalogue.length ? dedicatedCatalogue : pageCatalogue.length ? pageCatalogue : mainCatalogue;
+    : undefined;
+  const catalogueSource = catalogueResult.status === "fulfilled" && Array.isArray(catalogueResult.value.data?.data)
+    ? dedicatedCatalogue
+    : Array.isArray(catalogueExternal.data)
+      ? pageCatalogue
+      : mainCatalogue;
   const pageMeta = isRecord(catalogueExternal.meta) ? catalogueExternal.meta : {};
   const mainCatalogueMeta = isRecord(listingPayload.catalogue) && isRecord(listingPayload.catalogue.meta)
     ? listingPayload.catalogue.meta
@@ -313,14 +319,15 @@ export const getSolutionsData = cache(async (locale: string): Promise<SolutionsD
       chips: (() => {
         const fromPage = Array.isArray(technologiesSection.technologies) ? technologiesSection.technologies : [];
         const fromListing = Array.isArray(technologiesListing.technologies) ? technologiesListing.technologies : [];
-        const values = (fromPage.length ? fromPage : fromListing).map((value) => typeof value === "string" ? value : localized(value, locale)).filter((value): value is string => Boolean(value));
-        return values.length ? values : fallback.technologies.chips;
+        const source = Array.isArray(technologiesSection.technologies) ? fromPage : fromListing;
+        if (!Array.isArray(technologiesSection.technologies) && !Array.isArray(technologiesListing.technologies)) return fallback.technologies.chips;
+        return source.map((value) => typeof value === "string" ? value : localized(value, locale)).filter((value): value is string => Boolean(value));
       })(),
       content: blockContent(technologiesSection, technologiesListing, locale, Boolean(pageSection("technologies"))),
     },
     chemicals: {
       families: chemicalFamilies(
-        Array.isArray(chemicalsSection.productCategories) && chemicalsSection.productCategories.length
+        Array.isArray(chemicalsSection.productCategories)
           ? chemicalsSection.productCategories
           : chemicalsListing.productCategories,
         locale,
@@ -330,7 +337,7 @@ export const getSolutionsData = cache(async (locale: string): Promise<SolutionsD
     },
     support: {
       steps: supportSteps(
-        Array.isArray(supportSection.supportSteps) && supportSection.supportSteps.length
+        Array.isArray(supportSection.supportSteps)
           ? supportSection.supportSteps
           : supportListing.supportSteps,
         locale,

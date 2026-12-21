@@ -14,7 +14,7 @@ export type SolutionBlockContent = {
   image: string | null;
   badgeTitle: string | null;
   badgeSubtitle: string | null;
-  buttons: SolutionButton[];
+  buttons?: SolutionButton[];
 };
 
 export type SolutionsData = {

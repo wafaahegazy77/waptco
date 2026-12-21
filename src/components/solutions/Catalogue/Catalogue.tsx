@@ -22,11 +22,9 @@ export default async function Catalogue({ catalogue }: { catalogue: SolutionsDat
             </h2>
             <p className="catalogue_section__body">{catalogue.content.note ?? t("body")}</p>
             <div className="catalogue_section__media" data-reveal="media">
-              <Image src={catalogue.content.image ?? "/images/home/compliance/compliance-chemical.webp"} alt={t("imageAlt")} width={900} height={986} sizes="(min-width: 992px) 442px, 100vw" loading="lazy" unoptimized />
+              {(catalogue.content.image === null || catalogue.content.image) && <Image src={catalogue.content.image ?? "/images/home/compliance/compliance-chemical.webp"} alt={t("imageAlt")} width={900} height={986} sizes="(min-width: 992px) 442px, 100vw" loading="lazy" unoptimized />}
             </div>
-            <Button href={catalogue.content.button.href ?? routes.contactType("chemicals")} withArrow>
-              {catalogue.content.button.label ?? t("cta")}
-            </Button>
+            {catalogue.content.button.label !== "" && <Button href={catalogue.content.button.href ?? routes.contactType("chemicals")} withArrow>{catalogue.content.button.label ?? t("cta")}</Button>}
           </div>
           <div className="col-12 col-lg-7">
             <Reveal className="catalogue_table">

@@ -9,7 +9,8 @@ import type {
   TechCategory,
   TechIcon,
 } from "@/types/partners";
-import { getPublicApiClient, resolvePublicMediaUrl, safeHref } from "@/lib/api";
+import { getPublicApiClient, publicMediaField, safeHref } from "@/lib/api";
+import { localizedPublicText } from "@/lib/api/normalize";
 import ar from "@/mock-api/partners.ar.json";
 import en from "@/mock-api/partners.en.json";
 
@@ -39,16 +40,11 @@ function records(value: unknown): ApiRecord[] {
 function usableText(value: string): string | null {
   const text = value.trim();
   const marker = text.toLocaleLowerCase().replace(/[؟?!.,،؛:]+$/g, "").trim();
-  return text && !samplePlaceholders.has(marker) ? text : null;
+  return !text ? "" : !samplePlaceholders.has(marker) ? text : null;
 }
 
 function localized(value: unknown, locale: string): string | null {
-  if (typeof value === "string") return usableText(value);
-  if (!isRecord(value)) return null;
-  const preferred = value[locale];
-  const alternate = value[locale === "ar" ? "en" : "ar"];
-  if (typeof preferred === "string") return usableText(preferred) ?? (typeof alternate === "string" ? usableText(alternate) : null);
-  return typeof alternate === "string" ? usableText(alternate) : null;
+  return localizedPublicText(value, locale, samplePlaceholders);
 }
 
 function text(record: ApiRecord, key: string, locale: string): string | null {
@@ -70,22 +66,27 @@ function idOf(value: unknown, fallback: string): string {
 }
 
 function media(value: unknown): string | null {
-  return typeof value === "string" ? resolvePublicMediaUrl(value) : null;
+  return publicMediaField(value);
 }
 
 function logoFor(value: unknown, matched: DirectoryEntry | undefined): CompanyLogo {
   const src = media(value);
   if (src) return { src, width: matched?.logo?.width ?? 400, height: matched?.logo?.height ?? 307 };
+  if (src === "") return null;
   return matched?.logo ?? null;
 }
 
 function safeExternalUrl(value: unknown): string | null {
+  if (value === null) return "";
+  if (typeof value === "string" && !value.trim()) return "";
   if (typeof value !== "string") return null;
   const safe = safeHref(value);
   return safe && /^https?:\/\//i.test(safe) ? safe : null;
 }
 
 function safeInternalUrl(value: unknown): string | null {
+  if (value === null) return "";
+  if (typeof value === "string" && !value.trim()) return "";
   if (typeof value !== "string") return null;
   const safe = safeHref(value);
   return safe && safe.startsWith("/") && !safe.startsWith("//") ? safe : null;
@@ -215,6 +216,7 @@ function categoryIcon(name: string, fallback: TechIcon | undefined): TechIcon {
 }
 
 function categoriesFromApi(value: unknown, locale: string, fallback: TechCategory[]): TechCategory[] {
+  if (!Array.isArray(value)) return fallback;
   const mapped = records(value).flatMap((item, index) => {
     const title = text(item, "name", locale);
     const body = text(item, "description", locale);
@@ -222,10 +224,11 @@ function categoriesFromApi(value: unknown, locale: string, fallback: TechCategor
     const id = idOf(item.id, fallback[index]?.id ?? `category-${index + 1}`);
     return [{ id, icon: categoryIcon(title, fallback[index]?.icon), title, body }];
   });
-  return mapped.length ? mapped : fallback;
+  return mapped;
 }
 
 function profileFields(value: unknown, locale: string, fallback: ProfileField[]): ProfileField[] {
+  if (!Array.isArray(value)) return fallback;
   const mapped = records(value).flatMap((item, index) => {
     const title = text(item, "title", locale);
     const body = text(item, "description", locale) ?? text(item, "body", locale);
@@ -237,7 +240,7 @@ function profileFields(value: unknown, locale: string, fallback: ProfileField[])
       body,
     }];
   });
-  return mapped.length >= fallback.length ? mapped : fallback;
+  return mapped;
 }
 
 function heroNodesFromRecords(value: unknown, locale: string, fallback: DirectoryEntry[]): PartnerNode[] {
@@ -307,28 +310,39 @@ export const getPartnersData = cache(async (locale: string): Promise<PartnersDat
   const ctaSource = isRecord(ctaExternal) && isRecord(ctaExternal.content) ? ctaExternal.content : ctaContent;
   const heroExternal = heroSection?.external;
   const heroPartnerRows = isRecord(heroExternal) ? records(heroExternal.partners) : [];
+  const hasHeroPartnerSource = isRecord(heroExternal) && Array.isArray(heroExternal.partners);
   const directoryExternal = directorySection?.external;
 
   const listedPartners = records(partnersPayload.partners);
   const pageDirectoryPartners = records(directoryExternal);
-  const candidateSources = [listedPartners, pageDirectoryPartners, heroPartnerRows];
-  const validCandidates = candidateSources
-    .map((source) => source.filter((item) => Boolean(text(item, "name", locale))))
-    .find((source) => source.length) ?? [];
+  const directorySource = Array.isArray(partnersPayload.partners) || isRecord(partnersPayload.partners)
+    ? listedPartners
+    : Array.isArray(directoryExternal) || isRecord(directoryExternal)
+      ? pageDirectoryPartners
+      : hasHeroPartnerSource
+        ? heroPartnerRows
+        : null;
+  const validCandidates = (directorySource ?? []).filter((item) => Boolean(text(item, "name", locale)));
   const detailedCandidates = await enrichIncompletePartners(api, validCandidates, locale);
   const mappedDirectory = detailedCandidates
     .map((item, index) => directoryEntry(item, index, locale, fallback.directory))
     .filter((item): item is DirectoryEntry => item !== null)
     .sort((left, right) => Number(left.number) - Number(right.number));
-  const directory = mappedDirectory.length ? mappedDirectory : fallback.directory;
+  const directory = directorySource === null ? fallback.directory : mappedDirectory;
 
   const heroNodes = heroNodesFromRecords(validCandidates, locale, fallback.directory);
-  const responseHeroNodes = heroNodes.length ? heroNodes : heroNodesFromLabels(partnersPayload.hero);
+  const responseHeroNodes = heroNodes.length
+    ? heroNodes
+    : Array.isArray(partnersPayload.hero)
+      ? heroNodesFromLabels(partnersPayload.hero)
+      : [];
   const nodes = responseHeroNodes.length ? responseHeroNodes : mappedDirectory.length
     ? mappedDirectory.slice(0, 4).map((entry) => ({ id: entry.id, label: entry.category, mark: entry.mark, logo: entry.logo }))
-    : fallback.nodes;
+    : directorySource !== null || Array.isArray(partnersPayload.hero) || hasHeroPartnerSource
+      ? []
+      : fallback.nodes;
 
-  const categoryRows = records(partnersPayload.categories).length ? partnersPayload.categories : categorySection?.external;
+  const categoryRows = Array.isArray(partnersPayload.categories) ? partnersPayload.categories : categorySection?.external;
   const heroLink = isRecord(relationships.link) ? relationships.link : {};
   const ctaButton = isRecord(ctaSource.button) ? ctaSource.button : {};
 

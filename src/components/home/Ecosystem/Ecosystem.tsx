@@ -32,7 +32,7 @@ export default async function Ecosystem({ cards }: { cards: HomeData["ecosystem"
           <div className="eco_section__logo_card">
             <span className="eco_section__ripple" aria-hidden="true" />
             <span className="eco_section__ripple eco_section__ripple--2" aria-hidden="true" />
-            <Image src={image ?? "/images/shared/logo/waptco-logo.webp"} alt={tc("logoAlt")} width={390} height={111} sizes="232px" loading="lazy" />
+            {(image === undefined || image) && <Image src={image ?? "/images/shared/logo/waptco-logo.webp"} alt={tc("logoAlt")} width={390} height={111} sizes="232px" loading="lazy" />}
             <span className="eco_section__caption" lang="en" dir="ltr">
               {t("logoCaption")}
             </span>

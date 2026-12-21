@@ -1,7 +1,8 @@
 import "server-only";
 import { cache } from "react";
 import type { Application, CapabilityRow, Factor, HeroCard, IndustriesData, Question } from "@/types/industries";
-import { getPublicApiClient, resolvePublicMediaUrl, safeHref } from "@/lib/api";
+import { getPublicApiClient, publicMediaField, safeHref } from "@/lib/api";
+import { localizedPublicText } from "@/lib/api/normalize";
 import ar from "@/mock-api/industries.ar.json";
 import en from "@/mock-api/industries.en.json";
 
@@ -23,19 +24,8 @@ function records(value: unknown): ApiRecord[] {
   return Array.isArray(value) ? value.filter(isRecord) : [];
 }
 
-function usableText(value: string): string | null {
-  const text = value.trim();
-  const marker = text.toLocaleLowerCase().replace(/[؟?!.,،؛:]+$/g, "").trim();
-  return text && !samplePlaceholders.has(marker) ? text : null;
-}
-
 function localized(value: unknown, locale: string): string | null {
-  if (typeof value === "string") return usableText(value);
-  if (!isRecord(value)) return null;
-  const preferred = value[locale];
-  const alternate = value[locale === "ar" ? "en" : "ar"];
-  if (typeof preferred === "string") return usableText(preferred) ?? (typeof alternate === "string" ? usableText(alternate) : null);
-  return typeof alternate === "string" ? usableText(alternate) : null;
+  return localizedPublicText(value, locale, samplePlaceholders);
 }
 
 function text(record: ApiRecord, key: string, locale: string): string | null {
@@ -51,7 +41,7 @@ function sectionByKey(sections: ApiSection[], key: string): ApiSection | undefin
 }
 
 function media(value: unknown): string | null {
-  return typeof value === "string" ? resolvePublicMediaUrl(value) : null;
+  return publicMediaField(value);
 }
 
 function idOf(value: unknown): string | null {
@@ -66,6 +56,8 @@ function industryAnchor(value: unknown, fallback: string): string {
 }
 
 function pageAnchor(value: unknown): string | null {
+  if (value === null) return "";
+  if (typeof value === "string" && !value.trim()) return "";
   if (typeof value !== "string") return null;
   const safe = safeHref(value);
   if (!safe || safe.startsWith("//")) return null;
@@ -89,11 +81,19 @@ function internalOrExternalHref(value: unknown): string | null {
 
 function heroCards(
   fallback: HeroCard[],
-  heroExternal: ApiRecord[],
+  heroExternalValue: unknown,
   industryRows: ApiRecord[],
   locale: string,
+  industrySourceAvailable: boolean,
 ): HeroCard[] {
-  return fallback.map((card) => {
+  const explicitHeroRows = Array.isArray(heroExternalValue);
+  const heroExternal = records(heroExternalValue);
+  const cards = explicitHeroRows
+    ? heroExternal.map((item, index) => fallback.find((card) => card.id === item.key) ?? fallback[index]).filter((card): card is HeroCard => Boolean(card))
+    : industrySourceAvailable
+      ? fallback.filter((card) => industryRows.some((item) => item.key === card.id))
+      : fallback;
+  return cards.map((card) => {
     const heroRecord = heroExternal.find((item) => item.key === card.id) ?? {};
     const industry = industryRows.find((item) => item.key === card.id) ?? {};
     return {
@@ -112,6 +112,7 @@ function heroCards(
 }
 
 function factorRows(value: unknown, locale: string, fallback: Factor[]): Factor[] {
+  if (!Array.isArray(value)) return fallback;
   const items = records(value);
   const mapped = items.flatMap((item, index) => {
     const title = localized(item.title, locale);
@@ -119,17 +120,27 @@ function factorRows(value: unknown, locale: string, fallback: Factor[]): Factor[
     if (!title || !body) return [];
     return [{ id: fallback[index]?.id ?? `factor-${index + 1}`, strong: title, light: "", body }];
   });
-  return mapped.length >= fallback.length ? mapped : fallback;
+  return mapped;
 }
 
-function applicationRows(value: ApiRecord[], locale: string, fallback: Application[]): Application[] {
-  return fallback.map((base) => {
+function applicationRows(value: ApiRecord[], locale: string, fallback: Application[], sourceAvailable: boolean): Application[] {
+  if (!sourceAvailable) return fallback;
+  return fallback.flatMap((base) => {
     const item = value.find((candidate) => candidate.key === base.id);
-    if (!item) return base;
+    if (!item) return [];
 
     const heading = text(item, "sectionHeading", locale) ?? text(item, "name", locale);
     const body = text(item, "fullDescription", locale) ?? text(item, "shortDescription", locale);
-    if (!heading || !body) return base;
+    if (!heading || !body) return [{
+      ...base,
+      strong: heading ?? "",
+      light: "",
+      body: body ?? "",
+      chip: text(item, "tag", locale) ?? text(item, "tagSubtitle", locale) ?? "",
+      links: Array.isArray(item.bullets) ? [] : base.links,
+      image: { ...base.image, src: media(item.image) ?? base.image.src },
+      highlight: Array.isArray(item.highlights) ? undefined : base.highlight,
+    }];
 
     const bullets = records(item.bullets).flatMap((bullet, index) => {
       const label = localized(bullet, locale);
@@ -144,7 +155,7 @@ function applicationRows(value: ApiRecord[], locale: string, fallback: Applicati
     const anchor = idOf(item.anchor);
     const normalizedAnchor = typeof item.anchor === "string" ? item.anchor.replace(/^#/, "") : null;
 
-    return {
+    return [{
       ...base,
       id: anchor ?? (normalizedAnchor && /^[\w-]+$/.test(normalizedAnchor) ? normalizedAnchor : base.id),
       index: `${String(item.number ?? base.index.slice(0, 2)).padStart(2, "0")} — ${text(item, "shortName", locale) ?? text(item, "name", locale) ?? base.id}`,
@@ -152,14 +163,15 @@ function applicationRows(value: ApiRecord[], locale: string, fallback: Applicati
       light: "",
       body,
       chip: text(item, "tag", locale) ?? text(item, "tagSubtitle", locale) ?? base.chip,
-      links: bullets.length ? bullets : base.links,
+      links: Array.isArray(item.bullets) ? bullets : base.links,
       image: { ...base.image, src: media(item.image) ?? base.image.src },
       highlight,
-    };
+    }];
   });
 }
 
 function questionRows(value: unknown, locale: string, fallback: Question[]): Question[] {
+  if (!Array.isArray(value)) return fallback;
   const items = records(value);
   const mapped = items.flatMap((item, index) => {
     const kicker = localized(item.title, locale);
@@ -167,10 +179,11 @@ function questionRows(value: unknown, locale: string, fallback: Question[]): Que
     if (!kicker || !question) return [];
     return [{ id: fallback[index]?.id ?? `question-${index + 1}`, kicker, number: String(item.number ?? index + 1).padStart(2, "0"), question }];
   });
-  return mapped.length >= fallback.length ? mapped : fallback;
+  return mapped;
 }
 
 function capabilityRows(value: unknown, locale: string, fallback: CapabilityRow[]): CapabilityRow[] {
+  if (!Array.isArray(value)) return fallback;
   const items = records(value);
   const mapped = items.flatMap((item, index) => {
     const title = localized(item.title, locale);
@@ -184,7 +197,7 @@ function capabilityRows(value: unknown, locale: string, fallback: CapabilityRow[
       tag: localized(item.badge, locale) ?? fallback[index]?.tag ?? "",
     }];
   });
-  return mapped.length >= fallback.length ? mapped : fallback;
+  return mapped;
 }
 
 function fallbackData(locale: string): IndustriesData {
@@ -208,9 +221,15 @@ export const getIndustriesData = cache(async (locale: string): Promise<Industrie
     : {};
   const sections = records(pagePayload.sections) as ApiSection[];
   const listPayload = listResult.status === "fulfilled" ? listResult.value.data?.data : null;
-  const listRows = records(listPayload);
-  const industrySectionRows = records(sectionByKey(sections, "industrySections")?.external);
-  const industries = listRows.length ? listRows : industrySectionRows;
+  const listSource = Array.isArray(listPayload)
+    ? listPayload
+    : isRecord(listPayload) && Array.isArray(listPayload.industries)
+      ? listPayload.industries
+      : undefined;
+  const sectionIndustrySource = sectionByKey(sections, "industrySections")?.external;
+  const industrySource = listSource ?? (Array.isArray(sectionIndustrySource) ? sectionIndustrySource : undefined);
+  const hasIndustrySource = Array.isArray(industrySource);
+  const industries = records(industrySource);
   const section = (key: string) => sectionByKey(sections, key);
   const content = (key: string) => contentOf(section(key));
 
@@ -223,13 +242,13 @@ export const getIndustriesData = cache(async (locale: string): Promise<Industrie
   const ctaSource = isRecord(ctaExternal) && isRecord(ctaExternal.content) ? ctaExternal.content : cta;
   const heroLink = isRecord(hero.link) ? hero.link : {};
   const ctaButton = isRecord(ctaSource.button) ? ctaSource.button : {};
-  const heroExternal = records(section("hero")?.external);
+  const heroExternal = section("hero")?.external;
 
   return {
     ...fallback,
-    heroCards: heroCards(fallback.heroCards, heroExternal, industries, locale),
+    heroCards: heroCards(fallback.heroCards, heroExternal, industries, locale, hasIndustrySource),
     factors: factorRows(requirements.items, locale, fallback.factors),
-    applications: applicationRows(industries, locale, fallback.applications),
+    applications: applicationRows(industries, locale, fallback.applications, hasIndustrySource),
     questions: questionRows(discovery.cards, locale, fallback.questions),
     capabilities: capabilityRows(capabilities.cards, locale, fallback.capabilities),
     copy: {

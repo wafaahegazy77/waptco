@@ -1,7 +1,7 @@
 /** Typed content contracts for the Home page (mock API today, CMS later). */
 
 export type ImageAsset = {
-  src: string;
+  src: string | null;
   /** Optional smaller source for narrow viewports. */
   srcMobile?: string;
   alt: string;

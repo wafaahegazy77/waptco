@@ -9,6 +9,7 @@ import type { SolutionsData } from "@/types/solutions";
 export default async function Technologies({ chips, content }: { chips: string[]; content?: SolutionsData["technologies"]["content"] }) {
   const t = await getTranslations("SolutionsPage.technologies");
   const note = content?.note === undefined ? t("note") : content.note;
+  const button = content?.buttons?.[0];
   return (
     <SolutionBlock
       id="technologies"
@@ -31,10 +32,12 @@ export default async function Technologies({ chips, content }: { chips: string[]
           <li key={c}>{c}</li>
         ))}
       </ul>
-      <SmartLink href={content?.buttons[0]?.href ?? routes.partners} className="sol_pill_btn sol_pill_btn--navy">
-        <span>{content?.buttons[0]?.label ?? t("cta")}</span>
-        <ArrowRight size={12} />
-      </SmartLink>
+      {(!content?.buttons || (button && button.label !== "")) && (
+        <SmartLink href={button?.href ?? routes.partners} className="sol_pill_btn sol_pill_btn--navy">
+          <span>{button?.label ?? t("cta")}</span>
+          <ArrowRight size={12} />
+        </SmartLink>
+      )}
     </SolutionBlock>
   );
 }

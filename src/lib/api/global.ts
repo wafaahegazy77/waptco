@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { getPublicApiClient, resolvePublicMediaUrl, safeHref } from "@/lib/api";
+import { getPublicApiClient, publicMediaField, safeHref } from "@/lib/api";
 import { getPublicSettings } from "@/lib/api/settings";
 
 type LocalizedText = { en?: string | null; ar?: string | null };
@@ -37,11 +37,14 @@ function isObject(value: unknown): value is Record<string, unknown> {
 }
 
 function isLocalizedText(value: unknown): value is LocalizedText {
-  return isObject(value) && (typeof value.en === "string" || typeof value.ar === "string");
+  return isObject(value)
+    && ("en" in value || "ar" in value)
+    && (value.en === undefined || value.en === null || typeof value.en === "string")
+    && (value.ar === undefined || value.ar === null || typeof value.ar === "string");
 }
 
 function media(value: unknown): string | null {
-  return typeof value === "string" ? resolvePublicMediaUrl(value) : null;
+  return publicMediaField(value);
 }
 
 function externalUrl(value: unknown): string | null {
@@ -51,7 +54,8 @@ function externalUrl(value: unknown): string | null {
 }
 
 function localizedOr(value: unknown, fallback: LocalizedText | null | undefined): LocalizedText | null {
-  return isLocalizedText(value) && (Boolean(value.en?.trim()) || Boolean(value.ar?.trim())) ? value : fallback ?? null;
+  if (value === null) return { en: "", ar: "" };
+  return isLocalizedText(value) ? value : fallback ?? null;
 }
 
 function solutions<T extends { key?: string; anchor?: string; name?: LocalizedText }>(value: unknown): T[] {
@@ -113,7 +117,9 @@ export const getPublicFooterData = cache(async (): Promise<PublicFooterData | nu
     const socialLinks = Object.fromEntries(
       [...new Set([...Object.keys(settings?.socialLinks ?? {}), ...Object.keys(rawSocialLinks)])].map((key) => [
         key,
-        externalUrl(rawSocialLinks[key]) ?? settings?.socialLinks[key] ?? null,
+        rawSocialLinks[key] !== undefined
+          ? externalUrl(rawSocialLinks[key])
+          : settings?.socialLinks[key] ?? null,
       ]),
     );
 
@@ -140,7 +146,11 @@ export const getPublicFooterData = cache(async (): Promise<PublicFooterData | nu
 
 export function localizedText(value: LocalizedText | null | undefined, locale: string): string | null {
   if (!value) return null;
-  return (locale === "ar" ? value.ar || value.en : value.en || value.ar) || null;
+  const preferred = locale === "ar" ? value.ar : value.en;
+  const alternate = locale === "ar" ? value.en : value.ar;
+  if (preferred) return preferred;
+  if (alternate) return alternate;
+  return preferred !== undefined || alternate !== undefined ? "" : null;
 }
 
 /** Accept only a same-page anchor supplied by the public API; other URLs keep the local route. */

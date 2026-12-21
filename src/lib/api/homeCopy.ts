@@ -44,33 +44,50 @@ export async function getHomeSection(namespace: keyof typeof fields) {
   const copy: Record<string, string> = {};
   for (const [name, field] of Object.entries(map as Record<string, string>)) {
     const value = pick(content[field] as Text | undefined);
-    if (value) copy[name] = value;
+    if (section && Object.prototype.hasOwnProperty.call(content, field)) copy[name] = value;
   }
-  const buttons: Record<string, Button | undefined> = {
-    discover: content.button,
-    cta: content.button,
-    primaryCta: content.button1,
-    secondaryCta: content.button2,
+  const buttons: Record<string, "button" | "button1" | "button2"> = {
+    discover: "button",
+    cta: "button",
+    primaryCta: "button1",
+    secondaryCta: "button2",
   };
-  for (const [name, button] of Object.entries(buttons)) {
-    const value = pick(button?.label);
-    if (value) copy[name] = value;
+  for (const [name, field] of Object.entries(buttons)) {
+    const button = content[field];
+    if (!section || !Object.prototype.hasOwnProperty.call(content, field)) continue;
+    if (button === null) {
+      copy[name] = "";
+    } else if (button && Object.prototype.hasOwnProperty.call(button, "label")) {
+      copy[name] = pick(button.label);
+    }
   }
-  const info = (section?.external as { contactInfo?: Info } | null)?.contactInfo;
+  const external = section?.external as { contactInfo?: Info | null } | null | undefined;
+  const info = external?.contactInfo;
+  const infoCleared = info === null;
   for (const [name, value] of [["officeLine", pick(info?.headOffice)], ["hoursLine", pick(info?.businessHours)]]) {
-    if (value) Object.assign(copy, { [`${name}1`]: value, [`${name}2`]: "" });
+    const field = name === "officeLine" ? "headOffice" : "businessHours";
+    if (section && (infoCleared || (info && Object.prototype.hasOwnProperty.call(info, field)))) {
+      Object.assign(copy, { [`${name}1`]: value, [`${name}2`]: "" });
+    }
   }
 
   const text = (name: string) => copy[name] ?? t(name);
-  const media = content.image ?? content.groupLogo ?? content.imagePanel;
+  const mediaKey = ["image", "groupLogo", "imagePanel"].find((field) => Object.prototype.hasOwnProperty.call(content, field));
+  const rawMedia = mediaKey ? content[mediaKey] : undefined;
+  const media = typeof rawMedia === "string" || rawMedia === null ? rawMedia : undefined;
 
   return {
     t: Object.assign(text, {
       rich: (name: string, tags: Parameters<typeof t.rich>[1]): ReactNode => copy[name] ?? t.rich(name, tags),
     }),
-    image: resolvePublicMediaUrl(media),
-    href: <F extends string | null>(which: "button" | "button1" | "button2", fallback: F): string | F => {
-      const link = content[which]?.link;
+    image: section && mediaKey ? resolvePublicMediaUrl(media) ?? "" : undefined,
+    href: <F extends string | null>(which: "button" | "button1" | "button2", fallback: F): string | null | F => {
+      const button = content[which];
+      if (section && Object.prototype.hasOwnProperty.call(content, which)) {
+        if (button === null) return null;
+        if (button && Object.prototype.hasOwnProperty.call(button, "link") && (typeof button.link !== "string" || !button.link.trim())) return null;
+      }
+      const link = button?.link;
       return link ? toHref(link) : fallback;
     },
   };

@@ -18,7 +18,7 @@ export default async function AboutWhy({ items, content }: { items: WhyItem[]; c
       <div className="container">
         <div className="row about_why__row">
           <div className="col-12 col-lg-5 about_why__visual" data-reveal="up">
-            <Image src={content?.image ?? "/images/about/why-waptco-mark.webp"} alt="" width={1100} height={756} sizes="(min-width: 992px) 460px, 80vw" loading="lazy" unoptimized />
+            {(content?.image == null || content.image) && <Image src={content?.image ?? "/images/about/why-waptco-mark.webp"} alt="" width={1100} height={756} sizes="(min-width: 992px) 460px, 80vw" loading="lazy" unoptimized />}
           </div>
           <div className="col-12 col-lg-6">
             <SectionTag>{content?.label ?? t("tag")}</SectionTag>

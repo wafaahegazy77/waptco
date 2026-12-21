@@ -131,7 +131,7 @@ export default function NavbarClient({ locale, logo, items, labels, enquiryHref,
       >
         <div className="site_nav__bar">
           <Link scroll={false} href="/" className="site_nav__logo" onClick={close}>
-            <Image src={logo} alt={labels.logoAlt} width={390} height={111} priority sizes="130px" unoptimized />
+            {logo && <Image src={logo} alt={labels.logoAlt} width={390} height={111} priority sizes="130px" unoptimized />}
           </Link>
 
           <nav className="site_nav__links" aria-label={labels.aria}>

@@ -14,23 +14,24 @@ type CtaBannerProps = { title: ReactNode; body: string; cta: { label: string; hr
 
 /** Rounded earth-image CTA ("Discuss Your Application") — Industries, Partners, Resources. */
 export default function CtaBanner({ title, body, cta, id = "cta-banner", image }: CtaBannerProps) {
+  const imageCleared = image === "";
   return (
     <section className="cta_banner" aria-labelledby={`${id}-title`}>
       <div className="container">
         <div className="cta_banner__card" data-reveal="media">
-          <picture className="cta_banner__media">
+          {!imageCleared && <picture className="cta_banner__media">
             {!image && <source media="(max-width: 767.98px)" srcSet={ctaBannerImage.srcMobile} />}
             <img src={image ?? ctaBannerImage.src} alt="" width={ctaBannerImage.width} height={ctaBannerImage.height} loading="lazy" decoding="async" />
-          </picture>
+          </picture>}
           <div className="cta_banner__content">
             <h2 id={`${id}-title`} className="cta_banner__title">
               {title}
             </h2>
             <p>{body}</p>
-            <SmartLink href={cta.href} className="cta_banner__btn">
+            {cta.label !== "" && <SmartLink href={cta.href} className="cta_banner__btn">
               <span>{cta.label}</span>
               <ArrowRight size={12} />
-            </SmartLink>
+            </SmartLink>}
           </div>
         </div>
       </div>

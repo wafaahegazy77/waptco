@@ -34,18 +34,18 @@ export default async function About({ steps }: { steps: ApproachStep[] }) {
           <div className="col-12 col-lg-8">
             <Reveal className="about_section__media">
               {/* The drawn-logo effect belongs to the bundled photo only */}
-              {image ? (
+              {image === undefined ? (
+                <DrawnLogoImage
+                  clean={aboutImage.clean}
+                  strokes={aboutImage.strokes}
+                  alt={t("imageAlt")}
+                  width={aboutImage.width}
+                  height={aboutImage.height}
+                  sizes="(min-width: 1200px) 786px, (min-width: 992px) 62vw, 100vw"
+                />
+              ) : image ? (
                 <Image src={image} alt={t("imageAlt")} width={aboutImage.width} height={aboutImage.height} style={{ width: "100%", height: "auto" }} />
-              ) : (
-              <DrawnLogoImage
-                clean={aboutImage.clean}
-                strokes={aboutImage.strokes}
-                alt={t("imageAlt")}
-                width={aboutImage.width}
-                height={aboutImage.height}
-                sizes="(min-width: 1200px) 786px, (min-width: 992px) 62vw, 100vw"
-              />
-              )}
+              ) : null}
             </Reveal>
             <p className="about_section__body">{t("body")}</p>
 

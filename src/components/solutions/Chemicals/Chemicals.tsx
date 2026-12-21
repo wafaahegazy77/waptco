@@ -10,6 +10,8 @@ import type { SolutionsData } from "@/types/solutions";
 
 export default async function Chemicals({ families, content }: { families: ChemicalFamily[]; content?: SolutionsData["chemicals"]["content"] }) {
   const t = await getTranslations("SolutionsPage.chemicals");
+  const primary = content?.buttons?.[0];
+  const secondary = content?.buttons?.[1];
   return (
     <SolutionBlock
       id="chemicals"
@@ -46,12 +48,12 @@ export default async function Chemicals({ families, content }: { families: Chemi
         ))}
       </ul>
       <div className="sol_actions">
-        <SmartLink href={content?.buttons[0]?.href ?? routes.solutionsCatalogue} className="sol_pill_btn sol_pill_btn--white">
-          {content?.buttons[0]?.label ?? t("ctaPrimary")}
-        </SmartLink>
-        <SmartLink href={content?.buttons[1]?.href ?? routes.resourcesLibrary} className="sol_pill_btn sol_pill_btn--ghost">
-          {content?.buttons[1]?.label ?? t("ctaSecondary")}
-        </SmartLink>
+        {(!content?.buttons || (primary && primary.label !== "")) && <SmartLink href={primary?.href ?? routes.solutionsCatalogue} className="sol_pill_btn sol_pill_btn--white">
+          {primary?.label ?? t("ctaPrimary")}
+        </SmartLink>}
+        {(!content?.buttons || (secondary && secondary.label !== "")) && <SmartLink href={secondary?.href ?? routes.resourcesLibrary} className="sol_pill_btn sol_pill_btn--ghost">
+          {secondary?.label ?? t("ctaSecondary")}
+        </SmartLink>}
       </div>
     </SolutionBlock>
   );

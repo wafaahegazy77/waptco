@@ -14,7 +14,7 @@ export default async function Footer() {
   const tc = await getTranslations("Common");
   const locale = await getLocale();
   const apiFooter = await getPublicFooterData();
-  const logo = resolvePublicMediaUrl(apiFooter?.logo) ?? "/images/shared/logo/waptco-logo-white.webp";
+  const logo = apiFooter?.logo === "" ? "" : resolvePublicMediaUrl(apiFooter?.logo) ?? "/images/shared/logo/waptco-logo-white.webp";
   const footerSolutionsByKey = new Map(apiFooter?.solutions.map((item) => [item.key, item]) ?? []);
 
   return (
@@ -22,7 +22,7 @@ export default async function Footer() {
       <div className="container">
         <div className="row site_footer__top">
           <div className="col-12 col-lg-4 site_footer__brand">
-            <Image
+            {logo && <Image
               src={logo}
               alt={tc("logoAlt")}
               width={1204}
@@ -31,18 +31,21 @@ export default async function Footer() {
               className="site_footer__logo"
               loading="lazy"
               unoptimized
-            />
+            />}
             <p>
               {localizedText(apiFooter?.tagline, locale) ?? <>{t("tagline1")}<br />{t("tagline2")}</>}
             </p>
             <ul className="site_footer__social" aria-label={t("socialLabel")}>
-              {socialLinks.map((s) => (
-                <li key={s.id}>
-                  <SmartLink href={safeHref(apiFooter?.socialLinks[s.id]) ?? s.href} ariaLabel={s.label} className="site_footer__social_link">
-                    <Image src={s.icon} alt="" width={108} height={108} loading="lazy" />
-                  </SmartLink>
-                </li>
-              ))}
+              {socialLinks.map((s) => {
+                if (apiFooter?.socialLinks[s.id] === "") return null;
+                return (
+                  <li key={s.id}>
+                    <SmartLink href={safeHref(apiFooter?.socialLinks[s.id]) ?? s.href} ariaLabel={s.label} className="site_footer__social_link">
+                      <Image src={s.icon} alt="" width={108} height={108} loading="lazy" />
+                    </SmartLink>
+                  </li>
+                );
+              })}
             </ul>
           </div>
 
