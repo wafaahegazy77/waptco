@@ -10,13 +10,23 @@ export default async function Technologies({ chips, content }: { chips: string[]
   const t = await getTranslations("SolutionsPage.technologies");
   const note = content?.note === undefined ? t("note") : content.note;
   const button = content?.buttons?.[0];
+  const imageBadgeTitle = content?.badgeConfigured ? content.badgeTitle : content?.badgeTitle ?? t("chip");
+  const imageBadgeSubtitle = content?.badgeConfigured ? content.badgeSubtitle : null;
+  const hasImageBadge = Boolean(imageBadgeTitle || imageBadgeSubtitle);
   return (
     <SolutionBlock
       id="technologies"
       variant="light"
       mediaSide="start"
       image={{ src: content?.image ?? "/images/solutions/technologies.webp", alt: t("imageAlt"), width: 1000, height: 894 }}
-      overlay={<span className="sol_chip_overlay">{content?.badgeTitle ?? t("chip")}</span>}
+      overlay={hasImageBadge ? (
+        <span className="sol_chip_overlay">
+          <span>
+            {imageBadgeTitle}
+            {imageBadgeSubtitle && <><br />{imageBadgeSubtitle}</>}
+          </span>
+        </span>
+      ) : null}
       index="01 / 03"
       kicker={content?.kicker ?? t("kicker")}
       title={content?.title ?? t("title")}

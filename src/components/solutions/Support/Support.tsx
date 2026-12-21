@@ -10,12 +10,23 @@ import type { SolutionsData } from "@/types/solutions";
 export default async function Support({ steps, content }: { steps: SupportStep[]; content?: SolutionsData["support"]["content"] }) {
   const t = await getTranslations("SolutionsPage.support");
   const button = content?.buttons?.[0];
+  const imageBadgeTitle = content?.badgeTitle;
+  const imageBadgeSubtitle = content?.badgeConfigured ? content.badgeSubtitle : null;
+  const hasImageBadge = Boolean(imageBadgeTitle || imageBadgeSubtitle);
   return (
     <SolutionBlock
       id="support"
       variant="tint"
       mediaSide="start"
       image={{ src: content?.image ?? "/images/solutions/support.webp", alt: t("imageAlt"), width: 1000, height: 1062 }}
+      overlay={hasImageBadge ? (
+        <span className="sol_chip_overlay">
+          <span>
+            {imageBadgeTitle}
+            {imageBadgeSubtitle && <><br />{imageBadgeSubtitle}</>}
+          </span>
+        </span>
+      ) : null}
       index="03 / 03"
       kicker={content?.kicker ?? t("kicker")}
       title={content?.title ?? t("title")}

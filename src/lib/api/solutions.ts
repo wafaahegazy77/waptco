@@ -87,6 +87,8 @@ function blockContent(section: ApiRecord, listing: ApiRecord, locale: string, se
   const badge = (record: ApiRecord, key: string) => (isRecord(record[key]) ? (record[key] as ApiRecord) : {});
   const badgeData = badge(section, "imageBadge");
   const listBadge = badge(listing, "imageBadge");
+  const badgeConfigured = Object.prototype.hasOwnProperty.call(section, "imageBadge")
+    || Object.prototype.hasOwnProperty.call(listing, "imageBadge");
   const buttons = usableButtons(section.buttons, listing.buttons, locale);
 
   return {
@@ -98,6 +100,7 @@ function blockContent(section: ApiRecord, listing: ApiRecord, locale: string, se
     image: mediaAt(section, "image") ?? mediaAt(listing, "image"),
     badgeTitle: textAt(badgeData, "title", locale) ?? textAt(listBadge, "title", locale),
     badgeSubtitle: textAt(badgeData, "subtitle", locale) ?? textAt(listBadge, "subtitle", locale),
+    badgeConfigured,
     buttons,
   };
 }
@@ -214,7 +217,7 @@ function fallbackData(locale: string): SolutionsData {
   const base = locale === "en" ? mocks.en : mocks.ar;
   const emptyBlock = (): SolutionBlockContent => ({
     kicker: null, title: null, body: null, note: undefined, image: null,
-    badgeTitle: null, badgeSubtitle: null, buttons: undefined,
+    badgeTitle: null, badgeSubtitle: null, badgeConfigured: false, buttons: undefined,
   });
   return {
     ...base,
