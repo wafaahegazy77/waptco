@@ -39,7 +39,7 @@ export default async function Navbar() {
   return (
     <NavbarClient
       locale={locale}
-      logo={headerData?.logo === "" ? "" : resolvePublicMediaUrl(headerData?.logo) ?? "/images/shared/logo/waptco-logo.webp"}
+      logo={resolvePublicMediaUrl(headerData?.logo) ?? "/images/shared/logo/waptco-logo.webp"}
       items={navItems.map((i) => ({ key: i.key, href: i.href, label: t(i.key) }))}
       labels={{
         aria: t("ariaLabel"),

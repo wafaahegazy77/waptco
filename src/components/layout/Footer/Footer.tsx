@@ -14,7 +14,7 @@ export default async function Footer() {
   const tc = await getTranslations("Common");
   const locale = await getLocale();
   const apiFooter = await getPublicFooterData();
-  const logo = apiFooter?.logo === "" ? "" : resolvePublicMediaUrl(apiFooter?.logo) ?? "/images/shared/logo/waptco-logo-white.webp";
+  const logo = resolvePublicMediaUrl(apiFooter?.logo) ?? "/images/shared/logo/waptco-logo-white.webp";
   const footerSolutionsByKey = new Map(apiFooter?.solutions.map((item) => [item.key, item]) ?? []);
 
   return (
