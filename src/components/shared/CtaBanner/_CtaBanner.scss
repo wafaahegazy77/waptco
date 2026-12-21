@@ -61,7 +61,7 @@
     }
   }
   &__title {
-    @include display-heading(clamp(2.25rem, 1.4rem + 3vw, 4rem));
+    @include display-heading(clamp(2.25rem, 1.4rem + 3vw, 3rem));
     color: #fff;
     margin-bottom: 20px;
     white-space: normal;
