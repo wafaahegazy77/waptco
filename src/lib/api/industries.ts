@@ -64,6 +64,28 @@ function applicationBadge(item: ApiRecord, locale: string, fallback?: Applicatio
   };
 }
 
+function highlightText(item: ApiRecord, field: "value" | "label", locale: string): string | null {
+  const keys = field === "value"
+    ? ["value", "metricValue", "metric_value"]
+    : ["label", "metricLabel", "metric_label"];
+  let explicitlyEmpty = false;
+  for (const key of keys) {
+    if (!Object.prototype.hasOwnProperty.call(item, key)) continue;
+    const value = localized(item[key], locale);
+    if (value?.trim()) return value;
+    if (value === "") explicitlyEmpty = true;
+  }
+  return explicitlyEmpty ? "" : null;
+}
+
+function highlightStats(value: unknown, locale: string): NonNullable<Application["stats"]> {
+  return records(value).flatMap((item) => {
+    const metric = highlightText(item, "value", locale);
+    const label = highlightText(item, "label", locale);
+    return metric && label ? [{ value: metric, label }] : [];
+  });
+}
+
 function idOf(value: unknown): string | null {
   return typeof value === "string" && /^[\w-]+$/.test(value) ? value : null;
 }
@@ -151,6 +173,22 @@ function applicationRows(value: ApiRecord[], locale: string, fallback: Applicati
 
     const heading = text(item, "sectionHeading", locale) ?? text(item, "name", locale);
     const body = text(item, "fullDescription", locale) ?? text(item, "shortDescription", locale);
+    const highlightsProvided = Array.isArray(item.highlights);
+    const highlights = records(item.highlights);
+    const firstHighlight = highlights[0];
+    const highlightValue = firstHighlight ? highlightText(firstHighlight, "value", locale) : null;
+    const highlightLabel = firstHighlight ? highlightText(firstHighlight, "label", locale) : null;
+    const highlight = highlightsProvided
+      ? highlightValue || highlightLabel
+        ? { strong: highlightValue || highlightLabel || "", rest: highlightValue ? highlightLabel || "" : "" }
+        : undefined
+      : base.highlight;
+    const stats = Array.isArray(base.stats)
+      ? highlightsProvided
+        ? highlightStats(item.highlights, locale)
+        : base.stats
+      : undefined;
+
     if (!heading || !body) return [{
       ...base,
       strong: heading ?? "",
@@ -158,21 +196,16 @@ function applicationRows(value: ApiRecord[], locale: string, fallback: Applicati
       body: body ?? "",
       chip: applicationChip(item, locale, ""),
       badge: applicationBadge(item, locale, base.badge),
+      highlight,
+      stats,
       links: Array.isArray(item.bullets) ? [] : base.links,
       image: { ...base.image, src: media(item.image) ?? base.image.src },
-      highlight: Array.isArray(item.highlights) ? undefined : base.highlight,
     }];
 
     const bullets = records(item.bullets).flatMap((bullet, index) => {
       const label = localized(bullet, locale);
       return label ? [{ id: base.links[index]?.id ?? `${base.id}-link-${index + 1}`, label }] : [];
     });
-    const firstHighlight = records(item.highlights)[0];
-    const highlightValue = firstHighlight ? localized(firstHighlight.value, locale) : null;
-    const highlightLabel = firstHighlight ? localized(firstHighlight.label, locale) : null;
-    const highlight = highlightValue || highlightLabel
-      ? { strong: highlightValue ?? highlightLabel ?? "", rest: highlightValue ? highlightLabel ?? "" : "" }
-      : base.highlight;
     const anchor = idOf(item.anchor);
     const normalizedAnchor = typeof item.anchor === "string" ? item.anchor.replace(/^#/, "") : null;
 
@@ -185,9 +218,10 @@ function applicationRows(value: ApiRecord[], locale: string, fallback: Applicati
       body,
       chip: applicationChip(item, locale, base.chip),
       badge: applicationBadge(item, locale, base.badge),
+      highlight,
+      stats,
       links: Array.isArray(item.bullets) ? bullets : base.links,
       image: { ...base.image, src: media(item.image) ?? base.image.src },
-      highlight,
     }];
   });
 }
