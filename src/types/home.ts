@@ -38,6 +38,7 @@ export type IndustryTab = {
   /** null = copy not supplied in the approved PDF. */
   body: string | null;
   image: ImageAsset;
+  cta?: { label: string; href: string | null };
 };
 
 export type ComplianceItem = {

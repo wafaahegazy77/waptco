@@ -4,6 +4,7 @@ import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { AnimatePresence, m } from "motion/react";
 import type { IndustryTab } from "@/types/home";
 import AmbientVideo from "@/components/ui/AmbientVideo/AmbientVideo";
+import Button from "@/components/ui/Button/Button";
 import { industriesVideo } from "./industriesData";
 import EditorText from "@/components/ui/EditorText/EditorText";
 
@@ -80,6 +81,11 @@ export default function IndustriesTabs({ tabs, defaultId, labels }: Props) {
             <m.div key={current.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.35 }}>
               <h3><EditorText>{current.title}</EditorText></h3>
               {current.body ? <p><EditorText>{current.body}</EditorText></p> : <p className="is_pending">{labels.pending}</p>}
+              {current.cta?.label && current.cta.href && (
+                <Button href={current.cta.href} variant="ghost_dark" withArrow className="industries_panel__cta">
+                  <EditorText>{current.cta.label}</EditorText>
+                </Button>
+              )}
             </m.div>
           </AnimatePresence>
         </div>

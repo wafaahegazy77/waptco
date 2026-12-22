@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import type { HomeData, ImageAsset } from "@/types/home";
-import { getPublicApiClient, publicMediaField } from "@/lib/api";
+import { getPublicApiClient, publicMediaField, safeHref } from "@/lib/api";
 import { normalizeEditorMarkup } from "@/lib/api/normalize";
 import homeAr from "@/mock-api/home.ar.json";
 import homeEn from "@/mock-api/home.en.json";
@@ -39,7 +39,7 @@ function toHomeData(sections: Section[], locale: string, mock: HomeData): HomeDa
     pillars: (Item & { number: string })[];
   };
   const industries = section("industries").external as {
-    key: string; name: Text; shortDescription: Text;
+    key: string; name: Text; shortDescription: Text; linkLabel?: Text; buttonLink?: string | null;
   }[];
   const docs = section("documentation").content as { cards: (Item & { tags: string[] })[] };
   const eco = section("ecosystem").content as { blocks: (Item & { label: Text })[] };
@@ -69,7 +69,18 @@ function toHomeData(sections: Section[], locale: string, mock: HomeData): HomeDa
     stats: deliver.stats.map((s, i) => ({ id: `stat-${i}`, value: t(s.value), label: t(s.label), needsConfirmation: false })),
     values: deliver.pillars.map((p) => ({ id: p.number, number: p.number, title: t(p.title), body: t(p.description) })),
     industries: industries.map((x, i) => ({
-      id: x.key, label: t(x.name), title: t(x.name), body: t(x.shortDescription) || null, image: at(mock.industries, i).image,
+      id: x.key,
+      label: t(x.name),
+      title: t(x.name),
+      body: t(x.shortDescription) || null,
+      image: at(mock.industries, i).image,
+      cta: {
+        label: t(x.linkLabel),
+        href: (() => {
+          const href = safeHref(x.buttonLink);
+          return href && !href.startsWith("//") ? href : null;
+        })(),
+      },
     })),
     defaultIndustryId: mock.defaultIndustryId,
     compliance: docs.cards.map((c, i) => ({

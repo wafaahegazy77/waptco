@@ -151,5 +151,45 @@
         color: rgba(255, 255, 255, 0.65);
       }
     }
+    .industries_panel__cta {
+      margin-top: 22px;
+      min-height: 42px;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      color: #fff;
+      gap: 10px;
+
+      .ui_btn__label {
+        text-decoration: underline;
+        text-decoration-color: rgba(255, 255, 255, 0.65);
+        text-decoration-thickness: 1px;
+        text-underline-offset: 5px;
+        transition: text-decoration-color 0.3s var(--ease-out);
+      }
+
+      .ui_btn__icon {
+        width: 24px;
+        height: 24px;
+        border: 1px solid rgba(255, 255, 255, 0.55);
+        background: transparent;
+        color: #fff;
+      }
+
+      @include hover {
+        border-color: transparent;
+        background: transparent;
+        color: #fff;
+
+        .ui_btn__label {
+          text-decoration-color: #fff;
+        }
+
+        .ui_btn__icon {
+          border-color: #fff;
+        }
+      }
+    }
   }
 }
