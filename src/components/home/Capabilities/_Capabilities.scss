@@ -204,5 +204,15 @@
       border: 1px solid rgba(255, 255, 255, 0.28);
       background: rgba(255, 255, 255, 0.08);
     }
+    .cap_card__chip_link {
+      color: inherit;
+      text-decoration: none;
+
+      &:focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: 3px;
+        border-radius: var(--radius-pill);
+      }
+    }
   }
 }

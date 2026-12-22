@@ -13,13 +13,15 @@ export type MarqueeItem = { id: string; label: string; emphasis: boolean };
 
 export type ApproachStep = { id: string; numeral: string; title: string; body: string };
 
+export type CapabilityChip = string | { label: string; path: string | null };
+
 export type CapabilityCard = {
   id: string;
   tag: string;
   number: string;
   title: string;
   body: string;
-  chips: string[];
+  chips: CapabilityChip[];
   image: ImageAsset;
   /** Destination URL is not defined in the approved design yet. */
   href: string | null;

@@ -110,9 +110,17 @@ function CapCard({ card, linkLabel }: { card: CapabilityCard; linkLabel: string 
         <h3><EditorText>{card.title}</EditorText></h3>
         <p><EditorText>{card.body}</EditorText></p>
         <ul>
-          {card.chips.map((chip) => (
-            <li key={chip}><EditorText>{chip}</EditorText></li>
-          ))}
+          {card.chips.map((chip, index) => {
+            const label = typeof chip === "string" ? chip : chip.label;
+            const href = typeof chip === "string" ? null : chip.path;
+            return (
+              <li key={`${card.id}-chip-${index}`}>
+                <SmartLink href={href} className="cap_card__chip_link">
+                  <EditorText>{label}</EditorText>
+                </SmartLink>
+              </li>
+            );
+          })}
         </ul>
       </div>
     </article>

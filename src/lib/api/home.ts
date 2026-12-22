@@ -32,7 +32,7 @@ function toHomeData(sections: Section[], locale: string, mock: HomeData): HomeDa
   const about = section("aboutWaptco").content as { steps: Item[] };
   const areas = section("coreAreas").external as {
     key: string; number: string; cardTag: Text; name: Text; shortDescription: Text;
-    image: string | null; homeCardLinks: { label: Text }[];
+    image: string | null; homeCardLinks: { label: Text; link?: string | null; path?: string | null }[];
   }[];
   const deliver = section("howWeDeliver").content as {
     stats: { value: Text; label: Text }[];
@@ -56,7 +56,13 @@ function toHomeData(sections: Section[], locale: string, mock: HomeData): HomeDa
       number: a.number,
       title: t(a.name),
       body: t(a.shortDescription),
-      chips: a.homeCardLinks.map((l) => t(l.label)).filter(Boolean),
+      chips: a.homeCardLinks.map((link) => {
+        const destination = link.path ?? link.link;
+        return {
+          label: t(link.label),
+          path: typeof destination === "string" && destination.trim() ? destination.trim() : null,
+        };
+      }).filter((link) => Boolean(link.label)),
       image: image(a.image, at(mock.capabilities, i).image, t(a.name)),
       href: `/solutions#${a.key}`,
     })),
