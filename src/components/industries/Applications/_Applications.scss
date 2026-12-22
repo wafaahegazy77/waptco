@@ -97,6 +97,10 @@
     border-radius: 10px;
     background: rgba(255, 255, 255, 0.95);
     box-shadow: var(--shadow-card);
+    .app_block--reverse & {
+      inset-inline-start: auto;
+      inset-inline-end: 22px;
+    }
     p {
       margin: 0;
       font-size: 0.6875rem;

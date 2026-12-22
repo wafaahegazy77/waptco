@@ -17,14 +17,14 @@ export default async function Applications({ items }: { items: Application[] }) 
             <div className="app_block__media" id={a.id} data-reveal="media">
               {a.image.src && <Image src={a.image.src} alt={a.image.alt} width={a.image.width} height={a.image.height} sizes="(min-width: 992px) 560px, 100vw" loading="lazy" />}
               {a.chip && <span className="app_block__chip"><EditorText>{a.chip}</EditorText></span>}
-              {a.badge && (
+              {a.badge && (a.badge.title || a.badge.body) && (
                 <div className="app_block__badge">
                   <span aria-hidden="true">
                     <InfinityIcon size={16} />
                   </span>
                   <div>
-                    <p><EditorText>{a.badge.title}</EditorText></p>
-                    <p><EditorText>{a.badge.body}</EditorText></p>
+                    {a.badge.title && <p><EditorText>{a.badge.title}</EditorText></p>}
+                    {a.badge.body && <p><EditorText>{a.badge.body}</EditorText></p>}
                   </div>
                 </div>
               )}

@@ -44,6 +44,26 @@ function media(value: unknown): string | null {
   return publicMediaField(value);
 }
 
+function applicationChip(item: ApiRecord, locale: string, fallback: string): string {
+  const tag = text(item, "tag", locale);
+  const subtitle = text(item, "tagSubtitle", locale);
+  if (tag?.trim()) return tag;
+  if (subtitle?.trim()) return subtitle;
+  if (tag === "" || subtitle === "") return "";
+  return fallback;
+}
+
+function applicationBadge(item: ApiRecord, locale: string, fallback?: Application["badge"]): Application["badge"] {
+  const title = text(item, "tag", locale);
+  const body = text(item, "tagSubtitle", locale);
+  if (title === null && body === null) return fallback;
+  if (!title?.trim() && !body?.trim()) return undefined;
+  return {
+    title: title?.trim() ? title : "",
+    body: body?.trim() ? body : "",
+  };
+}
+
 function idOf(value: unknown): string | null {
   return typeof value === "string" && /^[\w-]+$/.test(value) ? value : null;
 }
@@ -136,7 +156,8 @@ function applicationRows(value: ApiRecord[], locale: string, fallback: Applicati
       strong: heading ?? "",
       light: "",
       body: body ?? "",
-      chip: text(item, "tag", locale) ?? text(item, "tagSubtitle", locale) ?? "",
+      chip: applicationChip(item, locale, ""),
+      badge: applicationBadge(item, locale, base.badge),
       links: Array.isArray(item.bullets) ? [] : base.links,
       image: { ...base.image, src: media(item.image) ?? base.image.src },
       highlight: Array.isArray(item.highlights) ? undefined : base.highlight,
@@ -162,7 +183,8 @@ function applicationRows(value: ApiRecord[], locale: string, fallback: Applicati
       strong: heading,
       light: "",
       body,
-      chip: text(item, "tag", locale) ?? text(item, "tagSubtitle", locale) ?? base.chip,
+      chip: applicationChip(item, locale, base.chip),
+      badge: applicationBadge(item, locale, base.badge),
       links: Array.isArray(item.bullets) ? bullets : base.links,
       image: { ...base.image, src: media(item.image) ?? base.image.src },
       highlight,
