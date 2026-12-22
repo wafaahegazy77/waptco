@@ -8,6 +8,7 @@ import Button from "@/components/ui/Button/Button";
 import { richTags } from "@/lib/richTags";
 import { routes } from "@/lib/routes";
 import type { ResourcesCopy } from "@/types/resources";
+import EditorText from "@/components/ui/EditorText/EditorText";
 
 /** Decorative document covers, built in HTML/CSS (crisp at any size, translatable, no "SAMPLE" watermark). */
 const docs = ["presentation", "brochure", "profile"] as const;
@@ -23,8 +24,8 @@ export default async function ResourcesHero({ copy }: { copy?: ResourcesCopy["he
           <div className="row res_hero__row">
             <div className="col-12 col-lg-6">
               <PageIntro crumbs={[{ label: tc("home"), href: "/" }, { label: t("crumb") }]} crumbsLabel={tc("breadcrumbLabel")} tag={t("tag")} title={copy?.title ?? t.rich("title", richTags)} lead={copy?.lead ?? t("lead")}>
-                {copy?.primaryLabel !== "" && <Button href={copy?.primaryHref ?? routes.resourcesLibrary} withArrow>{copy?.primaryLabel ?? t("ctaPrimary")}</Button>}
-                {copy?.secondaryLabel !== "" && <Button href={copy?.secondaryHref ?? routes.contactType("chemicals")} variant="outline">{copy?.secondaryLabel ?? t("ctaSecondary")}</Button>}
+                {copy?.primaryLabel !== "" && <Button href={copy?.primaryHref ?? routes.resourcesLibrary} withArrow><EditorText>{copy?.primaryLabel ?? t("ctaPrimary")}</EditorText></Button>}
+                {copy?.secondaryLabel !== "" && <Button href={copy?.secondaryHref ?? routes.contactType("chemicals")} variant="outline"><EditorText>{copy?.secondaryLabel ?? t("ctaSecondary")}</EditorText></Button>}
               </PageIntro>
             </div>
             <div className="col-12 col-lg-6">

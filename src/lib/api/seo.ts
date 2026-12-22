@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { getPublicApiClient, publicMediaField } from "@/lib/api";
+import { normalizeEditorText } from "@/lib/api/normalize";
 
 type ApiSeo = { key?: unknown; path?: unknown; title?: unknown; description?: unknown; image?: unknown };
 type ApiEnvelope<T> = { data?: T };
@@ -14,7 +15,7 @@ export type PublicSeoData = {
 function text(value: unknown): string | null {
   if (value === null) return "";
   if (typeof value !== "string") return null;
-  const result = value.trim();
+  const result = normalizeEditorText(value);
   const placeholder = result.toLocaleLowerCase().replace(/[؟?!.,،؛:]+$/g, "").trim();
   return !result ? "" : !["example", "placeholder", "مثال", "نص تجريبي"].includes(placeholder) ? result : null;
 }

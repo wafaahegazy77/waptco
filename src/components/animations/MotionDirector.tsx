@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import { usePathname } from "next/navigation";
+
+const useClientLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /**
  * One IntersectionObserver for the whole site's scroll choreography (CSS-driven, see _motion.scss).
@@ -11,9 +13,8 @@ import { usePathname } from "next/navigation";
  *  - automatic section tags + section titles       (every inner section; heroes excluded)
  * Each target gets `.is_in` once it enters the viewport (threshold 0: hidden start-states keep a
  * sliver of clip area, because Chrome treats a fully clipped target as not intersecting). Hidden start-states only apply under
- * `html.mo`, which the inline head script sets when motion is allowed — so no-JS and
- * prefers-reduced-motion users always see the final state, and a failsafe drops `mo` if this
- * component never mounts.
+ * `html.mo`, which is enabled before the first hydrated paint when motion is allowed. No-JS and
+ * prefers-reduced-motion users always see the final state.
  */
 export const MOTION_SELECTOR = [
   "main [data-reveal]",
@@ -25,10 +26,13 @@ export const MOTION_SELECTOR = [
 export default function MotionDirector() {
   const pathname = usePathname();
 
-  useEffect(() => {
+  useClientLayoutEffect(() => {
     const root = document.documentElement;
-    (window as unknown as { __mo?: boolean }).__mo = true;
-    if (!root.classList.contains("mo")) return; // reduced motion / failsafe already fired
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      root.classList.remove("mo");
+      return;
+    }
+    root.classList.add("mo");
 
     const io = new IntersectionObserver(
       (entries) => {
@@ -71,6 +75,3 @@ export default function MotionDirector() {
 
   return null;
 }
-
-/** Runs before first paint: enables hidden start-states only when motion is allowed, with a failsafe. */
-export const motionBootScript = `(function(d){try{if(window.matchMedia&&!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('mo');setTimeout(function(){if(!window.__mo)d.classList.remove('mo')},3500)}}catch(e){}})(document.documentElement)`;

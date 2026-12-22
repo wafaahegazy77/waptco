@@ -10,6 +10,7 @@ import { richTags } from "@/lib/richTags";
 import type { ApproachStep } from "@/types/home";
 import { aboutImage, discoverHref } from "./aboutData";
 import DrawnLogoImage from "./DrawnLogoImage";
+import EditorText from "@/components/ui/EditorText/EditorText";
 
 export default async function About({ steps }: { steps: ApproachStep[] }) {
   const { t, image, href } = await getHomeSection("About");
@@ -20,13 +21,13 @@ export default async function About({ steps }: { steps: ApproachStep[] }) {
         <div className="row about_section__row">
           <div className="col-12 col-lg-4">
             <div className="about_section__aside">
-              <SectionTag>{t("tag")}</SectionTag>
+              <SectionTag><EditorText>{t("tag")}</EditorText></SectionTag>
               <h2 id="about-title" className="about_section__title">
-                {t.rich("title", richTags)}
+                <EditorText>{t.rich("title", richTags)}</EditorText>
               </h2>
               <div className="about_section__mission">
-                <h3>{t("missionLabel")}</h3>
-                <p>{t("missionBody")}</p>
+                <h3><EditorText>{t("missionLabel")}</EditorText></h3>
+                <p><EditorText>{t("missionBody")}</EditorText></p>
               </div>
             </div>
           </div>
@@ -47,7 +48,7 @@ export default async function About({ steps }: { steps: ApproachStep[] }) {
                 <Image src={image} alt={t("imageAlt")} width={aboutImage.width} height={aboutImage.height} style={{ width: "100%", height: "auto" }} />
               ) : null}
             </Reveal>
-            <p className="about_section__body">{t("body")}</p>
+            <p className="about_section__body"><EditorText>{t("body")}</EditorText></p>
 
             <ol className="about_section__steps" aria-label={t("stepsLabel")}>
               {steps.map((step, i) => (
@@ -56,15 +57,15 @@ export default async function About({ steps }: { steps: ApproachStep[] }) {
                     {step.numeral}
                   </span>
                   <div>
-                    <h3 className="about_step__title">{step.title}</h3>
-                    <p className="about_step__body">{step.body}</p>
+                    <h3 className="about_step__title"><EditorText>{step.title}</EditorText></h3>
+                    <p className="about_step__body"><EditorText>{step.body}</EditorText></p>
                   </div>
                 </Reveal>
               ))}
             </ol>
 
             <SmartLink href={href("button", discoverHref)} className="about_section__discover">
-              <span>{t("discover")}</span>
+              <span><EditorText>{t("discover")}</EditorText></span>
               <span className="about_section__discover_icon">
                 <ArrowRight />
               </span>

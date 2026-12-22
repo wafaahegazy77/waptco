@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import type { EnquiryOption } from "@/types/contact";
 import { getPublicApiClient, publicMediaField, safeHref } from "@/lib/api";
+import { normalizeEditorMarkup, normalizeEditorText } from "@/lib/api/normalize";
 
 export type LocalizedSetting = { en?: string; ar?: string };
 export type PublicSettings = {
@@ -43,7 +44,7 @@ function records(value: unknown): ApiRecord[] {
 function cleanText(value: unknown): string | null {
   if (value === null) return "";
   if (typeof value !== "string") return null;
-  const text = value.trim();
+  const text = normalizeEditorText(value);
   const marker = text.toLocaleLowerCase().replace(/[؟?!.,،؛:]+$/g, "").trim();
   return !text ? "" : !placeholders.has(marker) ? text : null;
 }
@@ -51,8 +52,17 @@ function cleanText(value: unknown): string | null {
 function localized(value: unknown): LocalizedSetting | null {
   if (value === null) return { en: "", ar: "" };
   if (!isRecord(value)) return null;
-  const en = cleanText(value.en);
-  const ar = cleanText(value.ar);
+  const editorText = (raw: unknown): string | null => {
+    if (raw === null) return "";
+    if (typeof raw !== "string") return null;
+    const markup = normalizeEditorMarkup(raw);
+    const text = normalizeEditorText(markup);
+    if (!text) return "";
+    const marker = text.toLocaleLowerCase().replace(/[؟?!.,،؛:]+$/g, "").trim();
+    return placeholders.has(marker) ? null : markup;
+  };
+  const en = editorText(value.en);
+  const ar = editorText(value.ar);
   return en !== null || ar !== null ? { en: en ?? undefined, ar: ar ?? undefined } : null;
 }
 

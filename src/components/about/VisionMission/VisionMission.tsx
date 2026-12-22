@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import Reveal from "@/components/animations/Reveal";
 import { EyeIcon, PinIcon } from "@/components/ui/Icons/Icons";
 import type { AboutPageCopy } from "@/types/about";
+import EditorText from "@/components/ui/EditorText/EditorText";
 
 function bodyCopy(value: string | null | undefined, labels: string[]): string | null {
   if (value === "") return "";
@@ -22,7 +23,7 @@ export default async function VisionMission({ content }: { content?: AboutPageCo
       <div className="container">
         <h2 id="vision-title" className="vision_section__tag">
           <span aria-hidden="true" className="vision_section__dot" />
-          {content?.label ?? t("tag")}
+          <EditorText>{content?.label ?? t("tag")}</EditorText>
         </h2>
         <div className="vision_section__grid">
           <Reveal as="article" className="vm_card vm_card--light">
@@ -30,19 +31,19 @@ export default async function VisionMission({ content }: { content?: AboutPageCo
               <span className="vm_card__icon">
                 <EyeIcon size={13} />
               </span>
-              {t("visionLabel")}
+              <EditorText>{t("visionLabel")}</EditorText>
             </h3>
-            <p>{visionBody}</p>
-            <p className="vm_card__meta">{content?.badge ?? t("meta")}</p>
+            <p><EditorText>{visionBody}</EditorText></p>
+            <p className="vm_card__meta"><EditorText>{content?.badge ?? t("meta")}</EditorText></p>
           </Reveal>
           <Reveal as="article" delay={0.1} className="vm_card vm_card--glass">
             <h3>
               <span className="vm_card__icon">
                 <PinIcon size={13} />
               </span>
-              {t("missionLabel")}
+              <EditorText>{t("missionLabel")}</EditorText>
             </h3>
-            <p>{missionBody}</p>
+            <p><EditorText>{missionBody}</EditorText></p>
           </Reveal>
         </div>
       </div>

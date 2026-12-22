@@ -6,6 +6,7 @@ import { AnimatePresence, m } from "motion/react";
 import { ArrowRight } from "@/components/ui/Icons/Icons";
 import CompanyMark from "@/components/partners/CompanyMark/CompanyMark";
 import type { DirectoryEntry } from "@/types/partners";
+import EditorText from "@/components/ui/EditorText/EditorText";
 
 type Props = {
   entries: DirectoryEntry[];
@@ -59,9 +60,9 @@ export default function DirectoryBrowser({ entries, labels }: Props) {
             >
               <span className="dir_browser__num">{e.number}</span>
               <span className="dir_browser__name">
-                <bdi>{e.name}</bdi>
+                <bdi><EditorText>{e.name}</EditorText></bdi>
               </span>
-              <span className="dir_browser__cat">{e.category}</span>
+              <span className="dir_browser__cat"><EditorText>{e.category}</EditorText></span>
               <span className="dir_browser__go" aria-hidden="true">
                 <ArrowRight size={11} />
               </span>
@@ -87,30 +88,30 @@ export default function DirectoryBrowser({ entries, labels }: Props) {
             </div>
             <div>
               <h3>
-                <bdi>{current.name}</bdi>
+                <bdi><EditorText>{current.name}</EditorText></bdi>
               </h3>
-              {current.description ? <p className="dir_browser__desc">{current.description}</p> : <p className="dir_browser__desc is_pending">{labels.pending}</p>}
+              {current.description ? <p className="dir_browser__desc"><EditorText>{current.description}</EditorText></p> : <p className="dir_browser__desc is_pending">{labels.pending}</p>}
               <dl className="dir_browser__facts">
                 {current.details.map((d) => (
                   <div key={d.label}>
-                    <dt>{d.label}</dt>
-                    <dd className={d.value ? "" : "is_pending"}>{d.value ?? labels.notSet}</dd>
+                    <dt><EditorText>{d.label}</EditorText></dt>
+                    <dd className={d.value ? "" : "is_pending"}><EditorText>{d.value ?? labels.notSet}</EditorText></dd>
                   </div>
                 ))}
               </dl>
               {current.href ? (
                 <a className="dir_browser__profile" href={current.href} target="_blank" rel="noopener noreferrer">
-                  {current.linkLabel || labels.viewProfile}
+                  <EditorText>{current.linkLabel || labels.viewProfile}</EditorText>
                   <span className="visually_hidden"> ({current.name})</span>
                   <ArrowRight size={11} />
                 </a>
               ) : (
                 <span className="dir_browser__profile">
-                  {current.linkLabel || labels.viewProfile}
+                  <EditorText>{current.linkLabel || labels.viewProfile}</EditorText>
                   <span className="visually_hidden"> — {labels.pending}</span>
                 </span>
               )}
-              <p className="dir_browser__source">{current.sourceNote || labels.sourceNote}</p>
+              <p className="dir_browser__source"><EditorText>{current.sourceNote || labels.sourceNote}</EditorText></p>
             </div>
           </m.div>
         </AnimatePresence>

@@ -4,6 +4,7 @@ import Image from "next/image";
 import SectionTag from "@/components/ui/SectionTag/SectionTag";
 import Button from "@/components/ui/Button/Button";
 import { GlobeIcon } from "@/components/ui/Icons/Icons";
+import EditorText from "@/components/ui/EditorText/EditorText";
 
 export type ContactSplitProps = {
   id?: string;
@@ -37,8 +38,8 @@ export default function ContactSplit({ id, tag, title, body, primary, secondary,
               <GlobeIcon />
             </span>
             <div>
-              <p className="contact_section__badge_title">{badge.title}</p>
-              <p className="contact_section__badge_body">{badge.body}</p>
+              <p className="contact_section__badge_title"><EditorText>{badge.title}</EditorText></p>
+              <p className="contact_section__badge_body"><EditorText>{badge.body}</EditorText></p>
             </div>
           </div>
         )}
@@ -47,25 +48,25 @@ export default function ContactSplit({ id, tag, title, body, primary, secondary,
       <div className="container">
         <div className="row">
           <div className="col-12 col-lg-6 contact_section__content">
-            <SectionTag tone="dark">{tag}</SectionTag>
+            <SectionTag tone="dark"><EditorText>{tag}</EditorText></SectionTag>
             <h2 id={titleId} className="contact_section__title">
-              {title}
+              <EditorText>{title}</EditorText>
             </h2>
-            <p className="contact_section__body">{body}</p>
+            <p className="contact_section__body"><EditorText>{body}</EditorText></p>
             <div className="contact_section__ctas">
-              {primary.label !== "" && <Button href={primary.href} variant="white" size="lg">{primary.label}</Button>}
-              {secondary.label !== "" && <Button href={secondary.href} variant="ghost_dark" size="lg">{secondary.label}</Button>}
+              {primary.label !== "" && <Button href={primary.href} variant="white" size="lg"><EditorText>{primary.label}</EditorText></Button>}
+              {secondary.label !== "" && <Button href={secondary.href} variant="ghost_dark" size="lg"><EditorText>{secondary.label}</EditorText></Button>}
             </div>
             {info && (
               <dl className="contact_section__info">
                 {info.map((row) => (
                   <div key={row.label}>
-                    <dt>{row.label}</dt>
+                    <dt><EditorText>{row.label}</EditorText></dt>
                     <dd>
                       {row.lines.map((l, i) => (
                         <span key={l}>
                           {i > 0 && <br />}
-                          {l}
+                          <EditorText>{l}</EditorText>
                         </span>
                       ))}
                     </dd>

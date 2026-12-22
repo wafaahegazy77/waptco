@@ -5,6 +5,7 @@ import Reveal from "@/components/animations/Reveal";
 import { TechGlyph } from "@/components/partners/techIcons";
 import { richTags } from "@/lib/richTags";
 import type { PartnersCopy, TechCategory } from "@/types/partners";
+import EditorText from "@/components/ui/EditorText/EditorText";
 
 export default async function TechCategories({ categories, copy }: { categories: TechCategory[]; copy?: PartnersCopy["categories"] }) {
   const t = await getTranslations("PartnersPage.categories");
@@ -13,13 +14,13 @@ export default async function TechCategories({ categories, copy }: { categories:
       <div className="container">
         <div className="row techcat_section__head">
           <div className="col-12 col-lg-6">
-            <SectionTag>{copy?.tag ?? t("tag")}</SectionTag>
+            <SectionTag><EditorText>{copy?.tag ?? t("tag")}</EditorText></SectionTag>
             <h2 id="techcat-title" className="techcat_section__title">
-              {copy?.title ?? t.rich("title", richTags)}
+              <EditorText>{copy?.title ?? t.rich("title", richTags)}</EditorText>
             </h2>
           </div>
           <div className="col-12 col-lg-5">
-            <p className="techcat_section__intro">{copy?.intro ?? t("intro")}</p>
+            <p className="techcat_section__intro"><EditorText>{copy?.intro ?? t("intro")}</EditorText></p>
           </div>
         </div>
         <ul className="techcat_section__grid">
@@ -28,8 +29,8 @@ export default async function TechCategories({ categories, copy }: { categories:
               <span className="techcat_section__icon" aria-hidden="true">
                 <TechGlyph icon={c.icon} size={17} />
               </span>
-              <h3>{c.title}</h3>
-              <p>{c.body}</p>
+              <h3><EditorText>{c.title}</EditorText></h3>
+              <p><EditorText>{c.body}</EditorText></p>
             </Reveal>
           ))}
         </ul>

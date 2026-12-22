@@ -12,7 +12,7 @@ import type {
   SupportStep,
 } from "@/types/solutions";
 import { getPublicApiClient, publicMediaField, safeHref } from "@/lib/api";
-import { localizedPublicText } from "@/lib/api/normalize";
+import { localizedPublicText, normalizeEditorMarkup } from "@/lib/api/normalize";
 import ar from "@/mock-api/solutions.ar.json";
 import en from "@/mock-api/solutions.en.json";
 
@@ -324,7 +324,7 @@ export const getSolutionsData = cache(async (locale: string): Promise<SolutionsD
         const fromListing = Array.isArray(technologiesListing.technologies) ? technologiesListing.technologies : [];
         const source = Array.isArray(technologiesSection.technologies) ? fromPage : fromListing;
         if (!Array.isArray(technologiesSection.technologies) && !Array.isArray(technologiesListing.technologies)) return fallback.technologies.chips;
-        return source.map((value) => typeof value === "string" ? value : localized(value, locale)).filter((value): value is string => Boolean(value));
+        return source.map((value) => typeof value === "string" ? normalizeEditorMarkup(value) : localized(value, locale)).filter((value): value is string => Boolean(value));
       })(),
       content: blockContent(technologiesSection, technologiesListing, locale, Boolean(pageSection("technologies"))),
     },

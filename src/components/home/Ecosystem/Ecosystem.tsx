@@ -5,6 +5,7 @@ import { getHomeSection } from "@/lib/api/homeCopy";
 import SectionTag from "@/components/ui/SectionTag/SectionTag";
 import { richTags } from "@/lib/richTags";
 import type { HomeData } from "@/types/home";
+import EditorText from "@/components/ui/EditorText/EditorText";
 
 /**
  * Motion (CSS, triggered by MotionDirector via data-reveal):
@@ -21,11 +22,11 @@ export default async function Ecosystem({ cards }: { cards: HomeData["ecosystem"
     <section className="eco_section" aria-labelledby="eco-title">
       <div className="container">
         <header className="eco_section__head">
-          <SectionTag>{t("tag")}</SectionTag>
+          <SectionTag><EditorText>{t("tag")}</EditorText></SectionTag>
           <h2 id="eco-title" className="eco_section__title">
-            {t.rich("title", richTags)}
+            <EditorText>{t.rich("title", richTags)}</EditorText>
           </h2>
-          <p className="eco_section__body">{t("body")}</p>
+          <p className="eco_section__body"><EditorText>{t("body")}</EditorText></p>
         </header>
 
         <div className="eco_section__diagram" data-reveal="eco">
@@ -40,16 +41,16 @@ export default async function Ecosystem({ cards }: { cards: HomeData["ecosystem"
           {[cards.left, cards.right].map((card, i) => (
             <div key={card.id} className={`eco_card eco_card--${i === 0 ? "start" : "end"}`}>
               <span className="eco_card__pulse" aria-hidden="true" />
-              <p className="eco_card__eyebrow">{card.eyebrow}</p>
-              <h3>{card.title}</h3>
-              <p>{card.body}</p>
+              <p className="eco_card__eyebrow"><EditorText>{card.eyebrow}</EditorText></p>
+              <h3><EditorText>{card.title}</EditorText></h3>
+              <p><EditorText>{card.body}</EditorText></p>
             </div>
           ))}
         </div>
       </div>
       <svg className="eco_section__watermark" data-reveal="draw" viewBox="0 0 1600 200" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">
         <text x="800" y="186" textAnchor="middle" textLength="1540" lengthAdjust="spacingAndGlyphs" lang="en">
-          {t("watermark")}
+          <EditorText>{t("watermark")}</EditorText>
         </text>
       </svg>
     </section>

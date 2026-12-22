@@ -5,6 +5,7 @@ import SmartLink from "@/components/ui/SmartLink/SmartLink";
 import { ArrowRight } from "@/components/ui/Icons/Icons";
 import { routes } from "@/lib/routes";
 import type { SolutionsData } from "@/types/solutions";
+import EditorText from "@/components/ui/EditorText/EditorText";
 
 export default async function Technologies({ chips, content }: { chips: string[]; content?: SolutionsData["technologies"]["content"] }) {
   const t = await getTranslations("SolutionsPage.technologies");
@@ -22,8 +23,8 @@ export default async function Technologies({ chips, content }: { chips: string[]
       overlay={hasImageBadge ? (
         <span className="sol_chip_overlay">
           <span>
-            {imageBadgeTitle}
-            {imageBadgeSubtitle && <><br />{imageBadgeSubtitle}</>}
+            <EditorText>{imageBadgeTitle}</EditorText>
+            {imageBadgeSubtitle && <><br /><EditorText>{imageBadgeSubtitle}</EditorText></>}
           </span>
         </span>
       ) : null}
@@ -31,20 +32,20 @@ export default async function Technologies({ chips, content }: { chips: string[]
       kicker={content?.kicker ?? t("kicker")}
       title={content?.title ?? t("title")}
     >
-      <p className="sol_block__text">{content?.body ?? t("body")}</p>
+      <p className="sol_block__text"><EditorText>{content?.body ?? t("body")}</EditorText></p>
       {note && (
         <p className="sol_block__note">
-          <strong>{t("noteLabel")}</strong> {note}
+          <strong>{t("noteLabel")}</strong> <EditorText>{note}</EditorText>
         </p>
       )}
       <ul className="tech_chips" aria-label={t("chipsLabel")}>
         {chips.map((c) => (
-          <li key={c}>{c}</li>
+          <li key={c}><EditorText>{c}</EditorText></li>
         ))}
       </ul>
       {(!content?.buttons || (button && button.label !== "")) && (
         <SmartLink href={button?.href ?? routes.partners} className="sol_pill_btn sol_pill_btn--navy">
-          <span>{button?.label ?? t("cta")}</span>
+          <span><EditorText>{button?.label ?? t("cta")}</EditorText></span>
           <ArrowRight size={12} />
         </SmartLink>
       )}

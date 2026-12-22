@@ -8,6 +8,7 @@ import { enquiryHref } from "../Navbar/navbarData";
 import { getPublicFooterData, localizedText, solutionAnchorHref } from "@/lib/api/global";
 import { resolvePublicMediaUrl, safeHref } from "@/lib/api";
 import { getLocale } from "next-intl/server";
+import EditorText from "@/components/ui/EditorText/EditorText";
 
 export default async function Footer() {
   const t = await getTranslations("Footer");
@@ -33,7 +34,7 @@ export default async function Footer() {
               unoptimized
             />}
             <p>
-              {localizedText(apiFooter?.tagline, locale) ?? <>{t("tagline1")}<br />{t("tagline2")}</>}
+              <EditorText>{localizedText(apiFooter?.tagline, locale) ?? <>{t("tagline1")}<br />{t("tagline2")}</>}</EditorText>
             </p>
             <ul className="site_footer__social" aria-label={t("socialLabel")}>
               {socialLinks.map((s) => {
@@ -68,7 +69,7 @@ export default async function Footer() {
                   <SmartLink
                     href={solutionAnchorHref(footerSolutionsByKey.get(l.key === "waterTech" ? "technologies" : l.key)?.anchor, l.href)}
                   >
-                    {localizedText(footerSolutionsByKey.get(l.key === "waterTech" ? "technologies" : l.key)?.name, locale) ?? t(`links.${l.key}`)}
+                    <EditorText>{localizedText(footerSolutionsByKey.get(l.key === "waterTech" ? "technologies" : l.key)?.name, locale) ?? t(`links.${l.key}`)}</EditorText>
                   </SmartLink>
                 </li>
               ))}
@@ -77,16 +78,16 @@ export default async function Footer() {
 
           <div className="col-12 col-md-4 col-lg-3 site_footer__col">
             <h2>{t("enquiries")}</h2>
-            <p>{localizedText(apiFooter?.enquiriesText, locale) ?? t("enquiriesBody")}</p>
+            <p><EditorText>{localizedText(apiFooter?.enquiriesText, locale) ?? t("enquiriesBody")}</EditorText></p>
             <Button href={enquiryHref} variant="white" className="site_footer__cta">
-              {t("cta")}
+              <EditorText>{t("cta")}</EditorText>
             </Button>
           </div>
         </div>
 
         <div className="site_footer__bottom">
           <div className="site_footer__legal">
-            <p>{localizedText(apiFooter?.copyright, locale) ?? t("copyright")}</p>
+            <p><EditorText>{localizedText(apiFooter?.copyright, locale) ?? t("copyright")}</EditorText></p>
             <ul>
               <li>{t("privacy")}</li>
               <li aria-hidden="true">•</li>

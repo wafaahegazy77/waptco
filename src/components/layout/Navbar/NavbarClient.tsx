@@ -4,6 +4,7 @@ import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 
 import Image from "next/image";
 import { Link, usePathname } from "@/i18n/routing";
 import { ArrowRight, ArrowUpRight } from "@/components/ui/Icons/Icons";
+import EditorText from "@/components/ui/EditorText/EditorText";
 
 export type MegaData = {
   eyebrow: string;
@@ -160,21 +161,21 @@ export default function NavbarClient({ locale, logo, items, labels, enquiryHref,
                       <div className="sol_mega__intro">
                         <p className="sol_mega__eyebrow">
                           <i aria-hidden="true" />
-                          {mega.eyebrow}
+                          <EditorText>{mega.eyebrow}</EditorText>
                         </p>
-                        <p className="sol_mega__title">{mega.title}</p>
-                        <p className="sol_mega__body">{mega.body}</p>
+                        <p className="sol_mega__title"><EditorText>{mega.title}</EditorText></p>
+                        <p className="sol_mega__body"><EditorText>{mega.body}</EditorText></p>
                         <Link scroll={false} href={mega.overview.href} className="sol_mega__overview" onClick={closeMega}>
-                          <span>{mega.overview.label}</span>
+                          <span><EditorText>{mega.overview.label}</EditorText></span>
                           <ArrowRight size={13} />
                         </Link>
                         <div className="sol_mega__related">
-                          <p>{mega.relatedLabel}</p>
+                          <p><EditorText>{mega.relatedLabel}</EditorText></p>
                           <ul>
                             {mega.related.map((r) => (
                               <li key={r.key}>
                                 <Link scroll={false} href={r.href}>
-                                  {r.label}
+                                  <EditorText>{r.label}</EditorText>
                                   <ArrowUpRight size={10} />
                                 </Link>
                               </li>
@@ -191,9 +192,9 @@ export default function NavbarClient({ locale, logo, items, labels, enquiryHref,
                                 <span className="sol_mega__media">
                                   <Image src={c.image.src} alt="" width={c.image.w} height={c.image.h} sizes="(min-width: 1200px) 290px, 24vw" loading="lazy" />
                                 </span>
-                                <span className="sol_mega__kicker">{c.kicker}</span>
+                                <span className="sol_mega__kicker"><EditorText>{c.kicker}</EditorText></span>
                                 <span className="sol_mega__card_title">
-                                  <span>{c.title}</span>
+                                  <span><EditorText>{c.title}</EditorText></span>
                                   <ArrowRight size={14} />
                                 </span>
                               </Link>
@@ -267,8 +268,8 @@ export default function NavbarClient({ locale, logo, items, labels, enquiryHref,
                           <Link scroll={false} href={c.href} onClick={close} className="site_nav__sub_card">
                             <Image src={c.image.src} alt="" width={c.image.w} height={c.image.h} sizes="64px" loading="lazy" />
                             <span>
-                              <small>{c.kicker}</small>
-                              {c.title}
+                              <small><EditorText>{c.kicker}</EditorText></small>
+                              <EditorText>{c.title}</EditorText>
                             </span>
                           </Link>
                         </li>
@@ -277,7 +278,7 @@ export default function NavbarClient({ locale, logo, items, labels, enquiryHref,
                     <div className="site_nav__sub_related">
                       {mega.related.map((r) => (
                         <Link scroll={false} key={r.key} href={r.href} onClick={close}>
-                          {r.label}
+                          <EditorText>{r.label}</EditorText>
                         </Link>
                       ))}
                     </div>

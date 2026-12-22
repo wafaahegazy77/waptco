@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import PageIntro from "@/components/ui/PageIntro/PageIntro";
 import IntroMotion from "@/components/animations/IntroMotion";
 import { richTags } from "@/lib/richTags";
+import EditorText from "@/components/ui/EditorText/EditorText";
 
 export default async function ContactHero({ stepLabels }: { stepLabels?: string[] }) {
   const t = await getTranslations("ContactPage.hero");
@@ -22,7 +23,7 @@ export default async function ContactHero({ stepLabels }: { stepLabels?: string[
                 {steps.map((s, i) => (
                   <li key={`contact-step-${i}`}>
                     <span aria-hidden="true">{i + 1}</span>
-                    {s}
+                    <EditorText>{s}</EditorText>
                   </li>
                 ))}
               </ol>

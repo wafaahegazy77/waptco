@@ -4,6 +4,7 @@ import SectionTag from "@/components/ui/SectionTag/SectionTag";
 import Reveal from "@/components/animations/Reveal";
 import type { AboutPageCopy, LabelValue } from "@/types/about";
 import type { ReactNode } from "react";
+import EditorText from "@/components/ui/EditorText/EditorText";
 
 const overviewTags = {
   strong: (c: ReactNode) => <strong>{c}</strong>,
@@ -20,19 +21,19 @@ export default async function Overview({ pillars, content }: { pillars: LabelVal
         <div className="row about_overview__row">
           <div className="col-12 col-lg-3">
             <h2 id="overview-title" className="visually_hidden">
-              {content?.heading ?? t("tag")}
+              <EditorText>{content?.heading ?? t("tag")}</EditorText>
             </h2>
-            <SectionTag>{content?.heading ?? t("tag")}</SectionTag>
+            <SectionTag><EditorText>{content?.heading ?? t("tag")}</EditorText></SectionTag>
           </div>
           <div className="col-12 col-lg-9 col-xl-8">
             <Reveal>
-              <p className="about_overview__lead">{content?.paragraph ?? t.rich("body", overviewTags)}</p>
+              <p className="about_overview__lead"><EditorText>{content?.paragraph ?? t.rich("body", overviewTags)}</EditorText></p>
             </Reveal>
             <dl className="about_overview__pillars">
               {pillars.map((p) => (
                 <div key={p.id}>
-                  <dt>{p.label}</dt>
-                  <dd>{p.value}</dd>
+                  <dt><EditorText>{p.label}</EditorText></dt>
+                  <dd><EditorText>{p.value}</EditorText></dd>
                 </div>
               ))}
             </dl>

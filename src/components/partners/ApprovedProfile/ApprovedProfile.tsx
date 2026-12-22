@@ -5,6 +5,7 @@ import SectionTag from "@/components/ui/SectionTag/SectionTag";
 import { ProfileIcon } from "./profileIcons";
 import { richTags } from "@/lib/richTags";
 import type { PartnersCopy, ProfileField } from "@/types/partners";
+import EditorText from "@/components/ui/EditorText/EditorText";
 
 export default async function ApprovedProfile({ fields, copy }: { fields: ProfileField[]; copy?: PartnersCopy["profile"] }) {
   const t = await getTranslations("PartnersPage.profile");
@@ -13,11 +14,11 @@ export default async function ApprovedProfile({ fields, copy }: { fields: Profil
       <div className="container">
         <div className="row profile_section__row">
           <div className="col-12 col-lg-5">
-            <SectionTag>{copy?.tag ?? t("tag")}</SectionTag>
+            <SectionTag><EditorText>{copy?.tag ?? t("tag")}</EditorText></SectionTag>
             <h2 id="profile-title" className="profile_section__title">
-              {copy?.title ?? t.rich("title", richTags)}
+              <EditorText>{copy?.title ?? t.rich("title", richTags)}</EditorText>
             </h2>
-            <p className="profile_section__body">{copy?.body ?? t("body")}</p>
+            <p className="profile_section__body"><EditorText>{copy?.body ?? t("body")}</EditorText></p>
             <div className="profile_section__media" data-reveal="media">
               <Image src="/images/partners/approved-profile.webp" alt={t("imageAlt")} width={900} height={330} sizes="(min-width: 992px) 442px, 100vw" loading="lazy" />
             </div>
@@ -31,8 +32,8 @@ export default async function ApprovedProfile({ fields, copy }: { fields: Profil
                   </span>
                   <div className="profile_timeline__card">
                     <div>
-                      <h3>{f.title}</h3>
-                      <p>{f.body}</p>
+                      <h3><EditorText>{f.title}</EditorText></h3>
+                      <p><EditorText>{f.body}</EditorText></p>
                     </div>
                     <span className="profile_timeline__pill">{t("evidence")}</span>
                   </div>

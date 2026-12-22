@@ -5,6 +5,8 @@ import Image from "next/image";
 import type { CapabilityCard } from "@/types/home";
 import SmartLink from "@/components/ui/SmartLink/SmartLink";
 import { ArrowUpRight } from "@/components/ui/Icons/Icons";
+import EditorText from "@/components/ui/EditorText/EditorText";
+import { normalizeEditorText } from "@/lib/api/normalize";
 
 type Props = {
   cards: CapabilityCard[];
@@ -79,7 +81,7 @@ export default function CapabilitiesSlider({ cards, labels }: Props) {
               key={card.id}
               type="button"
               className={`cap_dot ${i === active ? "is_active" : ""}`}
-              aria-label={card.title}
+              aria-label={normalizeEditorText(card.title)}
               aria-current={i === active ? "true" : undefined}
               onClick={() => goTo(i)}
             />
@@ -96,8 +98,8 @@ function CapCard({ card, linkLabel }: { card: CapabilityCard; linkLabel: string 
       {card.image.src && <Image className="cap_card__img" src={card.image.src} alt={card.image.alt} width={card.image.width} height={card.image.height} sizes="(min-width: 992px) 420px, 85vw" loading="lazy" />}
       <span className="cap_card__scrim" aria-hidden="true" />
       <div className="cap_card__top">
-        <span className="cap_card__tag">{card.tag}</span>
-        <SmartLink href={card.href} className="cap_card__arrow" ariaLabel={card.href ? `${linkLabel}: ${card.title}` : undefined}>
+        <span className="cap_card__tag"><EditorText>{card.tag}</EditorText></span>
+        <SmartLink href={card.href} className="cap_card__arrow" ariaLabel={card.href ? `${linkLabel}: ${normalizeEditorText(card.title)}` : undefined}>
           <ArrowUpRight />
         </SmartLink>
       </div>
@@ -105,11 +107,11 @@ function CapCard({ card, linkLabel }: { card: CapabilityCard; linkLabel: string 
         {card.number}
       </span>
       <div className="cap_card__body">
-        <h3>{card.title}</h3>
-        <p>{card.body}</p>
+        <h3><EditorText>{card.title}</EditorText></h3>
+        <p><EditorText>{card.body}</EditorText></p>
         <ul>
           {card.chips.map((chip) => (
-            <li key={chip}>{chip}</li>
+            <li key={chip}><EditorText>{chip}</EditorText></li>
           ))}
         </ul>
       </div>

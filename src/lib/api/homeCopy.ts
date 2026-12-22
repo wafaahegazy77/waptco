@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { resolvePublicMediaUrl } from "@/lib/api";
 import { fetchSections } from "@/lib/api/home";
+import { normalizeEditorMarkup, normalizeEditorText } from "@/lib/api/normalize";
 
 type Text = { en: string; ar: string };
 type Button = { label: Text; link: string };
@@ -39,12 +40,12 @@ export async function getHomeSection(namespace: keyof typeof fields) {
   const [key, map] = fields[namespace];
   const section = (await fetchSections())?.find((s) => s.key === key);
   const content = (section?.content ?? {}) as Content;
-  const pick = (v?: Text) => (v ? (locale === "ar" ? v.ar || v.en : v.en) : "");
+  const pick = (v?: Text) => normalizeEditorMarkup(v ? (locale === "ar" ? v.ar || v.en : v.en) : "");
 
   const copy: Record<string, string> = {};
   for (const [name, field] of Object.entries(map as Record<string, string>)) {
     const value = pick(content[field] as Text | undefined);
-    if (section && Object.prototype.hasOwnProperty.call(content, field)) copy[name] = value;
+    if (section && Object.prototype.hasOwnProperty.call(content, field)) copy[name] = name === "watermark" ? normalizeEditorText(value) : value;
   }
   const buttons: Record<string, "button" | "button1" | "button2"> = {
     discover: "button",

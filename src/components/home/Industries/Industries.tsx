@@ -5,6 +5,7 @@ import SectionTag from "@/components/ui/SectionTag/SectionTag";
 import { richTags } from "@/lib/richTags";
 import type { IndustryTab } from "@/types/home";
 import IndustriesTabs from "./IndustriesTabs";
+import EditorText from "@/components/ui/EditorText/EditorText";
 
 export default async function Industries({ tabs, defaultId }: { tabs: IndustryTab[]; defaultId: string }) {
   const { t } = await getHomeSection("Industries");
@@ -16,13 +17,13 @@ export default async function Industries({ tabs, defaultId }: { tabs: IndustryTa
       <div className="container">
         <div className="row industries_section__head">
           <div className="col-12 col-lg-7">
-            <SectionTag>{t("tag")}</SectionTag>
+            <SectionTag><EditorText>{t("tag")}</EditorText></SectionTag>
             <h2 id="industries-title" className="industries_section__title">
-              {t.rich("title", richTags)}
+              <EditorText>{t.rich("title", richTags)}</EditorText>
             </h2>
           </div>
           <div className="col-12 col-lg-5">
-            <p className="industries_section__intro">{t("intro")}</p>
+            <p className="industries_section__intro"><EditorText>{t("intro")}</EditorText></p>
           </div>
         </div>
       </div>

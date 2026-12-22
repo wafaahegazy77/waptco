@@ -3,6 +3,8 @@
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { ArrowRight, CloseIcon, SearchIcon } from "@/components/ui/Icons/Icons";
 import type { ResourceCategoryId, ResourceEntry, ResourcesData } from "@/types/resources";
+import EditorText from "@/components/ui/EditorText/EditorText";
+import { normalizeEditorText } from "@/lib/api/normalize";
 
 type Labels = Record<
   | "entries" | "entry" | "view" | "search" | "searchLabel" | "all" | "filtersLabel" | "countTemplate" | "pages" | "page"
@@ -31,7 +33,7 @@ export default function LibraryBrowser({ data, text, labels }: Props) {
     return c;
   }, [data.entries]);
 
-  const visible = data.entries.filter((e) => (filter === "all" || e.category === filter) && e.title.toLowerCase().includes(query.trim().toLowerCase()));
+  const visible = data.entries.filter((e) => (filter === "all" || e.category === filter) && normalizeEditorText(e.title).toLowerCase().includes(query.trim().toLowerCase()));
 
   const pickCategory = (id: ResourceCategoryId) => {
     setFilter(id);
@@ -51,18 +53,18 @@ export default function LibraryBrowser({ data, text, labels }: Props) {
           <div className="row lib_cats__head">
             <div className="col-12 col-lg-6">
               <h2 id="lib-cats-title" className="lib_title">
-                {text.catTitle}
+                <EditorText>{text.catTitle}</EditorText>
               </h2>
             </div>
             <div className="col-12 col-lg-5">
-              <p className="lib_intro">{text.catIntro}</p>
+              <p className="lib_intro"><EditorText>{text.catIntro}</EditorText></p>
             </div>
           </div>
           <ul className="lib_cats__grid" data-reveal="stagger">
             {data.categories.map((c) => (
               <li key={c.id}>
                 <button type="button" className="lib_cat" data-category={c.id} onClick={() => pickCategory(c.id)}>
-                  <span className="lib_cat__title">{c.title}</span>
+                  <span className="lib_cat__title"><EditorText>{c.title}</EditorText></span>
                   <span className="lib_cat__go" aria-hidden="true">
                     <ArrowRight size={10} />
                   </span>
@@ -83,11 +85,11 @@ export default function LibraryBrowser({ data, text, labels }: Props) {
           <div className="row lib_cats__head">
             <div className="col-12 col-lg-6">
               <h2 id="lib-title" className="lib_title">
-                {text.libTitle}
+                <EditorText>{text.libTitle}</EditorText>
               </h2>
             </div>
             <div className="col-12 col-lg-5">
-              <p className="lib_intro">{text.libIntro}</p>
+              <p className="lib_intro"><EditorText>{text.libIntro}</EditorText></p>
             </div>
           </div>
 
@@ -100,7 +102,7 @@ export default function LibraryBrowser({ data, text, labels }: Props) {
             <div className="lib_toolbar__chips" role="group" aria-label={labels.filtersLabel}>
               {(["all", ...data.categories.map((c) => c.id)] as Filter[]).map((id) => (
                 <button key={id} type="button" data-filter={id} aria-pressed={filter === id} className={`lib_chip ${filter === id ? "is_active" : ""}`} onClick={() => setFilter(id)}>
-                  {id === "all" ? labels.all : catTitle(id)}
+                  {id === "all" ? labels.all : <EditorText>{catTitle(id)}</EditorText>}
                 </button>
               ))}
             </div>
@@ -120,12 +122,12 @@ export default function LibraryBrowser({ data, text, labels }: Props) {
                     <span>{e.format}</span>
                   </span>
                   <div className="lib_card__body">
-                    <h3>{e.title}</h3>
-                    <p>{e.description}</p>
+                    <h3><EditorText>{e.title}</EditorText></h3>
+                    <p><EditorText>{e.description}</EditorText></p>
                     <p className="lib_card__meta">
-                      <strong>{catTitle(e.category)}</strong>
+                      <strong><EditorText>{catTitle(e.category)}</EditorText></strong>
                       <span>{meta(e)}</span>
-                      <span className={e.fileAvailable ? "is_ok" : ""}>{e.fileAvailable ? labels.fileAvailable : labels.noFile}</span>
+                        <span className={e.fileAvailable ? "is_ok" : ""}><EditorText>{e.fileAvailable ? labels.fileAvailable : labels.noFile}</EditorText></span>
                     </p>
                     <div className="lib_card__actions">
                       <button type="button" className="lib_btn lib_btn--ghost" onClick={() => openPreview(e)}>
@@ -160,12 +162,12 @@ export default function LibraryBrowser({ data, text, labels }: Props) {
             <span className={`lib_card__file ${preview.fileAvailable ? "is_filled" : ""}`} aria-hidden="true">
               <span>{preview.format}</span>
             </span>
-            <h2 id="lib-dialog-title">{preview.title}</h2>
+            <h2 id="lib-dialog-title"><EditorText>{preview.title}</EditorText></h2>
             <p className="lib_card__meta">
-              <strong>{catTitle(preview.category)}</strong>
+              <strong><EditorText>{catTitle(preview.category)}</EditorText></strong>
               <span>{meta(preview)}</span>
             </p>
-            <p>{preview.description}</p>
+            <p><EditorText>{preview.description}</EditorText></p>
             {preview.previewUrl ? (
               <iframe className="lib_dialog__preview" src={preview.previewUrl} title={`${labels.preview}: ${preview.title}`} />
             ) : (

@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import Script from "next/script";
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
@@ -10,7 +9,7 @@ import LenisProvider from "@/components/LenisProvider";
 import MotionProvider from "@/components/MotionProvider";
 import { isIndexable, metadataBase } from "@/lib/seo";
 import OrganizationJsonLd from "@/components/seo/OrganizationJsonLd";
-import MotionDirector, { motionBootScript } from "@/components/animations/MotionDirector";
+import MotionDirector from "@/components/animations/MotionDirector";
 import Navbar from "@/components/layout/Navbar/Navbar";
 import Footer from "@/components/layout/Footer/Footer";
 import { getPublicSettings } from "@/lib/api/settings";
@@ -52,9 +51,6 @@ export default async function LocaleLayout({ children, params }: Props) {
   return (
     <html lang={locale} dir={isRtl(locale) ? "rtl" : "ltr"} className={`${inter.variable} ${plexArabic.variable}`} suppressHydrationWarning>
       <head>
-        <Script id="motion-boot" strategy="beforeInteractive">
-          {motionBootScript}
-        </Script>
         <OrganizationJsonLd locale={locale} />
       </head>
       <body suppressHydrationWarning>

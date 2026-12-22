@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import type { HomeData, ImageAsset } from "@/types/home";
 import { getPublicApiClient, publicMediaField } from "@/lib/api";
+import { normalizeEditorMarkup } from "@/lib/api/normalize";
 import homeAr from "@/mock-api/home.ar.json";
 import homeEn from "@/mock-api/home.en.json";
 
@@ -13,7 +14,7 @@ type Section = { key: string; content: Record<string, unknown>; external: unknow
 
 /** Maps the CMS sections of GET /api/v1/public/pages-home/home to HomeData. */
 function toHomeData(sections: Section[], locale: string, mock: HomeData): HomeData {
-  const t = (v?: Text) => (v ? (locale === "ar" ? v.ar || v.en : v.en) : "");
+  const t = (v?: Text) => normalizeEditorMarkup(v ? (locale === "ar" ? v.ar || v.en : v.en) : "");
   const section = (key: string) => {
     const s = sections.find((x) => x.key === key);
     if (!s) throw new Error(`missing section "${key}"`);
@@ -65,7 +66,13 @@ function toHomeData(sections: Section[], locale: string, mock: HomeData): HomeDa
       id: x.key, label: t(x.name), title: t(x.name), body: t(x.shortDescription) || null, image: at(mock.industries, i).image,
     })),
     defaultIndustryId: mock.defaultIndustryId,
-    compliance: docs.cards.map((c, i) => ({ id: `doc-${i}`, letter: "ABCD"[i], title: t(c.title), body: t(c.description) || null, chips: c.tags })),
+    compliance: docs.cards.map((c, i) => ({
+      id: `doc-${i}`,
+      letter: "ABCD"[i],
+      title: t(c.title),
+      body: t(c.description) || null,
+      chips: c.tags.map(normalizeEditorMarkup),
+    })),
     ecosystem: { left, right },
   };
 }
@@ -116,7 +123,7 @@ export async function getHomeHero(locale: string) {
     | undefined;
   if (!hero || !intro) return null;
 
-  const t = (v: Text) => (locale === "ar" ? v.ar || v.en : v.en);
+  const t = (v: Text) => normalizeEditorMarkup(locale === "ar" ? v.ar || v.en : v.en);
   // "/#capabilities" is an in-page anchor; other routes get their locale prefix from <Button>.
   const button = (b: CmsButton) => ({
     label: t(b.label),

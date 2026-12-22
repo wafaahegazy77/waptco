@@ -7,6 +7,7 @@ import { richTags } from "@/lib/richTags";
 import HeroMotion from "./HeroMotion";
 import HeroSlider from "./HeroSlider";
 import AmbientVideo from "@/components/ui/AmbientVideo/AmbientVideo";
+import EditorText from "@/components/ui/EditorText/EditorText";
 import { glassSlide, heroImage, heroLinks, heroVideo } from "./heroData";
 
 const k = (i: number) => ({ "--k": i }) as CSSProperties;
@@ -37,7 +38,7 @@ export default async function Hero() {
         <div className="hero_section__content">
           <p className="hero_section__eyebrow" data-hero-item data-slide-item style={k(0)}>
             {cms ? (
-              <span>{cms.one.eyebrow}</span>
+              <span><EditorText>{cms.one.eyebrow}</EditorText></span>
             ) : (
               <>
                 <span>{t("eyebrowA")}</span>
@@ -47,13 +48,13 @@ export default async function Hero() {
             )}
           </p>
           <h1 id="hero-title" className="hero_section__title" data-hero-item data-slide-item data-type="title" style={k(1)}>
-            {cms ? cms.one.title : t.rich("title", richTags)}
+            <EditorText>{cms ? cms.one.title : t.rich("title", richTags)}</EditorText>
           </h1>
           <div className="hero_section__lead" data-hero-item data-slide-item style={k(2)}>
-            <p data-type="lead">{cms?.one.lead ?? t("lead")}</p>
+            <p data-type="lead"><EditorText>{cms?.one.lead ?? t("lead")}</EditorText></p>
             <div className="hero_section__ctas">
-              {cms?.one.primary.label !== "" && <Button href={cms?.one.primary.href ?? heroLinks.primary} withArrow>{cms?.one.primary.label ?? t("primaryCta")}</Button>}
-              {cms?.one.secondary.label !== "" && <Button href={cms?.one.secondary.href ?? heroLinks.secondary} variant="outline">{cms?.one.secondary.label ?? t("secondaryCta")}</Button>}
+              {cms?.one.primary.label !== "" && <Button href={cms?.one.primary.href ?? heroLinks.primary} withArrow><EditorText>{cms?.one.primary.label ?? t("primaryCta")}</EditorText></Button>}
+              {cms?.one.secondary.label !== "" && <Button href={cms?.one.secondary.href ?? heroLinks.secondary} variant="outline"><EditorText>{cms?.one.secondary.label ?? t("secondaryCta")}</EditorText></Button>}
             </div>
           </div>
         </div>
@@ -82,16 +83,16 @@ export default async function Hero() {
       <div className="container hero_section__inner">
         <div className="hero_section__content">
           <p className="hero_section__eyebrow" data-slide-item style={k(0)}>
-            <span>{cms?.two.eyebrow ?? tw("commitmentLabel")}</span>
+            <span><EditorText>{cms?.two.eyebrow ?? tw("commitmentLabel")}</EditorText></span>
           </p>
           <h2 className="hero_section__title" data-slide-item data-type="title" style={k(1)}>
-            {cms ? cms.two.title : tw.rich("title", richTags)}
+            <EditorText>{cms ? cms.two.title : tw.rich("title", richTags)}</EditorText>
           </h2>
           <div className="hero_section__lead" data-slide-item style={k(2)}>
-            <p data-type="lead">{cms?.two.lead ?? tw("commitmentBody")}</p>
+            <p data-type="lead"><EditorText>{cms?.two.lead ?? tw("commitmentBody")}</EditorText></p>
             <div className="hero_section__ctas">
-              {cms?.two.primary.label !== "" && <Button href={cms?.two.primary.href ?? glassSlide.links.primary} withArrow>{cms?.two.primary.label ?? tn("cta")}</Button>}
-              {cms?.two.secondary.label !== "" && <Button href={cms?.two.secondary.href ?? glassSlide.links.secondary} variant="outline">{cms?.two.secondary.label ?? ta("discover")}</Button>}
+              {cms?.two.primary.label !== "" && <Button href={cms?.two.primary.href ?? glassSlide.links.primary} withArrow><EditorText>{cms?.two.primary.label ?? tn("cta")}</EditorText></Button>}
+              {cms?.two.secondary.label !== "" && <Button href={cms?.two.secondary.href ?? glassSlide.links.secondary} variant="outline"><EditorText>{cms?.two.secondary.label ?? ta("discover")}</EditorText></Button>}
             </div>
           </div>
         </div>

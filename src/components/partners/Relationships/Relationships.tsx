@@ -6,6 +6,7 @@ import Button from "@/components/ui/Button/Button";
 import { GlobeIcon } from "@/components/ui/Icons/Icons";
 import { richTags } from "@/lib/richTags";
 import type { PartnersCopy } from "@/types/partners";
+import EditorText from "@/components/ui/EditorText/EditorText";
 
 export default async function Relationships({ copy }: { copy?: PartnersCopy["relationships"] }) {
   const t = await getTranslations("PartnersPage.relationships");
@@ -17,17 +18,17 @@ export default async function Relationships({ copy }: { copy?: PartnersCopy["rel
             <Image src="/images/partners/technology-relationships.webp" alt={t("imageAlt")} width={1100} height={891} sizes="(min-width: 992px) 560px, 100vw" loading="lazy" />
             <span className="rel_section__chip">
               <GlobeIcon size={13} />
-              {copy?.chip ?? t("chip")}
+              <EditorText>{copy?.chip ?? t("chip")}</EditorText>
             </span>
           </div>
           <div className="rel_section__content">
-            <p className="rel_section__kicker">{copy?.kicker ?? t("kicker")}</p>
+            <p className="rel_section__kicker"><EditorText>{copy?.kicker ?? t("kicker")}</EditorText></p>
             <h2 id="rel-title" className="rel_section__title">
-              {copy?.title ?? t.rich("title", richTags)}
+              <EditorText>{copy?.title ?? t.rich("title", richTags)}</EditorText>
             </h2>
-            <p className="rel_section__body">{copy?.body ?? t("body")}</p>
+            <p className="rel_section__body"><EditorText>{copy?.body ?? t("body")}</EditorText></p>
             <Button href={copy?.href ?? "#directory"} withArrow arrowIcon="down">
-              {copy?.cta ?? t("cta")}
+              <EditorText>{copy?.cta ?? t("cta")}</EditorText>
             </Button>
           </div>
         </Reveal>

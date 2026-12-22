@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import PageIntro from "@/components/ui/PageIntro/PageIntro";
 import IntroMotion from "@/components/animations/IntroMotion";
 import { richTags } from "@/lib/richTags";
+import EditorText from "@/components/ui/EditorText/EditorText";
 import type { AboutPageCopy, LabelValue } from "@/types/about";
 
 export const aboutHeroImage = {
@@ -32,8 +33,8 @@ export default async function AboutHero({ facts, content }: { facts: LabelValue[
             <dl className="about_hero__facts" data-intro-media>
               {facts.map((f) => (
                 <div key={f.id}>
-                  <dt>{f.label}</dt>
-                  <dd>{f.value}</dd>
+                  <dt><EditorText>{f.label}</EditorText></dt>
+                  <dd><EditorText>{f.value}</EditorText></dd>
                 </div>
               ))}
             </dl>

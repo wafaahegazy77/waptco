@@ -5,6 +5,7 @@ import SectionTag from "@/components/ui/SectionTag/SectionTag";
 import { CheckIcon } from "@/components/ui/Icons/Icons";
 import { richTags } from "@/lib/richTags";
 import type { SolutionsData } from "@/types/solutions";
+import EditorText from "@/components/ui/EditorText/EditorText";
 
 export default async function ProcessFramework({ matrix, content }: { matrix: SolutionsData["matrix"]; content?: SolutionsData["framework"] }) {
   const t = await getTranslations("SolutionsPage.framework");
@@ -14,11 +15,11 @@ export default async function ProcessFramework({ matrix, content }: { matrix: So
       <div className="container">
         <div className="row framework_section__row">
           <div className="col-12 col-lg-5">
-            <SectionTag>{content?.label ?? t("tag")}</SectionTag>
+            <SectionTag><EditorText>{content?.label ?? t("tag")}</EditorText></SectionTag>
             <h2 id="framework-title" className="framework_section__title">
-              {content?.title ?? t.rich("title", richTags)}
+              <EditorText>{content?.title ?? t.rich("title", richTags)}</EditorText>
             </h2>
-            <p className="framework_section__body">{content?.paragraph ?? t("body")}</p>
+            <p className="framework_section__body"><EditorText>{content?.paragraph ?? t("body")}</EditorText></p>
           </div>
           <div className="col-12 col-lg-6">
             <div className="framework_card" data-reveal="matrix">
@@ -30,7 +31,7 @@ export default async function ProcessFramework({ matrix, content }: { matrix: So
                     {matrix.columns.map((c, ci) => (
                       <th scope="col" key={c.number} style={{ "--c": ci } as CSSProperties}>
                         <span>{c.number}</span>
-                        {c.label}
+                        <EditorText>{c.label}</EditorText>
                       </th>
                     ))}
                   </tr>
@@ -38,7 +39,7 @@ export default async function ProcessFramework({ matrix, content }: { matrix: So
                 <tbody>
                   {matrix.rows.map((row, ri) => (
                     <tr key={row.id} style={{ "--r": ri } as CSSProperties}>
-                      <th scope="row">{row.label}</th>
+                      <th scope="row"><EditorText>{row.label}</EditorText></th>
                       {row.cells.map((on, i) => (
                         <td key={i} style={{ "--c": i } as CSSProperties}>
                           <span className={`framework_card__mark ${on ? "is_on" : ""}`}>
@@ -51,7 +52,7 @@ export default async function ProcessFramework({ matrix, content }: { matrix: So
                   ))}
                 </tbody>
               </table>
-              <p className="framework_card__note">{content?.summary ?? t("note")}</p>
+              <p className="framework_card__note"><EditorText>{content?.summary ?? t("note")}</EditorText></p>
             </div>
           </div>
         </div>

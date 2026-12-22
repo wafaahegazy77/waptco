@@ -3,7 +3,7 @@ import { cache } from "react";
 import type { ContactFieldCopy, ContactFieldKey, ContactPageData, EnquiryOption } from "@/types/contact";
 import { getPublicApiClient, safeHref } from "@/lib/api";
 import { getPublicSettings } from "@/lib/api/settings";
-import { localizedPublicText } from "@/lib/api/normalize";
+import { localizedPublicText, normalizeEditorMarkup } from "@/lib/api/normalize";
 
 type ApiRecord = Record<string, unknown>;
 type ApiSection = { key?: unknown; content?: unknown; external?: unknown; defaultTypeSlug?: unknown };
@@ -68,7 +68,7 @@ function mapFields(value: unknown, locale: string): ContactFieldCopy {
 }
 
 function setting(value: unknown, locale: string): string | null {
-  if (typeof value === "string") return value.trim();
+  if (typeof value === "string") return normalizeEditorMarkup(value);
   if (value === null) return "";
   return localized(value, locale);
 }

@@ -2,6 +2,7 @@ import "./_PageIntro.scss";
 import type { ReactNode } from "react";
 import Breadcrumb from "@/components/ui/Breadcrumb/Breadcrumb";
 import SectionTag from "@/components/ui/SectionTag/SectionTag";
+import EditorText from "@/components/ui/EditorText/EditorText";
 
 type PageIntroProps = {
   crumbs: { label: string; href?: string }[];
@@ -26,15 +27,15 @@ export default function PageIntro({ crumbs, crumbsLabel, tag, title, lead, title
       </div>
       {tag && (
         <div data-intro-item>
-          <SectionTag tone={tone}>{tag}</SectionTag>
+          <SectionTag tone={tone}><EditorText>{tag}</EditorText></SectionTag>
         </div>
       )}
       <h1 id={titleId} className="page_intro__title" data-intro-item>
-        {title}
+        <EditorText>{title}</EditorText>
       </h1>
       {lead && (
         <p className="page_intro__lead" data-intro-item>
-          {lead}
+          <EditorText>{lead}</EditorText>
         </p>
       )}
       {children && (

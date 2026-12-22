@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { getPublicApiClient, publicMediaField, safeHref } from "@/lib/api";
 import { getPublicSettings } from "@/lib/api/settings";
+import { normalizeEditorMarkup } from "@/lib/api/normalize";
 
 type LocalizedText = { en?: string | null; ar?: string | null };
 type ApiHeaderSolution = {
@@ -148,8 +149,8 @@ export function localizedText(value: LocalizedText | null | undefined, locale: s
   if (!value) return null;
   const preferred = locale === "ar" ? value.ar : value.en;
   const alternate = locale === "ar" ? value.en : value.ar;
-  if (preferred) return preferred;
-  if (alternate) return alternate;
+  if (preferred) return normalizeEditorMarkup(preferred);
+  if (alternate) return normalizeEditorMarkup(alternate);
   return preferred !== undefined || alternate !== undefined ? "" : null;
 }
 

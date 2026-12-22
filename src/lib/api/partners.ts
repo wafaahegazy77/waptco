@@ -10,7 +10,7 @@ import type {
   TechIcon,
 } from "@/types/partners";
 import { getPublicApiClient, publicMediaField, safeHref } from "@/lib/api";
-import { localizedPublicText } from "@/lib/api/normalize";
+import { localizedPublicText, normalizeEditorText } from "@/lib/api/normalize";
 import ar from "@/mock-api/partners.ar.json";
 import en from "@/mock-api/partners.en.json";
 
@@ -38,7 +38,7 @@ function records(value: unknown): ApiRecord[] {
 }
 
 function usableText(value: string): string | null {
-  const text = value.trim();
+  const text = normalizeEditorText(value);
   const marker = text.toLocaleLowerCase().replace(/[؟?!.,،؛:]+$/g, "").trim();
   return !text ? "" : !samplePlaceholders.has(marker) ? text : null;
 }

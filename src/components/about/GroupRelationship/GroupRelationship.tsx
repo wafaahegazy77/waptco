@@ -5,6 +5,7 @@ import SectionTag from "@/components/ui/SectionTag/SectionTag";
 import Reveal from "@/components/animations/Reveal";
 import { richTags } from "@/lib/richTags";
 import type { AboutPageCopy } from "@/types/about";
+import EditorText from "@/components/ui/EditorText/EditorText";
 
 export default async function GroupRelationship({ content }: { content?: AboutPageCopy["group"] }) {
   const t = await getTranslations("AboutPage.group");
@@ -15,11 +16,11 @@ export default async function GroupRelationship({ content }: { content?: AboutPa
       <div className="container">
         <div className="row group_section__row">
           <div className="col-12 col-lg-6">
-            <SectionTag>{content?.label ?? t("tag")}</SectionTag>
+            <SectionTag><EditorText>{content?.label ?? t("tag")}</EditorText></SectionTag>
             <h2 id="group-title" className="group_section__title">
-              {content?.heading ?? t.rich("title", richTags)}
+              <EditorText>{content?.heading ?? t.rich("title", richTags)}</EditorText>
             </h2>
-            <p className="group_section__body">{content?.paragraph ?? t("body")}</p>
+            <p className="group_section__body"><EditorText>{content?.paragraph ?? t("body")}</EditorText></p>
           </div>
           <div className="col-12 col-lg-5">
             <Reveal className="group_chart">

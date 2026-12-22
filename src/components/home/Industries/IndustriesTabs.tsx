@@ -5,6 +5,7 @@ import { AnimatePresence, m } from "motion/react";
 import type { IndustryTab } from "@/types/home";
 import AmbientVideo from "@/components/ui/AmbientVideo/AmbientVideo";
 import { industriesVideo } from "./industriesData";
+import EditorText from "@/components/ui/EditorText/EditorText";
 
 type Props = { tabs: IndustryTab[]; defaultId: string; labels: { tabs: string; pending: string; videoPause: string; videoPlay: string } };
 
@@ -68,7 +69,7 @@ export default function IndustriesTabs({ tabs, defaultId, labels }: Props) {
                 onClick={() => setActive(tab.id)}
                 onKeyDown={(e) => onKeyDown(e, i)}
               >
-                {tab.label}
+                <EditorText>{tab.label}</EditorText>
               </button>
             );
           })}
@@ -77,8 +78,8 @@ export default function IndustriesTabs({ tabs, defaultId, labels }: Props) {
         <div id={`${baseId}-panel`} role="tabpanel" aria-labelledby={`${baseId}-tab-${current.id}`} className="industries_panel__copy" aria-live="polite">
           <AnimatePresence mode="wait" initial={false}>
             <m.div key={current.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.35 }}>
-              <h3>{current.title}</h3>
-              {current.body ? <p>{current.body}</p> : <p className="is_pending">{labels.pending}</p>}
+              <h3><EditorText>{current.title}</EditorText></h3>
+              {current.body ? <p><EditorText>{current.body}</EditorText></p> : <p className="is_pending">{labels.pending}</p>}
             </m.div>
           </AnimatePresence>
         </div>

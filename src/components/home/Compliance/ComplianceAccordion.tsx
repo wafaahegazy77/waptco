@@ -2,6 +2,7 @@
 
 import { useId, useState, type CSSProperties } from "react";
 import type { ComplianceItem } from "@/types/home";
+import EditorText from "@/components/ui/EditorText/EditorText";
 
 type Props = { items: ComplianceItem[] };
 
@@ -33,7 +34,7 @@ export default function ComplianceAccordion({ items }: Props) {
                 aria-controls={panelId}
                 onClick={() => setOpenId(open ? null : item.id)}
               >
-                <span className="comp_item__title">{item.title}</span>
+                <span className="comp_item__title"><EditorText>{item.title}</EditorText></span>
                 <span className="comp_item__icon" aria-hidden="true">
                   <span className="comp_item__bar comp_item__bar--h" />
                   <span className="comp_item__bar comp_item__bar--v" />
@@ -42,12 +43,12 @@ export default function ComplianceAccordion({ items }: Props) {
             </h3>
             <div id={panelId} role="region" aria-labelledby={btnId} className="comp_item__panel" inert={!open}>
               <div className="comp_item__panel_inner">
-                {item.body && <p>{item.body}</p>}
+                {item.body && <p><EditorText>{item.body}</EditorText></p>}
                 {item.chips.length > 0 && (
                   <ul>
                     {item.chips.map((c, i) => (
                       <li key={c} style={{ "--c": i } as CSSProperties}>
-                        {c}
+                        <EditorText>{c}</EditorText>
                       </li>
                     ))}
                   </ul>

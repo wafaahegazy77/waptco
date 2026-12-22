@@ -2,6 +2,7 @@ import "./_SolutionBlock.scss";
 import type { ReactNode } from "react";
 import Image from "next/image";
 import Reveal from "@/components/animations/Reveal";
+import EditorText from "@/components/ui/EditorText/EditorText";
 
 type Props = {
   id: string;
@@ -30,10 +31,10 @@ export default function SolutionBlock({ id, variant, mediaSide, image, overlay, 
             <p className="sol_block__kicker">
               <span dir="ltr">{index}</span>
               <i aria-hidden="true" />
-              {kicker}
+              <EditorText>{kicker}</EditorText>
             </p>
             <h2 id={`${id}-title`} className="sol_block__title">
-              {title}
+              <EditorText>{title}</EditorText>
             </h2>
             {children}
           </div>

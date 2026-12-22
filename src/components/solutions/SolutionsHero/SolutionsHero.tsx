@@ -5,6 +5,7 @@ import IntroMotion from "@/components/animations/IntroMotion";
 import { ArrowDown } from "@/components/ui/Icons/Icons";
 import { richTags } from "@/lib/richTags";
 import type { SolutionAnchor, SolutionsData } from "@/types/solutions";
+import EditorText from "@/components/ui/EditorText/EditorText";
 
 export default async function SolutionsHero({ anchors, content }: { anchors: SolutionAnchor[]; content?: SolutionsData["hero"] }) {
   const t = await getTranslations("SolutionsPage.hero");
@@ -33,7 +34,7 @@ export default async function SolutionsHero({ anchors, content }: { anchors: Sol
                 <li key={a.id}>
                   <a href={a.href}>
                     <span className="solutions_hero__num">{a.number}</span>
-                    <span className="solutions_hero__label">{a.title}</span>
+                    <span className="solutions_hero__label"><EditorText>{a.title}</EditorText></span>
                     <ArrowDown size={16} />
                   </a>
                 </li>

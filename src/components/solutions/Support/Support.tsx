@@ -6,6 +6,7 @@ import { ArrowRight } from "@/components/ui/Icons/Icons";
 import { routes } from "@/lib/routes";
 import type { SupportStep } from "@/types/solutions";
 import type { SolutionsData } from "@/types/solutions";
+import EditorText from "@/components/ui/EditorText/EditorText";
 
 export default async function Support({ steps, content }: { steps: SupportStep[]; content?: SolutionsData["support"]["content"] }) {
   const t = await getTranslations("SolutionsPage.support");
@@ -22,8 +23,8 @@ export default async function Support({ steps, content }: { steps: SupportStep[]
       overlay={hasImageBadge ? (
         <span className="sol_chip_overlay">
           <span>
-            {imageBadgeTitle}
-            {imageBadgeSubtitle && <><br />{imageBadgeSubtitle}</>}
+            <EditorText>{imageBadgeTitle}</EditorText>
+            {imageBadgeSubtitle && <><br /><EditorText>{imageBadgeSubtitle}</EditorText></>}
           </span>
         </span>
       ) : null}
@@ -31,10 +32,10 @@ export default async function Support({ steps, content }: { steps: SupportStep[]
       kicker={content?.kicker ?? t("kicker")}
       title={content?.title ?? t("title")}
     >
-      <p className="sol_block__text">{content?.body ?? t("body")}</p>
+      <p className="sol_block__text"><EditorText>{content?.body ?? t("body")}</EditorText></p>
       {content?.note && (
         <p className="sol_block__note">
-          <strong>{t("noteLabel")}</strong> {content.note}
+          <strong>{t("noteLabel")}</strong> <EditorText>{content.note}</EditorText>
         </p>
       )}
       <ol className="support_steps">
@@ -42,15 +43,15 @@ export default async function Support({ steps, content }: { steps: SupportStep[]
           <li key={s.id}>
             <span aria-hidden="true">{i + 1}</span>
             <div>
-              <h3>{s.title}</h3>
-              <p>{s.body}</p>
+              <h3><EditorText>{s.title}</EditorText></h3>
+              <p><EditorText>{s.body}</EditorText></p>
             </div>
           </li>
         ))}
       </ol>
       {(!content?.buttons || (button && button.label !== "")) && (
         <SmartLink href={button?.href ?? routes.contactType("support")} className="sol_pill_btn sol_pill_btn--navy">
-          <span>{button?.label ?? t("cta")}</span>
+          <span><EditorText>{button?.label ?? t("cta")}</EditorText></span>
           <ArrowRight size={12} />
         </SmartLink>
       )}

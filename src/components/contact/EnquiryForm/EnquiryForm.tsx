@@ -4,6 +4,7 @@ import "./_EnquiryForm.scss";
 import { useId, useRef, useState, type FormEvent } from "react";
 import { ArrowRight, CheckIcon, PlusIcon, SparkIcon } from "@/components/ui/Icons/Icons";
 import { enquiryTypes, type ContactSettings, type EnquiryPayload, type EnquiryOption, type EnquiryResponse } from "@/types/contact";
+import EditorText from "@/components/ui/EditorText/EditorText";
 
 export type EnquiryLabels = {
   step1: string; step2: string; step3: string;
@@ -100,7 +101,7 @@ export default function EnquiryForm({ labels, locale, types, defaultType, settin
   const err = (k: Field) =>
     errors[k] ? (
       <p className="enq_field__error" id={`${id}-${k}-err`}>
-        {errors[k]}
+        <EditorText>{errors[k]}</EditorText>
       </p>
     ) : null;
 
@@ -114,25 +115,25 @@ export default function EnquiryForm({ labels, locale, types, defaultType, settin
                 <span className="enq_success__icon" aria-hidden="true">
                   <CheckIcon size={22} />
                 </span>
-                <h2>{labels.successTitle}</h2>
-                <p>{serverMessage || labels.successBody}</p>
+                <h2><EditorText>{labels.successTitle}</EditorText></h2>
+                <p><EditorText>{serverMessage || labels.successBody}</EditorText></p>
                 {reference && <p><strong>{labels.reference}:</strong> <bdi>{reference}</bdi></p>}
                 <button type="button" className="enq_submit enq_submit--ghost" onClick={reset}>
-                  {labels.another}
+                  <EditorText>{labels.another}</EditorText>
                 </button>
               </div>
             ) : (
               <form ref={formRef} className="enq_form" noValidate onSubmit={onSubmit}>
                 {Object.values(errors).some(Boolean) && (
                   <p className="enq_form__summary" role="alert">
-                    {labels.errorSummary}
+                    <EditorText>{labels.errorSummary}</EditorText>
                   </p>
                 )}
 
                 <fieldset className="enq_step">
                   <legend>
                     <span aria-hidden="true">1</span>
-                    {labels.step1}
+                    <EditorText>{labels.step1}</EditorText>
                   </legend>
                   <div className="enq_types" role="radiogroup" aria-label={labels.typesLegend}>
                     {types.map(({ slug: tp, title, body }, i) => (
@@ -142,8 +143,8 @@ export default function EnquiryForm({ labels, locale, types, defaultType, settin
                           <i />
                           <i />
                         </span>
-                        <span className="enq_type__title">{title}</span>
-                        <span className="enq_type__body">{body}</span>
+                        <span className="enq_type__title"><EditorText>{title}</EditorText></span>
+                        <span className="enq_type__body"><EditorText>{body}</EditorText></span>
                         <span className="enq_type__check" aria-hidden="true">
                           <CheckIcon size={11} />
                         </span>
@@ -155,39 +156,39 @@ export default function EnquiryForm({ labels, locale, types, defaultType, settin
                 <fieldset className="enq_step">
                   <legend>
                     <span aria-hidden="true">2</span>
-                    {labels.step2}
+                    <EditorText>{labels.step2}</EditorText>
                   </legend>
                   <div className="enq_grid">
                     <div className="enq_field">
-                      <label htmlFor={`${id}-fullName`}>{labels.fullName}</label>
+                      <label htmlFor={`${id}-fullName`}><EditorText>{labels.fullName}</EditorText></label>
                       <input type="text" autoComplete="name" required onChange={(e) => set("fullName")(e.target.value)} {...fieldProps("fullName")} />
                       {err("fullName")}
                     </div>
                     <div className="enq_field">
-                      <label htmlFor={`${id}-organisation`}>{labels.organisation}</label>
+                      <label htmlFor={`${id}-organisation`}><EditorText>{labels.organisation}</EditorText></label>
                       <input type="text" autoComplete="organization" required onChange={(e) => set("organisation")(e.target.value)} {...fieldProps("organisation")} />
                       {err("organisation")}
                     </div>
                     <div className="enq_field">
-                      <label htmlFor={`${id}-email`}>{labels.email}</label>
+                      <label htmlFor={`${id}-email`}><EditorText>{labels.email}</EditorText></label>
                       <input type="email" autoComplete="email" inputMode="email" dir="ltr" required onChange={(e) => set("email")(e.target.value)} {...fieldProps("email")} />
                       <p className="enq_field__hint" id={`${id}-email-hint`}>
-                        {labels.emailHint}
+                        <EditorText>{labels.emailHint}</EditorText>
                       </p>
                       {err("email")}
                     </div>
                     <div className="enq_field">
                       <label htmlFor={`${id}-phone`}>
-                        {labels.phone} <span>{labels.optional}</span>
+                        <EditorText>{labels.phone}</EditorText> <span><EditorText>{labels.optional}</EditorText></span>
                       </label>
                       <input id={`${id}-phone`} name="phone" type="tel" autoComplete="tel" inputMode="tel" dir="ltr" value={values.phone} aria-describedby={`${id}-phone-hint`} onChange={(e) => set("phone")(e.target.value)} />
                       <p className="enq_field__hint" id={`${id}-phone-hint`}>
-                        {labels.phoneHint}
+                        <EditorText>{labels.phoneHint}</EditorText>
                       </p>
                     </div>
                     <div className="enq_field enq_field--full">
                       <label htmlFor={`${id}-location`}>
-                        {labels.location} <span>{labels.optional}</span>
+                        <EditorText>{labels.location}</EditorText> <span><EditorText>{labels.optional}</EditorText></span>
                       </label>
                       <input id={`${id}-location`} name="location" type="text" autoComplete="address-level2" value={values.location} onChange={(e) => set("location")(e.target.value)} />
                     </div>
@@ -197,13 +198,13 @@ export default function EnquiryForm({ labels, locale, types, defaultType, settin
                 <fieldset className="enq_step">
                   <legend>
                     <span aria-hidden="true">3</span>
-                    {labels.step3}
+                    <EditorText>{labels.step3}</EditorText>
                   </legend>
                   <div className="enq_field enq_field--full">
-                    <label htmlFor={`${id}-message`}>{labels.message}</label>
+                    <label htmlFor={`${id}-message`}><EditorText>{labels.message}</EditorText></label>
                     <textarea rows={5} required onChange={(e) => set("message")(e.target.value)} {...fieldProps("message")} />
                     <p className="enq_field__hint" id={`${id}-message-hint`}>
-                      {labels.messageHint}
+                      <EditorText>{labels.messageHint}</EditorText>
                     </p>
                     {err("message")}
                   </div>
@@ -214,13 +215,13 @@ export default function EnquiryForm({ labels, locale, types, defaultType, settin
                         <PlusIcon size={11} />
                       </span>
                       <span>
-                        <strong>{labels.techTitle}</strong>
-                        <small>{labels.techBody}</small>
+                        <strong><EditorText>{labels.techTitle}</EditorText></strong>
+                        <small><EditorText>{labels.techBody}</EditorText></small>
                       </span>
                     </button>
                     <div id={`${id}-tech`} className="enq_tech__panel" hidden={!showTech}>
                       <label htmlFor={`${id}-technicalDetails`}>
-                        {labels.techField} <span>{labels.optional}</span>
+                        <EditorText>{labels.techField}</EditorText> <span><EditorText>{labels.optional}</EditorText></span>
                       </label>
                       <textarea id={`${id}-technicalDetails`} name="technicalDetails" rows={4} value={values.technicalDetails} onChange={(e) => set("technicalDetails")(e.target.value)} />
                     </div>
@@ -228,18 +229,18 @@ export default function EnquiryForm({ labels, locale, types, defaultType, settin
                 </fieldset>
 
                 <div className="enq_privacy">
-                  <p>{labels.privacyTitle}</p>
-                  <p>{labels.privacyBody}</p>
+                  <p><EditorText>{labels.privacyTitle}</EditorText></p>
+                  <p><EditorText>{labels.privacyBody}</EditorText></p>
                 </div>
 
                 {status === "error" && (
                   <p className="enq_form__summary" role="alert">
-                    {labels.errorServer}
+                    <EditorText>{labels.errorServer}</EditorText>
                   </p>
                 )}
 
                 <button type="submit" className="enq_submit" disabled={status === "sending"}>
-                  <span>{status === "sending" ? labels.sending : labels.submit}</span>
+                  <span><EditorText>{status === "sending" ? labels.sending : labels.submit}</EditorText></span>
                   <ArrowRight size={14} />
                 </button>
               </form>
@@ -248,8 +249,8 @@ export default function EnquiryForm({ labels, locale, types, defaultType, settin
 
           <aside className="col-12 col-lg-4 enq_aside">
             <div className="enq_summary">
-              <p className="enq_kicker">{labels.summaryKicker}</p>
-              <p className="enq_summary__type">{types.find((o) => o.slug === type)?.title}</p>
+              <p className="enq_kicker"><EditorText>{labels.summaryKicker}</EditorText></p>
+              <p className="enq_summary__type"><EditorText>{types.find((o) => o.slug === type)?.title}</EditorText></p>
               <p className="enq_summary__progress">{labels.progress.replace("{done}", String(doneCount)).replace("{total}", String(required.length))}</p>
               <span className="enq_summary__bar" aria-hidden="true">
                 <span style={{ width: `${(doneCount / required.length) * 100}%` }} />
@@ -258,34 +259,34 @@ export default function EnquiryForm({ labels, locale, types, defaultType, settin
                 {required.map((r) => (
                   <li key={r.key} className={r.done ? "is_done" : ""}>
                     <span aria-hidden="true" />
-                    {r.label}
+                    <EditorText>{r.label}</EditorText>
                   </li>
                 ))}
               </ul>
             </div>
             <div className="enq_note">
-              <p className="enq_kicker">{labels.nextTitle}</p>
-              <p>{labels.nextBody}</p>
+              <p className="enq_kicker"><EditorText>{labels.nextTitle}</EditorText></p>
+              <p><EditorText>{labels.nextBody}</EditorText></p>
             </div>
             <div className="enq_note">
-              <p className="enq_kicker">{labels.contactTitle}</p>
+              <p className="enq_kicker"><EditorText>{labels.contactTitle}</EditorText></p>
               {settings && Object.values(settings).some(Boolean) ? (
                 <div className="enq_contact_details">
-                  {settings.headOffice && <p><strong>{labels.location}:</strong> {settings.headOffice}</p>}
-                  {settings.businessHours && <p><strong>{labels.businessHours}:</strong> {settings.businessHours}</p>}
-                  {settings.phone && <p><strong>{labels.phone}:</strong> <a href={`tel:${settings.phone.replace(/[^+\d]/g, "")}`} dir="ltr">{settings.phone}</a></p>}
-                  {settings.publicEmail && <p><strong>{labels.email}:</strong> <a href={`mailto:${settings.publicEmail}`} dir="ltr">{settings.publicEmail}</a></p>}
-                  {settings.mapLink && <p><a href={settings.mapLink} target="_blank" rel="noopener noreferrer">{labels.map}</a></p>}
+                  {settings.headOffice && <p><strong><EditorText>{labels.location}</EditorText>:</strong> <EditorText>{settings.headOffice}</EditorText></p>}
+                  {settings.businessHours && <p><strong><EditorText>{labels.businessHours}</EditorText>:</strong> <EditorText>{settings.businessHours}</EditorText></p>}
+                  {settings.phone && <p><strong><EditorText>{labels.phone}</EditorText>:</strong> <a href={`tel:${settings.phone.replace(/[^+\d]/g, "")}`} dir="ltr"><EditorText>{settings.phone}</EditorText></a></p>}
+                  {settings.publicEmail && <p><strong><EditorText>{labels.email}</EditorText>:</strong> <a href={`mailto:${settings.publicEmail}`} dir="ltr"><EditorText>{settings.publicEmail}</EditorText></a></p>}
+                  {settings.mapLink && <p><a href={settings.mapLink} target="_blank" rel="noopener noreferrer"><EditorText>{labels.map}</EditorText></a></p>}
                 </div>
-              ) : <p>{labels.contactBody}</p>}
+              ) : <p><EditorText>{labels.contactBody}</EditorText></p>}
             </div>
             <div className="enq_note enq_note--urgent">
               <span aria-hidden="true">
                 <SparkIcon size={12} />
               </span>
               <div>
-                <p>{labels.urgentTitle}</p>
-                <p>{labels.urgentBody}</p>
+                <p><EditorText>{labels.urgentTitle}</EditorText></p>
+                <p><EditorText>{labels.urgentBody}</EditorText></p>
               </div>
             </div>
           </aside>

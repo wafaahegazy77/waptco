@@ -5,6 +5,7 @@ import Reveal from "@/components/animations/Reveal";
 import CountUp from "@/components/animations/CountUp";
 import { richTags } from "@/lib/richTags";
 import type { Stat, ValueCard } from "@/types/home";
+import EditorText from "@/components/ui/EditorText/EditorText";
 
 export default async function WhyWaptco({ stats, values }: { stats: Stat[]; values: ValueCard[] }) {
   const { t } = await getHomeSection("Why");
@@ -15,18 +16,18 @@ export default async function WhyWaptco({ stats, values }: { stats: Stat[]; valu
       <div className="container">
         <div className="row why_section__row">
           <div className="col-12 col-lg-5">
-            <SectionTag tone="dark">{t("tag")}</SectionTag>
+            <SectionTag tone="dark"><EditorText>{t("tag")}</EditorText></SectionTag>
             <h2 id="why-title" className="why_section__title">
-              {t.rich("title", richTags)}
+              <EditorText>{t.rich("title", richTags)}</EditorText>
             </h2>
             <div className="why_section__commitment" data-reveal="up">
-              <h3>{t("commitmentLabel")}</h3>
-              <p>{t("commitmentBody")}</p>
+              <h3><EditorText>{t("commitmentLabel")}</EditorText></h3>
+              <p><EditorText>{t("commitmentBody")}</EditorText></p>
             </div>
             <dl className="why_section__stats" aria-label={t("statsLabel")} data-reveal="stagger">
               {stats.map((s) => (
                 <div key={s.id} className="why_stat">
-                  <dt>{s.label}</dt>
+                  <dt><EditorText>{s.label}</EditorText></dt>
                   <dd>
                     <CountUp value={s.value} />
                   </dd>
@@ -41,8 +42,8 @@ export default async function WhyWaptco({ stats, values }: { stats: Stat[]; valu
                   <span className="why_card__num" aria-hidden="true">
                     {v.number}
                   </span>
-                  <h3>{v.title}</h3>
-                  <p>{v.body}</p>
+                  <h3><EditorText>{v.title}</EditorText></h3>
+                  <p><EditorText>{v.body}</EditorText></p>
                 </Reveal>
               ))}
             </ul>
