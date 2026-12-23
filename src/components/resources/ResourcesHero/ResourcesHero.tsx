@@ -23,9 +23,9 @@ export default async function ResourcesHero({ copy }: { copy?: ResourcesCopy["he
         <div className="container page_hero_pad">
           <div className="row res_hero__row">
             <div className="col-12 col-lg-6">
-              <PageIntro crumbs={[{ label: tc("home"), href: "/" }, { label: t("crumb") }]} crumbsLabel={tc("breadcrumbLabel")} tag={t("tag")} title={copy?.title ?? t.rich("title", richTags)} lead={copy?.lead ?? t("lead")}>
-                {copy?.primaryLabel !== "" && <Button href={copy?.primaryHref ?? routes.resourcesLibrary} withArrow><EditorText>{copy?.primaryLabel ?? t("ctaPrimary")}</EditorText></Button>}
-                {copy?.secondaryLabel !== "" && <Button href={copy?.secondaryHref ?? routes.contactType("chemicals")} variant="outline"><EditorText>{copy?.secondaryLabel ?? t("ctaSecondary")}</EditorText></Button>}
+              <PageIntro crumbs={[{ label: tc("home"), href: "/" }, { label: t("crumb") }]} crumbsLabel={tc("breadcrumbLabel")} tag={copy?.tag ?? t("tag")} title={copy?.title ?? t.rich("title", richTags)} lead={copy?.lead ?? t("lead")}>
+                {(copy?.primaryLabel ?? t("ctaPrimary")) !== "" && <Button href={copy?.primaryHref ?? routes.resourcesLibrary} withArrow><EditorText>{copy?.primaryLabel ?? t("ctaPrimary")}</EditorText></Button>}
+                {(copy?.secondaryLabel ?? t("ctaSecondary")) !== "" && <Button href={copy?.secondaryHref ?? routes.contactType("chemicals")} variant="outline"><EditorText>{copy?.secondaryLabel ?? t("ctaSecondary")}</EditorText></Button>}
               </PageIntro>
             </div>
             <div className="col-12 col-lg-6">

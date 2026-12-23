@@ -28,17 +28,40 @@ function records(value: unknown): ApiRecord[] {
 }
 
 function localized(value: unknown, locale: string): string | null {
+  if (isRecord(value) && Object.prototype.hasOwnProperty.call(value, locale)) {
+    const preferred = value[locale];
+    if (preferred === null) return "";
+    if (typeof preferred === "string") return localizedPublicText(preferred, locale, samplePlaceholders);
+    return preferred === undefined ? "" : null;
+  }
   return localizedPublicText(value, locale, samplePlaceholders);
 }
 
-function text(record: ApiRecord, key: string, locale: string): string | null {
+function hasField(record: ApiRecord, key: string): boolean {
+  return Object.prototype.hasOwnProperty.call(record, key);
+}
+
+function text(record: ApiRecord, key: string, locale: string, authoritative = false): string | null {
+  if (!hasField(record, key)) return authoritative ? "" : null;
   return localized(record[key], locale);
 }
 
-function paragraph(record: ApiRecord, key: string, locale: string): string | null {
-  const value = text(record, key, locale);
-  if (value === "") return "";
-  return value && value.length >= 24 ? value : null;
+function paragraph(record: ApiRecord, key: string, locale: string, authoritative = false): string | null {
+  return text(record, key, locale, authoritative);
+}
+
+function buttonLabel(button: ApiRecord, locale: string, authoritative: boolean): string | null {
+  return text(button, "label", locale, authoritative);
+}
+
+function buttonHref(button: ApiRecord, parse: (value: unknown) => string | null, authoritative: boolean): string | null {
+  if (!hasField(button, "link")) return authoritative ? "" : null;
+  return parse(button.link) ?? "";
+}
+
+function media(record: ApiRecord, key: string, authoritative: boolean): string | null {
+  if (!hasField(record, key)) return authoritative ? "" : null;
+  return publicMediaField(record[key]);
 }
 
 function sectionByKey(sections: ApiSection[], key: string): ApiSection | undefined {
@@ -168,8 +191,8 @@ function mapResource(
   apiIdToSlug: Map<string, string>,
 ): { entry: ResourceEntry; categoryTitle: string | null } | null {
   const title = text(item, "title", locale);
-  const description = text(item, "description", locale);
-  if (!title || !description) return null;
+  const description = text(item, "description", locale) ?? "";
+  if (!title) return null;
 
   const id = resourceId(item.id, `resource-${index + 1}`);
   const category = isRecord(item.category) ? item.category : {};
@@ -177,9 +200,7 @@ function mapResource(
     ?? (category.id == null ? null : apiIdToSlug.get(String(category.id)))
     ?? slugOf(category.id);
   const categoryName = text(category, "name", locale);
-  const resolvedCategory = slug
-    ?? (categories.length === 1 ? categories[0].id : null)
-    ?? "uncategorized";
+  const resolvedCategory = slug ?? "";
   const files = isRecord(item.files) ? item.files : {};
   let fileLocale = locale.toUpperCase();
   let localizedFiles = isRecord(files[fileLocale]) ? files[fileLocale] as ApiRecord : {};
@@ -194,7 +215,7 @@ function mapResource(
   const previewUrl = publicPreviewUrl
     ? `/api/resources/${encodeURIComponent(id)}/preview?lang=${fileLocale}`
     : null;
-  const rawFormat = typeof item.format === "string" && item.format.trim() ? item.format.trim() : "PDF";
+  const rawFormat = typeof item.format === "string" ? item.format.trim() : "";
   const pagesValue = Number(item.pages);
   const pages = Number.isInteger(pagesValue) && pagesValue > 0 ? pagesValue : null;
 
@@ -228,10 +249,12 @@ export const getResourcesData = cache(async (locale: string): Promise<ResourcesD
   const pagePayload = pageResult.status === "fulfilled" && isRecord(pageResult.value.data?.data)
     ? pageResult.value.data.data
     : {};
+  const pageDataAvailable = pageResult.status === "fulfilled" && isRecord(pageResult.value.data?.data);
   const sections = records(pagePayload.sections) as ApiSection[];
   const libraryPayload = libraryResult.status === "fulfilled" && isRecord(libraryResult.value.data?.data)
     ? libraryResult.value.data.data
     : {};
+  const libraryDataAvailable = libraryResult.status === "fulfilled" && isRecord(libraryResult.value.data?.data);
 
   const heroSection = sectionByKey(sections, "hero");
   const categoriesSection = sectionByKey(sections, "categories");
@@ -246,20 +269,25 @@ export const getResourcesData = cache(async (locale: string): Promise<ResourcesD
   const primaryButton = isRecord(heroContent.button1) ? heroContent.button1 : {};
   const secondaryButton = isRecord(heroContent.button2) ? heroContent.button2 : {};
   const ctaButton = isRecord(ctaSource.button) ? ctaSource.button : {};
+  const heroTagKey = hasField(heroContent, "eyebrow")
+    ? "eyebrow"
+    : hasField(heroContent, "tag")
+      ? "tag"
+      : "label";
 
   const categorySectionRows = categoriesSection?.external;
   const categorySource = Array.isArray(libraryPayload.categories) ? libraryPayload.categories : categorySectionRows;
-  const mappedCategories = categoryRows(categorySource, locale, fallback.categories);
+  const mappedCategories = categoryRows(categorySource, locale, !pageDataAvailable && !libraryDataAvailable ? fallback.categories : []);
   const resourceSource = mergeUniqueRecords(
     libraryPayload.resources,
     libraryPayload.hero,
     librarySection?.external,
     heroSection?.external,
   );
-  const resourceSourceAvailable = Array.isArray(libraryPayload.resources)
-    || Array.isArray(libraryPayload.hero)
-    || Array.isArray(librarySection?.external)
-    || Array.isArray(heroSection?.external);
+  const resourceSourceAvailable = hasField(libraryPayload, "resources")
+    || hasField(libraryPayload, "hero")
+    || hasField(librarySection ?? {}, "external")
+    || hasField(heroSection ?? {}, "external");
   const mappedResources = resourceSource
     .map((item, index) => mapResource(item, index, locale, mappedCategories.categories, mappedCategories.apiIdToSlug))
     .filter((item): item is { entry: ResourceEntry; categoryTitle: string | null } => item !== null)
@@ -267,25 +295,31 @@ export const getResourcesData = cache(async (locale: string): Promise<ResourcesD
 
   const copy: ResourcesCopy = {
     hero: {
-      title: text(heroContent, "heading", locale),
-      lead: paragraph(heroContent, "intro", locale),
-      primaryLabel: localized(primaryButton.label, locale),
-      primaryHref: samePageAnchor(primaryButton.link),
-      secondaryLabel: localized(secondaryButton.label, locale),
-      secondaryHref: safeInternalUrl(secondaryButton.link),
+      tag: text(heroContent, heroTagKey, locale, pageDataAvailable),
+      title: text(heroContent, "heading", locale, pageDataAvailable),
+      lead: paragraph(heroContent, "intro", locale, pageDataAvailable),
+      primaryLabel: buttonLabel(primaryButton, locale, pageDataAvailable),
+      primaryHref: buttonHref(primaryButton, samePageAnchor, pageDataAvailable),
+      secondaryLabel: buttonLabel(secondaryButton, locale, pageDataAvailable),
+      secondaryHref: buttonHref(secondaryButton, safeInternalUrl, pageDataAvailable),
     },
-    categories: { title: text(categoriesContent, "heading", locale), intro: text(categoriesContent, "intro", locale) },
+    categories: {
+      title: text(categoriesContent, "heading", locale, pageDataAvailable),
+      intro: text(categoriesContent, "intro", locale, pageDataAvailable),
+    },
     library: {
-      title: text(libraryContent, "heading", locale),
-      intro: paragraph(libraryContent, "note", locale) ?? paragraph(libraryContent, "intro", locale),
-      searchPlaceholder: text(libraryContent, "searchPlaceholder", locale),
+      title: text(libraryContent, "heading", locale, pageDataAvailable),
+      intro: hasField(libraryContent, "note")
+        ? paragraph(libraryContent, "note", locale, pageDataAvailable)
+        : paragraph(libraryContent, "intro", locale, pageDataAvailable),
+      searchPlaceholder: text(libraryContent, "searchPlaceholder", locale, pageDataAvailable),
     },
     cta: {
-      title: text(ctaSource, "heading", locale),
-      body: paragraph(ctaSource, "text", locale),
-      button: localized(ctaButton.label, locale),
-      href: safeExternalUrl(ctaButton.link) ?? safeInternalUrl(ctaButton.link),
-      image: publicMediaField(ctaSource.backgroundImage),
+      title: text(ctaSource, "heading", locale, pageDataAvailable),
+      body: paragraph(ctaSource, "text", locale, pageDataAvailable),
+      button: buttonLabel(ctaButton, locale, pageDataAvailable),
+      href: buttonHref(ctaButton, (value) => safeExternalUrl(value) ?? safeInternalUrl(value), pageDataAvailable),
+      image: media(ctaSource, "backgroundImage", pageDataAvailable),
     },
   };
 
@@ -293,9 +327,9 @@ export const getResourcesData = cache(async (locale: string): Promise<ResourcesD
 
   const categories = [...mappedCategories.categories];
   mappedResources.forEach(({ entry, categoryTitle }) => {
+    if (!entry.category) return;
     if (categories.some((category) => category.id === entry.category)) return;
-    const fallbackCategory = fallback.categories.find((category) => category.id === entry.category);
-    categories.push({ id: entry.category, title: categoryTitle ?? fallbackCategory?.title ?? entry.category });
+    categories.push({ id: entry.category, title: categoryTitle ?? entry.category });
   });
 
   return {

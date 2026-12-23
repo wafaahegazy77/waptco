@@ -123,7 +123,7 @@ export default function LibraryBrowser({ data, text, labels }: Props) {
                   </span>
                   <div className="lib_card__body">
                     <h3><EditorText>{e.title}</EditorText></h3>
-                    <p><EditorText>{e.description}</EditorText></p>
+                    {e.description !== "" && <p><EditorText>{e.description}</EditorText></p>}
                     <p className="lib_card__meta">
                       <strong><EditorText>{catTitle(e.category)}</EditorText></strong>
                       <span>{meta(e)}</span>
@@ -167,7 +167,7 @@ export default function LibraryBrowser({ data, text, labels }: Props) {
               <strong><EditorText>{catTitle(preview.category)}</EditorText></strong>
               <span>{meta(preview)}</span>
             </p>
-            <p><EditorText>{preview.description}</EditorText></p>
+            {preview.description !== "" && <p><EditorText>{preview.description}</EditorText></p>}
             {preview.previewUrl ? (
               <iframe className="lib_dialog__preview" src={preview.previewUrl} title={`${labels.preview}: ${preview.title}`} />
             ) : (

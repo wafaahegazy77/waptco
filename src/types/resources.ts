@@ -14,7 +14,7 @@ export type ResourceEntry = {
 };
 
 export type ResourcesCopy = {
-  hero?: { title: string | null; lead: string | null; primaryLabel: string | null; primaryHref: string | null; secondaryLabel: string | null; secondaryHref: string | null };
+  hero?: { tag: string | null; title: string | null; lead: string | null; primaryLabel: string | null; primaryHref: string | null; secondaryLabel: string | null; secondaryHref: string | null };
   categories?: { title: string | null; intro: string | null };
   library?: { title: string | null; intro: string | null; searchPlaceholder: string | null };
   cta?: { title: string | null; body: string | null; button: string | null; href: string | null; image: string | null };

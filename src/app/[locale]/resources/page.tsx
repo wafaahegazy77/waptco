@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
+import { getPublicSeoData } from "@/lib/api/seo";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { getResourcesData } from "@/lib/api/resources";
 import { richTags } from "@/lib/richTags";
@@ -13,7 +14,14 @@ type Props = { params: Promise<{ locale: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "ResourcesPage.meta" });
-  return pageMetadata({ locale, path: "resources", title: t("title"), description: t("description") });
+  const seo = await getPublicSeoData("resources", locale);
+  return pageMetadata({
+    locale,
+    path: "resources",
+    title: seo?.title ?? t("title"),
+    description: seo?.description ?? t("description"),
+    image: seo?.image,
+  });
 }
 
 export default async function ResourcesPage({ params }: Props) {
