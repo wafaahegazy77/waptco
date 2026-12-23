@@ -181,9 +181,19 @@ function mapResource(
     ?? (categories.length === 1 ? categories[0].id : null)
     ?? "uncategorized";
   const files = isRecord(item.files) ? item.files : {};
-  const localizedFiles = isRecord(files[locale.toUpperCase()]) ? files[locale.toUpperCase()] as ApiRecord : {};
-  const previewUrl = fileUrl(localizedFiles.preview, id, locale, "preview");
-  const downloadUrl = fileUrl(localizedFiles.download, id, locale, "download");
+  let fileLocale = locale.toUpperCase();
+  let localizedFiles = isRecord(files[fileLocale]) ? files[fileLocale] as ApiRecord : {};
+  let publicPreviewUrl = fileUrl(localizedFiles.preview, id, fileLocale, "preview");
+  let downloadUrl = fileUrl(localizedFiles.download, id, fileLocale, "download");
+  if (locale === "ar" && !publicPreviewUrl && !downloadUrl) {
+    fileLocale = "EN";
+    localizedFiles = isRecord(files.EN) ? files.EN as ApiRecord : {};
+    publicPreviewUrl = fileUrl(localizedFiles.preview, id, fileLocale, "preview");
+    downloadUrl = fileUrl(localizedFiles.download, id, fileLocale, "download");
+  }
+  const previewUrl = publicPreviewUrl
+    ? `/api/resources/${encodeURIComponent(id)}/preview?lang=${fileLocale}`
+    : null;
   const rawFormat = typeof item.format === "string" && item.format.trim() ? item.format.trim() : "PDF";
   const pagesValue = Number(item.pages);
   const pages = Number.isInteger(pagesValue) && pagesValue > 0 ? pagesValue : null;
