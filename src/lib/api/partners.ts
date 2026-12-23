@@ -217,11 +217,14 @@ function categoryIcon(name: string, fallback: TechIcon | undefined): TechIcon {
 
 function categoriesFromApi(value: unknown, locale: string, fallback: TechCategory[]): TechCategory[] {
   if (!Array.isArray(value)) return fallback;
+  const usedIds = new Set<string>();
   const mapped = records(value).flatMap((item, index) => {
     const title = text(item, "name", locale);
     const body = text(item, "description", locale);
     if (!title || !body) return [];
-    const id = idOf(item.id, fallback[index]?.id ?? `category-${index + 1}`);
+    const preferredId = idOf(item.id, fallback[index]?.id ?? `category-${index + 1}`);
+    const id = usedIds.has(preferredId) ? `${preferredId}-${index + 1}` : preferredId;
+    usedIds.add(id);
     return [{ id, icon: categoryIcon(title, fallback[index]?.icon), title, body }];
   });
   return mapped;
@@ -342,7 +345,11 @@ export const getPartnersData = cache(async (locale: string): Promise<PartnersDat
       ? []
       : fallback.nodes;
 
-  const categoryRows = Array.isArray(partnersPayload.categories) ? partnersPayload.categories : categorySection?.external;
+  // Categories belong to the Pages & Home → Partners section. Prefer that
+  // authoritative ordered list and use the standalone endpoint only as fallback.
+  const categoryRows = Array.isArray(categorySection?.external)
+    ? categorySection.external
+    : partnersPayload.categories;
   const heroLink = isRecord(relationships.link) ? relationships.link : {};
   const ctaButton = isRecord(ctaSource.button) ? ctaSource.button : {};
 
