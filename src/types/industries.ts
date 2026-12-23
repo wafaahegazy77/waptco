@@ -3,6 +3,7 @@ import type { ImageAsset } from "./home";
 export type HeroCard = { id: string; title: string; href: string; image: ImageAsset };
 export type Factor = { id: string; strong: string; light: string; body: string };
 export type AppLink = { id: string; label: string };
+export type IndustryCmsIcon = "Target" | "Loop" | "Check" | "Clock" | "Shield" | "Drop" | "Gauge" | "Leaf";
 export type Application = {
   id: string;
   index: string;
@@ -12,12 +13,12 @@ export type Application = {
   chip: string;
   links: AppLink[];
   image: ImageAsset;
-  /** Optional highlight strip (Industrial). */
-  highlight?: { strong: string; rest: string };
-  /** Optional mini stats (Potable). */
-  stats?: { value: string; label: string }[];
+  /** First CMS highlight, displayed in the existing full-width callout. */
+  highlight?: { strong: string; rest: string; icon?: IndustryCmsIcon | null };
+  /** Remaining CMS highlights, displayed as compact metric cards. */
+  stats?: { value: string; label: string; icon?: IndustryCmsIcon | null }[];
   /** Optional badge on the image (Process). */
-  badge?: { title: string; body: string };
+  badge?: { title: string; body: string; icon?: IndustryCmsIcon | null };
 };
 export type Question = { id: string; kicker: string; number: string; question: string };
 export type CapabilityRow = { id: string; number: string; title: string; body: string; tag: string };

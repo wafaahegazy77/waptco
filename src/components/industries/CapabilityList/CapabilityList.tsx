@@ -34,9 +34,9 @@ export default async function CapabilityList({ rows, copy }: { rows: CapabilityR
               </span>
               <h3><EditorText>{r.title}</EditorText></h3>
               <p><EditorText>{r.body}</EditorText></p>
-              <span className="caplist_section__tag" dir="ltr">
+              {r.tag && <span className="caplist_section__tag" dir="ltr">
                 <EditorText>{r.tag}</EditorText>
-              </span>
+              </span>}
               <SmartLink href={routes.solutions} className="caplist_section__arrow" ariaLabel={`${normalizeEditorText(copy?.more ?? t("more"))}: ${normalizeEditorText(r.title)}`}>
                 <ArrowRight size={13} />
               </SmartLink>

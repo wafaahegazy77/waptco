@@ -100,6 +100,38 @@ export const TargetIcon = (p: IconProps) => (
     <circle cx="8" cy="8" r="0.8" fill="currentColor" />
   </Svg>
 );
+export const ClockIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="8" cy="8" r="5.8" />
+    <path d="M8 4.5V8l2.5 1.6" />
+  </Svg>
+);
+export const ShieldIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M8 1.8 13 3.7v3.9c0 3-2 5.3-5 6.6-3-1.3-5-3.6-5-6.6V3.7l5-1.9z" />
+    <path d="m5.8 7.8 1.5 1.5 3-3" />
+  </Svg>
+);
+export const DropIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M8 1.8S3.5 7 3.5 10a4.5 4.5 0 0 0 9 0c0-3-4.5-8.2-4.5-8.2z" />
+    <path d="M6 10.2a2.2 2.2 0 0 0 2.2 2.2" />
+  </Svg>
+);
+export const GaugeIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M2.2 11a6 6 0 1 1 11.6 0" />
+    <path d="m8 9.2 3-3" />
+    <circle cx="8" cy="9.2" r=".8" fill="currentColor" />
+    <path d="M4.2 12.4h7.6" />
+  </Svg>
+);
+export const LeafIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M13.5 2.5C7 2.3 3 4.4 3 8.5a4 4 0 0 0 4.2 4c4.3 0 6.4-4.2 6.3-10z" />
+    <path d="M2.8 13.5c2-3.2 4.5-5.4 8-7.2" />
+  </Svg>
+);
 export const WaveIcon = (p: IconProps) => (
   <Svg {...p}>
     <path d="M2 6.5c1.5-1.3 3-1.3 4.5 0s3 1.3 4.5 0 2.2-1 3-.6M2 10c1.5-1.3 3-1.3 4.5 0s3 1.3 4.5 0 2.2-1 3-.6" />

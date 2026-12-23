@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import type { Application, CapabilityRow, Factor, HeroCard, IndustriesData, Question } from "@/types/industries";
+import type { Application, CapabilityRow, Factor, HeroCard, IndustriesData, IndustryCmsIcon, Question } from "@/types/industries";
 import { getPublicApiClient, publicMediaField, safeHref } from "@/lib/api";
 import { localizedPublicText } from "@/lib/api/normalize";
 import ar from "@/mock-api/industries.ar.json";
@@ -53,14 +53,34 @@ function applicationChip(item: ApiRecord, locale: string, fallback: string): str
   return fallback;
 }
 
+function industryIcon(value: unknown): IndustryCmsIcon | null | undefined {
+  if (typeof value !== "string") return value === undefined ? undefined : null;
+  const normalized = value.trim().toLocaleLowerCase();
+  if (!normalized) return null;
+  if (normalized === "no icon") return null;
+  const icons: Record<string, IndustryCmsIcon> = {
+    target: "Target",
+    loop: "Loop",
+    check: "Check",
+    clock: "Clock",
+    shield: "Shield",
+    drop: "Drop",
+    gauge: "Gauge",
+    leaf: "Leaf",
+  };
+  return icons[normalized] ?? null;
+}
+
 function applicationBadge(item: ApiRecord, locale: string, fallback?: Application["badge"]): Application["badge"] {
   const title = text(item, "tag", locale);
   const body = text(item, "tagSubtitle", locale);
-  if (title === null && body === null) return fallback;
+  const hasIcon = Object.prototype.hasOwnProperty.call(item, "tagIcon");
+  if (title === null && body === null) return hasIcon ? undefined : fallback;
   if (!title?.trim() && !body?.trim()) return undefined;
   return {
     title: title?.trim() ? title : "",
     body: body?.trim() ? body : "",
+    ...(hasIcon ? { icon: industryIcon(item.tagIcon) } : {}),
   };
 }
 
@@ -82,7 +102,9 @@ function highlightStats(value: unknown, locale: string): NonNullable<Application
   return records(value).flatMap((item) => {
     const metric = highlightText(item, "value", locale);
     const label = highlightText(item, "label", locale);
-    return metric && label ? [{ value: metric, label }] : [];
+    if (!metric || !label) return [];
+    const hasIcon = Object.prototype.hasOwnProperty.call(item, "icon");
+    return [{ value: metric, label, ...(hasIcon ? { icon: industryIcon(item.icon) } : {}) }];
   });
 }
 
@@ -180,13 +202,19 @@ function applicationRows(value: ApiRecord[], locale: string, fallback: Applicati
     const highlightLabel = firstHighlight ? highlightText(firstHighlight, "label", locale) : null;
     const highlight = highlightsProvided
       ? highlightValue || highlightLabel
-        ? { strong: highlightValue || highlightLabel || "", rest: highlightValue ? highlightLabel || "" : "" }
+        ? {
+            strong: highlightValue || highlightLabel || "",
+            rest: highlightValue ? highlightLabel || "" : "",
+            ...(firstHighlight && Object.prototype.hasOwnProperty.call(firstHighlight, "icon")
+              ? { icon: industryIcon(firstHighlight.icon) }
+              : {}),
+          }
         : undefined
       : base.highlight;
-    const stats = Array.isArray(base.stats)
-      ? highlightsProvided
-        ? highlightStats(item.highlights, locale)
-        : base.stats
+    const stats = highlightsProvided
+      ? highlightStats(highlights.slice(1), locale)
+      : Array.isArray(base.stats)
+        ? base.stats
       : undefined;
 
     if (!heading || !body) return [{
@@ -283,9 +311,12 @@ export const getIndustriesData = cache(async (locale: string): Promise<Industrie
       ? listPayload.industries
       : undefined;
   const sectionIndustrySource = sectionByKey(sections, "industrySections")?.external;
-  const industrySource = listSource ?? (Array.isArray(sectionIndustrySource) ? sectionIndustrySource : undefined);
-  const hasIndustrySource = Array.isArray(industrySource);
-  const industries = records(industrySource);
+  const sectionIndustryRows = records(sectionIndustrySource);
+  const standaloneIndustryRows = records(listSource);
+  // The page payload is the documented source for the Industries CMS section and
+  // includes fields such as tagIcon/highlights. Use the standalone list only as fallback.
+  const industries = sectionIndustryRows.length ? sectionIndustryRows : standaloneIndustryRows;
+  const hasIndustrySource = Array.isArray(sectionIndustrySource) || Array.isArray(listSource);
   const section = (key: string) => sectionByKey(sections, key);
   const content = (key: string) => contentOf(section(key));
 

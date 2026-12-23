@@ -225,6 +225,9 @@
     }
     dd {
       margin: 0 0 2px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       font-size: 1.25rem;
       font-weight: 700;
       color: var(--c-ink);
