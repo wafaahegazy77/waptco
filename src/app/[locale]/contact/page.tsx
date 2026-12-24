@@ -8,7 +8,7 @@ import EnquiryFormWithParams from "@/components/contact/EnquiryForm/EnquiryFormW
 import { enquiryTypes } from "@/types/contact";
 import { getContactPageData } from "@/lib/api/contact";
 
-// Re-read the CMS at most every 5 minutes (same as the backend cache).
+// Re-read the CMS every 60 seconds.
 export const revalidate = 60;
 
 type Props = { params: Promise<{ locale: string }> };
@@ -61,9 +61,10 @@ export default async function ContactPage({ params }: Props) {
     message: api?.fields.message?.label ?? t("message"),
     messageHint: api?.fields.message?.hint ?? t("messageHint"),
     techTitle: t("techTitle"), techBody: t("techBody"), techField: api?.fields.technicalDetails?.label ?? t("techField"),
-    privacyTitle: t("privacyTitle"), privacyBody: t("privacyBody"),
+    privacyTitle: t("privacyTitle"),
     submit: api?.submitLabel ?? t("submit"), sending: t("sending"),
     summaryKicker: t("summaryKicker"), progress: t.raw("progress"),
+    privacyBody: api?.privacyBody ?? t("privacyBody"),
     nextTitle: api?.sideNotes.nextTitle ?? t("nextTitle"), nextBody: api?.sideNotes.nextBody ?? t("nextBody"),
     contactTitle: t("contactTitle"), contactBody: t("contactBody"), businessHours: t("businessHours"), map: t("map"), reference: t("reference"),
     urgentTitle: api?.sideNotes.urgentTitle ?? t("urgentTitle"), urgentBody: api?.sideNotes.urgentBody ?? t("urgentBody"),
@@ -73,7 +74,7 @@ export default async function ContactPage({ params }: Props) {
 
   return (
     <>
-      <ContactHero stepLabels={api?.steps} />
+      <ContactHero stepLabels={api?.steps} intro={api?.intro} />
       <Suspense fallback={<EnquiryForm labels={labels} locale={locale} types={types} defaultType={defaultType} settings={api?.settings} />}>
         <EnquiryFormWithParams labels={labels} locale={locale} types={types} defaultType={defaultType} settings={api?.settings} />
       </Suspense>

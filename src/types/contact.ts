@@ -18,7 +18,10 @@ export type ContactSideNotes = {
   urgentTitle: string | null;
   urgentBody: string | null;
 };
+export type ContactIntroCopy = { title: string | null; description: string | null };
 export type ContactPageData = {
+  intro: ContactIntroCopy;
+  privacyBody: string | null;
   types: EnquiryOption[];
   defaultType: string;
   steps: string[];

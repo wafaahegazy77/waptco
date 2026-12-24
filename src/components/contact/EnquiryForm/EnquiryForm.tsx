@@ -228,10 +228,12 @@ export default function EnquiryForm({ labels, locale, types, defaultType, settin
                   </div>
                 </fieldset>
 
-                <div className="enq_privacy">
-                  <p><EditorText>{labels.privacyTitle}</EditorText></p>
-                  <p><EditorText>{labels.privacyBody}</EditorText></p>
-                </div>
+                {labels.privacyBody.trim() !== "" && (
+                  <div className="enq_privacy">
+                    <p><EditorText>{labels.privacyTitle}</EditorText></p>
+                    <p><EditorText>{labels.privacyBody}</EditorText></p>
+                  </div>
+                )}
 
                 {status === "error" && (
                   <p className="enq_form__summary" role="alert">

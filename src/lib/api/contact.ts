@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import type { ContactFieldCopy, ContactFieldKey, ContactPageData, EnquiryOption } from "@/types/contact";
+import type { ContactFieldCopy, ContactFieldKey, ContactIntroCopy, ContactPageData, EnquiryOption } from "@/types/contact";
 import { getPublicApiClient, safeHref } from "@/lib/api";
 import { getPublicSettings } from "@/lib/api/settings";
 import { localizedPublicText, normalizeEditorMarkup } from "@/lib/api/normalize";
@@ -28,6 +28,15 @@ function localized(value: unknown, locale: string): string | null {
 
 function text(record: ApiRecord, key: string, locale: string): string | null {
   return localized(record[key], locale);
+}
+
+function hasField(record: ApiRecord, key: string): boolean {
+  return Object.prototype.hasOwnProperty.call(record, key);
+}
+
+function cmsText(record: ApiRecord, keys: string[], locale: string, authoritative: boolean): string | null {
+  const key = keys.find((candidate) => hasField(record, candidate));
+  return key ? localized(record[key], locale) : authoritative ? "" : null;
 }
 
 function paragraph(record: ApiRecord, key: string, locale: string): string | null {
@@ -83,19 +92,25 @@ function mapUrl(value: unknown): string | null {
 
 export const getContactPageData = cache(async (locale: string): Promise<ContactPageData | null> => {
   const publicSettings = await getPublicSettings(locale);
-  const fallbackFromSettings = (): ContactPageData | null => publicSettings ? {
-    types: publicSettings.enquiryTypes,
-    defaultType: publicSettings.enquiryTypes[0]?.slug ?? "",
+  const fallbackFromSettings = (
+    intro: ContactIntroCopy = { title: null, description: null },
+    cmsPageAvailable = false,
+    privacyBody: string | null = null,
+  ): ContactPageData | null => publicSettings || cmsPageAvailable ? {
+    intro,
+    privacyBody,
+    types: publicSettings?.enquiryTypes ?? [],
+    defaultType: publicSettings?.enquiryTypes[0]?.slug ?? "",
     steps: [],
     step1Question: null,
     submitLabel: null,
     fields: {},
     settings: {
-      headOffice: setting(publicSettings.contactInfo.headOffice, locale),
-      businessHours: setting(publicSettings.contactInfo.businessHours, locale),
-      phone: publicSettings.contactInfo.phone,
-      publicEmail: publicSettings.contactInfo.publicEmail,
-      mapLink: publicSettings.contactInfo.mapLink,
+      headOffice: setting(publicSettings?.contactInfo.headOffice, locale),
+      businessHours: setting(publicSettings?.contactInfo.businessHours, locale),
+      phone: publicSettings?.contactInfo.phone ?? null,
+      publicEmail: publicSettings?.contactInfo.publicEmail ?? null,
+      mapLink: publicSettings?.contactInfo.mapLink ?? null,
     },
     sideNotes: { nextTitle: null, nextBody: null, urgentTitle: null, urgentBody: null },
   } : null;
@@ -106,13 +121,19 @@ export const getContactPageData = cache(async (locale: string): Promise<ContactP
       { headers: { Accept: "application/json" } },
     );
     const page = response.data?.data;
+    if (!Array.isArray(page?.sections)) return fallbackFromSettings();
     const sections = records(page?.sections) as ApiSection[];
-    if (!sections.length) return fallbackFromSettings();
 
     const section = (key: string) => sections.find((item) => item.key === key);
-    const intro = contentOf(section("intro"));
+    const introContent = contentOf(section("intro"));
+    const intro: ContactIntroCopy = {
+      title: cmsText(introContent, ["title", "heading"], locale, true),
+      description: cmsText(introContent, ["description", "intro", "lead", "text"], locale, true),
+    };
     const formSection = section("enquiryForm");
     const form = contentOf(formSection);
+    const privacyBody = cmsText(form, ["privacyNotice", "privacyNoticeText", "privacyBody", "privacyText", "privacyDescription"], locale, false);
+    if (!sections.length) return fallbackFromSettings(intro, true, privacyBody);
     const sideNotes = contentOf(section("sideNotes"));
     const settingsRaw = section("sideNotes")?.external;
     const settings = isRecord(settingsRaw) ? settingsRaw : {};
@@ -123,11 +144,11 @@ export const getContactPageData = cache(async (locale: string): Promise<ContactP
       return [{ slug, title, body: localized(item.description, locale) ?? "" }];
     });
     const options = apiOptions.length ? apiOptions : publicSettings?.enquiryTypes ?? [];
-    if (!options.length) return fallbackFromSettings();
+    if (!options.length) return fallbackFromSettings(intro, true, privacyBody);
 
     const rawDefault = fieldSlug(formSection?.defaultTypeSlug) ?? fieldSlug(form.defaultTypeSlug);
     const defaultType = options.find((option) => option.slug === rawDefault)?.slug ?? options[0].slug;
-    const rawSteps = Array.isArray(intro.stepLabels) ? intro.stepLabels : null;
+    const rawSteps = Array.isArray(introContent.stepLabels) ? introContent.stepLabels : null;
     const steps = rawSteps ? Array.from({ length: 3 }, (_, index) => localized(rawSteps[index], locale) ?? "") : [];
     const mail = setting(settings.publicEmail, locale);
     const phone = setting(settings.phone, locale);
@@ -137,6 +158,8 @@ export const getContactPageData = cache(async (locale: string): Promise<ContactP
     const cleanPhone = phone === "" ? "" : phone && phone.length <= 80 ? phone : publicSettings?.contactInfo.phone ?? null;
 
     return {
+      intro,
+      privacyBody,
       types: options,
       defaultType,
       steps,
