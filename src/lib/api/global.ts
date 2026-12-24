@@ -114,11 +114,15 @@ export const getPublicFooterData = cache(async (): Promise<PublicFooterData | nu
       } : null;
     }
 
+    const hasFooterSocialLinks = Object.prototype.hasOwnProperty.call(payload, "socialLinks");
     const rawSocialLinks = isObject(payload.socialLinks) ? payload.socialLinks : {};
+    const socialLinkKeys = hasFooterSocialLinks
+      ? Object.keys(rawSocialLinks)
+      : Object.keys(settings?.socialLinks ?? {});
     const socialLinks = Object.fromEntries(
-      [...new Set([...Object.keys(settings?.socialLinks ?? {}), ...Object.keys(rawSocialLinks)])].map((key) => [
+      socialLinkKeys.map((key) => [
         key,
-        rawSocialLinks[key] !== undefined
+        hasFooterSocialLinks
           ? externalUrl(rawSocialLinks[key])
           : settings?.socialLinks[key] ?? null,
       ]),

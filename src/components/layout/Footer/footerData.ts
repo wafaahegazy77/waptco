@@ -21,8 +21,10 @@ export const footerSolutions = [
 /** Agency credit in the footer bottom bar (URL to be confirmed by Inspire Studio). */
 export const creditLink = "https://inspire.com.sa";
 
-/** Social profile URLs were not supplied — null renders a non-interactive icon. */
+/** Icons for the social platforms configured in the CMS; URLs come from the public API. */
 export const socialLinks = [
   { id: "linkedin", label: "LinkedIn", icon: "/images/shared/social/linkedin.webp", href: null },
   { id: "x", label: "X (Twitter)", icon: "/images/shared/social/x.webp", href: null },
+  { id: "instagram", label: "Instagram", icon: "/images/shared/social/instagram.webp", href: null },
+  { id: "youtube", label: "YouTube", icon: "/images/shared/social/youtube.svg", href: null },
 ] as const;

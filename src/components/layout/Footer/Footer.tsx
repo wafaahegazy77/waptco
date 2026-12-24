@@ -17,6 +17,11 @@ export default async function Footer() {
   const apiFooter = await getPublicFooterData();
   const logo = resolvePublicMediaUrl(apiFooter?.logo) ?? "/images/shared/logo/waptco-logo-white.webp";
   const footerSolutionsByKey = new Map(apiFooter?.solutions.map((item) => [item.key, item]) ?? []);
+  const visibleSocialLinks = socialLinks.flatMap((social) => {
+    const sourceHref = apiFooter ? apiFooter.socialLinks[social.id] : social.href;
+    const href = typeof sourceHref === "string" ? safeHref(sourceHref) : null;
+    return href && /^https?:\/\//i.test(href) ? [{ ...social, href }] : [];
+  });
 
   return (
     <footer className="site_footer">
@@ -36,18 +41,17 @@ export default async function Footer() {
             <p>
               <EditorText>{localizedText(apiFooter?.tagline, locale) ?? <>{t("tagline1")}<br />{t("tagline2")}</>}</EditorText>
             </p>
-            <ul className="site_footer__social" aria-label={t("socialLabel")}>
-              {socialLinks.map((s) => {
-                if (apiFooter?.socialLinks[s.id] === "") return null;
-                return (
+            {visibleSocialLinks.length > 0 && (
+              <ul className="site_footer__social" aria-label={t("socialLabel")}>
+                {visibleSocialLinks.map((s) => (
                   <li key={s.id}>
-                    <SmartLink href={safeHref(apiFooter?.socialLinks[s.id]) ?? s.href} ariaLabel={s.label} className="site_footer__social_link">
+                    <SmartLink href={s.href} ariaLabel={s.label} className="site_footer__social_link">
                       <Image src={s.icon} alt="" width={108} height={108} loading="lazy" />
                     </SmartLink>
                   </li>
-                );
-              })}
-            </ul>
+                ))}
+              </ul>
+            )}
           </div>
 
           <nav className="col-6 col-md-4 col-lg-2 site_footer__col" aria-labelledby="ft-company">
