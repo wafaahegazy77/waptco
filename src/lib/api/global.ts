@@ -153,9 +153,9 @@ export function localizedText(value: LocalizedText | null | undefined, locale: s
   if (!value) return null;
   const preferred = locale === "ar" ? value.ar : value.en;
   const alternate = locale === "ar" ? value.en : value.ar;
-  if (preferred) return normalizeEditorMarkup(preferred);
-  if (alternate) return normalizeEditorMarkup(alternate);
-  return preferred !== undefined || alternate !== undefined ? "" : null;
+  if (preferred !== undefined) return preferred === null ? "" : normalizeEditorMarkup(preferred);
+  if (alternate !== undefined) return alternate === null ? "" : normalizeEditorMarkup(alternate);
+  return null;
 }
 
 /** Accept only a same-page anchor supplied by the public API; other URLs keep the local route. */

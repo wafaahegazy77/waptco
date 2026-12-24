@@ -63,44 +63,49 @@ function href(value: unknown): string | null {
   return safe.startsWith("/") ? safe.replace(/\/+([?#]|$)/, "$1") || "/" : safe;
 }
 
-function button(value: unknown, locale: string): SolutionButton {
+function button(value: unknown, locale: string, authoritative = false): SolutionButton {
   if (value === null) return { label: "", href: "" };
-  if (!isRecord(value)) return { label: null, href: null };
-  return { label: localized(value.label, locale), href: href(value.link) };
+  if (!isRecord(value)) return { label: authoritative ? "" : null, href: authoritative ? "" : null };
+  return {
+    label: localized(value.label, locale) ?? (authoritative ? "" : null),
+    href: href(value.link) ?? (authoritative ? "" : null),
+  };
 }
 
-function buttonList(value: unknown, locale: string): SolutionButton[] {
-  return Array.isArray(value) ? value.map((item) => button(item, locale)) : [];
+function buttonList(value: unknown, locale: string, authoritative: boolean): SolutionButton[] {
+  return Array.isArray(value) ? value.map((item) => button(item, locale, authoritative)) : [];
 }
 
-function usableButtons(value: unknown, fallback: unknown, locale: string): SolutionButton[] | undefined {
-  const primary = buttonList(value, locale).filter((item) => item.label || item.href);
+function usableButtons(value: unknown, fallback: unknown, locale: string, authoritative: boolean): SolutionButton[] | undefined {
+  const primary = buttonList(value, locale, authoritative).filter((item) => item.label || item.href);
   if (value === null || Array.isArray(value)) return primary;
   if (primary.length) return primary;
-  const secondary = buttonList(fallback, locale).filter((item) => item.label || item.href);
+  const secondary = buttonList(fallback, locale, authoritative).filter((item) => item.label || item.href);
   if (fallback === null || Array.isArray(fallback) || secondary.length) return secondary;
+  if (authoritative) return [];
   return undefined;
 }
 
-function blockContent(section: ApiRecord, listing: ApiRecord, locale: string, sectionAvailable: boolean): SolutionBlockContent {
+function blockContent(section: ApiRecord, listing: ApiRecord, locale: string, sectionAvailable: boolean, authoritative: boolean): SolutionBlockContent {
   const text = (key: string) => textAt(section, key, locale) ?? textAt(listing, key, locale);
+  const textOrEmpty = (value: string | null) => value ?? (authoritative ? "" : null);
   const badge = (record: ApiRecord, key: string) => (isRecord(record[key]) ? (record[key] as ApiRecord) : {});
   const badgeData = badge(section, "imageBadge");
   const listBadge = badge(listing, "imageBadge");
   const badgeConfigured = Object.prototype.hasOwnProperty.call(section, "imageBadge")
     || Object.prototype.hasOwnProperty.call(listing, "imageBadge");
-  const buttons = usableButtons(section.buttons, listing.buttons, locale);
+  const buttons = usableButtons(section.buttons, listing.buttons, locale, authoritative);
 
   return {
-    kicker: text("menuLabel"),
+    kicker: textOrEmpty(text("menuLabel")),
     // The listing name is the editable Full Solution Name; sectionHeading can lag behind it.
-    title: textAt(listing, "name", locale) ?? text("sectionHeading") ?? text("name"),
-    body: text("fullDescription") ?? text("shortDescription"),
-    note: optionalTextAt(section, listing, "note", locale, sectionAvailable),
-    image: mediaAt(section, "image") ?? mediaAt(listing, "image"),
-    badgeTitle: textAt(badgeData, "title", locale) ?? textAt(listBadge, "title", locale),
-    badgeSubtitle: textAt(badgeData, "subtitle", locale) ?? textAt(listBadge, "subtitle", locale),
-    badgeConfigured,
+    title: textOrEmpty(textAt(listing, "name", locale) ?? textAt(section, "sectionHeading", locale) ?? textAt(section, "name", locale)),
+    body: textOrEmpty(text("fullDescription") ?? text("shortDescription")),
+    note: optionalTextAt(section, listing, "note", locale, sectionAvailable) ?? (authoritative ? "" : undefined),
+    image: mediaAt(section, "image") ?? mediaAt(listing, "image") ?? (authoritative ? "" : null),
+    badgeTitle: textAt(badgeData, "title", locale) ?? textAt(listBadge, "title", locale) ?? (authoritative ? "" : null),
+    badgeSubtitle: textAt(badgeData, "subtitle", locale) ?? textAt(listBadge, "subtitle", locale) ?? (authoritative ? "" : null),
+    badgeConfigured: badgeConfigured || authoritative,
     buttons,
   };
 }
@@ -111,7 +116,7 @@ function normalizedAnchors(
   locale: string,
   fallback: SolutionAnchor[],
 ): SolutionAnchor[] {
-  const candidates = Array.isArray(values) ? values : solutions;
+  const candidates = values === null ? [] : Array.isArray(values) ? values : solutions;
   const anchors = candidates.flatMap((value, index) => {
     if (!isRecord(value) || typeof value.key !== "string") return [];
     const rawAnchor = typeof value.anchor === "string" ? value.anchor.replace(/^#/, "") : "";
@@ -144,6 +149,7 @@ function matrixData(
   });
 
   const requirements = framework.requirements;
+  if (requirements === null) return { columns, rows: [] };
   if (!Array.isArray(requirements)) return { columns, rows: fallback.rows };
   const rows: MatrixRow[] = requirements.flatMap((item, index) => {
     if (!isRecord(item)) return [];
@@ -159,6 +165,7 @@ function matrixData(
 }
 
 function chemicalFamilies(value: unknown, locale: string, fallback: ChemicalFamily[]): ChemicalFamily[] {
+  if (value === null) return [];
   if (!Array.isArray(value)) return fallback;
   const families = value.flatMap((item, index) => {
     if (!isRecord(item)) return [];
@@ -173,6 +180,7 @@ function chemicalFamilies(value: unknown, locale: string, fallback: ChemicalFami
 }
 
 function supportSteps(value: unknown, locale: string, fallback: SupportStep[]): SupportStep[] {
+  if (value === null) return [];
   if (!Array.isArray(value)) return fallback;
   const steps = value.flatMap((item, index) => {
     if (!isRecord(item)) return [];
@@ -192,6 +200,7 @@ function statusCode(value: unknown): CatalogueStatus {
 }
 
 function catalogueRows(value: unknown, locale: string, fallback: CatalogueRow[]): CatalogueRow[] {
+  if (value === null) return [];
   if (!Array.isArray(value)) return fallback;
   const rows = value.flatMap((item, index) => {
     if (!isRecord(item)) return [];
@@ -263,9 +272,19 @@ export const getSolutionsData = cache(async (locale: string): Promise<SolutionsD
   const hero = sectionData("hero");
   const framework = sectionData("processFramework");
   const solutionSection = pageSection("solutionSections");
-  const pageAnchors = Array.isArray(solutionSection?.external) ? solutionSection.external : undefined;
-  const anchors = normalizedAnchors(pageAnchors, listingSolutions, locale, fallback.anchors);
-  const matrix = matrixData(framework, pageAnchors, locale, fallback.matrix);
+  const hasPageAnchors = Boolean(solutionSection && Object.prototype.hasOwnProperty.call(solutionSection, "external"));
+  const pageAnchors = hasPageAnchors ? solutionSection?.external : undefined;
+  const hasApiResponse = [pageResult, solutionsResult, catalogueResult].some((result) => result.status === "fulfilled");
+  const pageAvailable = pageResult.status === "fulfilled";
+  const blockApiAvailable = pageAvailable || solutionsResult.status === "fulfilled";
+  const apiText = (record: ApiRecord, key: string) => textAt(record, key, locale) ?? (pageAvailable ? "" : null);
+  const apiMedia = (record: ApiRecord, key: string) => mediaAt(record, key) ?? (pageAvailable ? "" : null);
+  const emptyMatrix: SolutionsData["matrix"] = {
+    columns: fallback.matrix.columns.map((column) => ({ ...column, label: "" })),
+    rows: [],
+  };
+  const anchors = normalizedAnchors(pageAnchors, listingSolutions, locale, hasApiResponse ? [] : fallback.anchors);
+  const matrix = matrixData(framework, pageAnchors, locale, hasApiResponse ? emptyMatrix : fallback.matrix);
 
   const technologiesSection = sectionData("technologies");
   const technologiesListing = solution("technologies");
@@ -299,73 +318,79 @@ export const getSolutionsData = cache(async (locale: string): Promise<SolutionsD
   const updated = textAt(dedicatedMeta, "updatedMonth", locale)
     ?? textAt(pageMeta, "updatedMonth", locale)
     ?? textAt(mainCatalogueMeta, "updatedMonth", locale)
-    ?? fallback.catalogue.updated;
+    ?? (hasApiResponse ? "" : fallback.catalogue.updated);
 
   const contact = sectionData("contact");
-  const catalogueButton = button(catalogueInfo.button, locale);
+  const catalogueButton = button(catalogueInfo.button, locale, pageAvailable);
 
   return {
     hero: {
-      title: textAt(hero, "heading", locale),
-      lead: textAt(hero, "intro", locale),
-      image: mediaAt(hero, "image"),
+      title: apiText(hero, "heading"),
+      lead: apiText(hero, "intro"),
+      image: apiMedia(hero, "image"),
     },
     framework: {
-      label: textAt(framework, "label", locale),
-      title: textAt(framework, "heading", locale),
-      paragraph: textAt(framework, "paragraph", locale),
-      summary: textAt(framework, "summaryLine", locale),
+      label: apiText(framework, "label"),
+      title: apiText(framework, "heading"),
+      paragraph: apiText(framework, "paragraph"),
+      summary: apiText(framework, "summaryLine"),
     },
     anchors,
     matrix,
     technologies: {
       chips: (() => {
-        const fromPage = Array.isArray(technologiesSection.technologies) ? technologiesSection.technologies : [];
-        const fromListing = Array.isArray(technologiesListing.technologies) ? technologiesListing.technologies : [];
-        const source = Array.isArray(technologiesSection.technologies) ? fromPage : fromListing;
-        if (!Array.isArray(technologiesSection.technologies) && !Array.isArray(technologiesListing.technologies)) return fallback.technologies.chips;
-        return source.map((value) => typeof value === "string" ? normalizeEditorMarkup(value) : localized(value, locale)).filter((value): value is string => Boolean(value));
+        const hasPageValues = Object.prototype.hasOwnProperty.call(technologiesSection, "technologies");
+        const hasListingValues = Object.prototype.hasOwnProperty.call(technologiesListing, "technologies");
+        if (!hasPageValues && !hasListingValues) return hasApiResponse ? [] : fallback.technologies.chips;
+        const source = hasPageValues ? technologiesSection.technologies : technologiesListing.technologies;
+        return Array.isArray(source)
+          ? source.map((value) => typeof value === "string" ? normalizeEditorMarkup(value) : localized(value, locale)).filter((value): value is string => Boolean(value))
+          : [];
       })(),
-      content: blockContent(technologiesSection, technologiesListing, locale, Boolean(pageSection("technologies"))),
+      content: blockContent(technologiesSection, technologiesListing, locale, Boolean(pageSection("technologies")), blockApiAvailable),
     },
     chemicals: {
       families: chemicalFamilies(
-        Array.isArray(chemicalsSection.productCategories)
+        Object.prototype.hasOwnProperty.call(chemicalsSection, "productCategories")
           ? chemicalsSection.productCategories
-          : chemicalsListing.productCategories,
+          : Object.prototype.hasOwnProperty.call(chemicalsListing, "productCategories")
+            ? chemicalsListing.productCategories
+            : hasApiResponse ? [] : undefined,
         locale,
         fallback.chemicals.families,
       ),
-      content: blockContent(chemicalsSection, chemicalsListing, locale, Boolean(pageSection("chemicals"))),
+      content: blockContent(chemicalsSection, chemicalsListing, locale, Boolean(pageSection("chemicals")), blockApiAvailable),
     },
     support: {
       steps: supportSteps(
-        Array.isArray(supportSection.supportSteps)
+        Object.prototype.hasOwnProperty.call(supportSection, "supportSteps")
           ? supportSection.supportSteps
-          : supportListing.supportSteps,
+          : Object.prototype.hasOwnProperty.call(supportListing, "supportSteps")
+            ? supportListing.supportSteps
+            : hasApiResponse ? [] : undefined,
         locale,
         fallback.support.steps,
       ),
-      content: blockContent(supportSection, supportListing, locale, Boolean(pageSection("support"))),
+      content: blockContent(supportSection, supportListing, locale, Boolean(pageSection("support")), blockApiAvailable),
     },
     catalogue: {
-      rows: catalogueRows(catalogueSource, locale, fallback.catalogue.rows),
+      rows: catalogueRows(catalogueSource, locale, hasApiResponse ? [] : fallback.catalogue.rows),
       updated,
       content: {
-        label: textAt(catalogueInfo, "label", locale),
-        title: textAt(catalogueInfo, "heading", locale),
-        note: textAt(catalogueInfo, "note", locale),
-        footnote: textAt(catalogueInfo, "footnote", locale),
-        image: mediaAt(catalogueInfo, "image"),
+        label: apiText(catalogueInfo, "label"),
+        title: apiText(catalogueInfo, "heading"),
+        note: apiText(catalogueInfo, "note"),
+        footnote: apiText(catalogueInfo, "footnote"),
+        image: apiMedia(catalogueInfo, "image"),
         button: catalogueButton,
       },
     },
     contact: {
-      heading: textAt(contact, "heading", locale),
-      text: textAt(contact, "text", locale),
-      image: mediaAt(contact, "image"),
-      button1: button(contact.button1, locale),
-      button2: button(contact.button2, locale),
+      heading: apiText(contact, "heading"),
+      text: apiText(contact, "text"),
+      image: apiMedia(contact, "image"),
+      button1: button(contact.button1, locale, pageAvailable),
+      button2: button(contact.button2, locale, pageAvailable),
     },
   };
 });

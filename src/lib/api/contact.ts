@@ -140,14 +140,15 @@ export const getContactPageData = cache(async (locale: string): Promise<ContactP
     const apiOptions = records(formSection?.external).flatMap((item): EnquiryOption[] => {
       const slug = fieldSlug(item.slug);
       const title = localized(item.name, locale);
-      if (!slug || !title) return [];
+      if (!slug || title === null) return [];
       return [{ slug, title, body: localized(item.description, locale) ?? "" }];
     });
-    const options = apiOptions.length ? apiOptions : publicSettings?.enquiryTypes ?? [];
-    if (!options.length) return fallbackFromSettings(intro, true, privacyBody);
+    const hasApiOptions = Boolean(formSection && hasField(formSection, "external"));
+    const options = hasApiOptions ? apiOptions : publicSettings?.enquiryTypes ?? [];
+    if (!options.length && !hasApiOptions) return fallbackFromSettings(intro, true, privacyBody);
 
     const rawDefault = fieldSlug(formSection?.defaultTypeSlug) ?? fieldSlug(form.defaultTypeSlug);
-    const defaultType = options.find((option) => option.slug === rawDefault)?.slug ?? options[0].slug;
+    const defaultType = options.find((option) => option.slug === rawDefault)?.slug ?? options[0]?.slug ?? "";
     const rawSteps = Array.isArray(introContent.stepLabels) ? introContent.stepLabels : null;
     const steps = rawSteps ? Array.from({ length: 3 }, (_, index) => localized(rawSteps[index], locale) ?? "") : [];
     const mail = setting(settings.publicEmail, locale);

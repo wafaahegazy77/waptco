@@ -1,9 +1,9 @@
 import "server-only";
 import type { ReactNode } from "react";
 import { getLocale, getTranslations } from "next-intl/server";
-import { resolvePublicMediaUrl } from "@/lib/api";
+import { resolvePublicMediaUrl, safeHref } from "@/lib/api";
 import { fetchSections } from "@/lib/api/home";
-import { normalizeEditorMarkup, normalizeEditorText } from "@/lib/api/normalize";
+import { localizedPublicText, normalizeEditorText } from "@/lib/api/normalize";
 
 type Text = { en: string; ar: string };
 type Button = { label: Text; link: string };
@@ -31,21 +31,27 @@ const fields = {
 const toHref = (link: string) => (link.startsWith("/#") ? link.slice(1) : link.replace(/(?<=.)\/(?=$|[?#])/, ""));
 
 /**
- * Same calls as next-intl's t() / t.rich(), but CMS text wins. Empty fields and
- * an unavailable API fall back to the translation files.
+ * Same calls as next-intl's t() / t.rich(). A failed API request uses local
+ * translations; a successful response keeps omitted or cleared CMS fields blank.
  */
 export async function getHomeSection(namespace: keyof typeof fields) {
   const locale = await getLocale();
   const t = await getTranslations(namespace);
   const [key, map] = fields[namespace];
-  const section = (await fetchSections())?.find((s) => s.key === key);
+  const sections = await fetchSections();
+  const cmsAvailable = sections !== null;
+  const section = sections?.find((s) => s.key === key);
   const content = (section?.content ?? {}) as Content;
-  const pick = (v?: Text) => normalizeEditorMarkup(v ? (locale === "ar" ? v.ar || v.en : v.en) : "");
+  const pick = (value?: Text) => localizedPublicText(value, locale) ?? "";
 
   const copy: Record<string, string> = {};
   for (const [name, field] of Object.entries(map as Record<string, string>)) {
     const value = pick(content[field] as Text | undefined);
-    if (section && Object.prototype.hasOwnProperty.call(content, field)) copy[name] = name === "watermark" ? normalizeEditorText(value) : value;
+    if (cmsAvailable) {
+      copy[name] = section && Object.prototype.hasOwnProperty.call(content, field)
+        ? name === "watermark" ? normalizeEditorText(value) : value
+        : "";
+    }
   }
   const buttons: Record<string, "button" | "button1" | "button2"> = {
     discover: "button",
@@ -55,19 +61,20 @@ export async function getHomeSection(namespace: keyof typeof fields) {
   };
   for (const [name, field] of Object.entries(buttons)) {
     const button = content[field];
-    if (!section || !Object.prototype.hasOwnProperty.call(content, field)) continue;
-    if (button === null) {
-      copy[name] = "";
-    } else if (button && Object.prototype.hasOwnProperty.call(button, "label")) {
-      copy[name] = pick(button.label);
+    if (cmsAvailable) {
+      if (!section || !Object.prototype.hasOwnProperty.call(content, field) || button === null) {
+        copy[name] = "";
+      } else if (button && Object.prototype.hasOwnProperty.call(button, "label")) {
+        copy[name] = pick(button.label);
+      } else {
+        copy[name] = "";
+      }
     }
   }
   const external = section?.external as { contactInfo?: Info | null } | null | undefined;
   const info = external?.contactInfo;
-  const infoCleared = info === null;
   for (const [name, value] of [["officeLine", pick(info?.headOffice)], ["hoursLine", pick(info?.businessHours)]]) {
-    const field = name === "officeLine" ? "headOffice" : "businessHours";
-    if (section && (infoCleared || (info && Object.prototype.hasOwnProperty.call(info, field)))) {
+    if (cmsAvailable) {
       Object.assign(copy, { [`${name}1`]: value, [`${name}2`]: "" });
     }
   }
@@ -81,12 +88,14 @@ export async function getHomeSection(namespace: keyof typeof fields) {
     t: Object.assign(text, {
       rich: (name: string, tags: Parameters<typeof t.rich>[1]): ReactNode => copy[name] ?? t.rich(name, tags),
     }),
-    image: section && mediaKey ? resolvePublicMediaUrl(media) ?? "" : undefined,
+    image: cmsAvailable ? resolvePublicMediaUrl(media) ?? "" : undefined,
     href: <F extends string | null>(which: "button" | "button1" | "button2", fallback: F): string | null | F => {
       const button = content[which];
-      if (section && Object.prototype.hasOwnProperty.call(content, which)) {
-        if (button === null) return null;
-        if (button && Object.prototype.hasOwnProperty.call(button, "link") && (typeof button.link !== "string" || !button.link.trim())) return null;
+      if (cmsAvailable) {
+        if (!section || !Object.prototype.hasOwnProperty.call(content, which) || button === null) return null;
+        if (!button || !Object.prototype.hasOwnProperty.call(button, "link") || typeof button.link !== "string") return null;
+        const safe = safeHref(button.link);
+        return safe && !safe.startsWith("//") ? toHref(safe) : null;
       }
       const link = button?.link;
       return link ? toHref(link) : fallback;

@@ -27,24 +27,11 @@ export default async function ContactPage({ params }: Props) {
   // Public form data and settings fall back to the reviewed local translations.
   const api = await getContactPageData(locale);
   const fallbackTypes = enquiryTypes.map((key) => ({ slug: key as string, title: t(`types.${key}.title`), body: t(`types.${key}.body`) }));
-  const types = api?.types.length
-    ? api.types.map((option) => {
-        const slug = option.slug.toLowerCase();
-        const fallbackKey = slug.includes("technolog")
-          ? "technologies"
-          : slug.includes("chemical")
-            ? "chemicals"
-            : slug.includes("support") || slug.includes("technical")
-              ? "support"
-              : slug.includes("general")
-                ? "general"
-                : null;
-        const fallback = fallbackTypes.find((candidate) => candidate.slug === fallbackKey);
-        return { ...option, body: option.body || fallback?.body || "" };
-      })
+  const types = api
+    ? api.types
     : fallbackTypes;
-  const defaultType = api && types.some((option) => option.slug === api.defaultType)
-    ? api.defaultType
+  const defaultType = api
+    ? types.find((option) => option.slug === api.defaultType)?.slug ?? types[0]?.slug ?? ""
     : types.find((option) => option.slug === "general")?.slug ?? types[0]?.slug ?? "general";
 
   const labels: EnquiryLabels = {

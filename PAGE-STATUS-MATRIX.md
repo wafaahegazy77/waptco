@@ -84,7 +84,7 @@
 | 2 | Step 1: enquiry type (4 radio cards) | ✅ | ✏️ CSS W-mark bars | — | `?type=` pre-selects; General is the default, as in the PDF |
 | 3 | Step 2: details (name, organisation, email, phone, country/city) | ✅ | — | — | client and server validation, `aria-invalid`, focus moves to the first error |
 | 4 | Step 3: message and "Add technical details" | ⚠️ | — | — | the expander's fields are not specified in the PDF; **one optional textarea was inferred** |
-| 5 | Privacy notice placeholder, Send Enquiry | ⚠️ | — | — | wording is a placeholder, as in the PDF. Submission goes to `/api/enquiry`, which is in **demo mode** until `ENQUIRY_ENDPOINT` is set |
+| 5 | Privacy notice placeholder, Send Enquiry | ⚠️ | — | — | wording is a placeholder, as in the PDF. Submission is validated by `/api/enquiry` and forwarded to `/api/v1/public/enquiries` |
 | 6 | Sidebar: enquiry summary and progress, next steps, contact details, urgent support | ✅ | — | — | sticky on desktop; placed after the form on mobile |
 
 ### Home (`/`) — first delivery, regression-checked
@@ -119,5 +119,5 @@ Links that pointed at in-page anchors now point at the real routes (About, Conta
 | Performance claims ("Up to 40%", WHO, 24/7, Potable Certified, 99.7%) | Industries, Home | shown as supplied; need confirmation |
 | Why-WAPTCO card copy duplication | About | flagged; implemented as supplied |
 | "Add technical details" fields | Contact | one optional textarea inferred |
-| Enquiry backend, privacy wording, official contact details | Contact | pending (demo mode) |
+| Enquiry delivery destination, privacy wording, official contact details | Contact | pending confirmation against the public API and approved content |
 | Social URLs, Privacy and Terms pages | global | pending; shown as "(pending)" or non-interactive |

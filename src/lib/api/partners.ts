@@ -32,6 +32,10 @@ function isRecord(value: unknown): value is ApiRecord {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+function hasField(record: ApiRecord, key: string): boolean {
+  return Object.prototype.hasOwnProperty.call(record, key);
+}
+
 function records(value: unknown): ApiRecord[] {
   if (Array.isArray(value)) return value.filter(isRecord);
   return isRecord(value) ? [value] : [];
@@ -164,10 +168,10 @@ function directoryEntry(item: ApiRecord, index: number, locale: string, fallback
   };
 }
 
-function partnerNeedsDetails(item: ApiRecord, locale: string): boolean {
-  return !text(item, "sector", locale)
-    || !text(item, "description", locale)
-    || (!text(item, "relationship", locale) && !text(item, "relationshipType", locale));
+function partnerNeedsDetails(item: ApiRecord): boolean {
+  return !hasField(item, "sector")
+    || !hasField(item, "description")
+    || (!hasField(item, "relationship") && !hasField(item, "relationshipType"));
 }
 
 async function publishedProfile(api: ReturnType<typeof getPublicApiClient>, id: string): Promise<ApiRecord | null> {
@@ -186,7 +190,7 @@ async function publishedProfile(api: ReturnType<typeof getPublicApiClient>, id: 
 async function enrichIncompletePartners(api: ReturnType<typeof getPublicApiClient>, items: ApiRecord[], locale: string): Promise<ApiRecord[]> {
   const pending = items.flatMap((item, index) => {
     const id = idOf(item.id, "");
-    return id && partnerNeedsDetails(item, locale) ? [{ item, id, index }] : [];
+    return id && partnerNeedsDetails(item) ? [{ item, id, index }] : [];
   }).slice(0, 12);
 
   const profiles = await Promise.all(pending.map(({ id }) => publishedProfile(api, id)));
@@ -216,6 +220,7 @@ function categoryIcon(name: string, fallback: TechIcon | undefined): TechIcon {
 }
 
 function categoriesFromApi(value: unknown, locale: string, fallback: TechCategory[]): TechCategory[] {
+  if (value === null) return [];
   if (!Array.isArray(value)) return fallback;
   const usedIds = new Set<string>();
   const mapped = records(value).flatMap((item, index) => {
@@ -231,6 +236,7 @@ function categoriesFromApi(value: unknown, locale: string, fallback: TechCategor
 }
 
 function profileFields(value: unknown, locale: string, fallback: ProfileField[]): ProfileField[] {
+  if (value === null) return [];
   if (!Array.isArray(value)) return fallback;
   const mapped = records(value).flatMap((item, index) => {
     const title = text(item, "title", locale);
@@ -294,16 +300,20 @@ export const getPartnersData = cache(async (locale: string): Promise<PartnersDat
   const pagePayload = pageResult.status === "fulfilled" && isRecord(pageResult.value.data?.data)
     ? pageResult.value.data.data
     : {};
+  const pageDataAvailable = pageResult.status === "fulfilled" && isRecord(pageResult.value.data?.data);
   const sections = records(pagePayload.sections) as ApiSection[];
   const partnersPayload = partnersResult.status === "fulfilled" && isRecord(partnersResult.value.data?.data)
     ? partnersResult.value.data.data
     : {};
+  const partnersDataAvailable = partnersResult.status === "fulfilled" && isRecord(partnersResult.value.data?.data);
+  const hasApiResponse = pageDataAvailable || partnersDataAvailable;
   const heroSection = sectionByKey(sections, "hero");
   const directorySection = sectionByKey(sections, "directory");
   const categorySection = sectionByKey(sections, "categories");
   const profileSection = sectionByKey(sections, "approvedProfile");
   const heroContent = contentOf(heroSection);
-  const relationships = contentOf(sectionByKey(sections, "relationships"));
+  const relationshipsSection = sectionByKey(sections, "relationships");
+  const relationships = contentOf(relationshipsSection);
   const directoryContent = contentOf(directorySection);
   const categoryContent = contentOf(categorySection);
   const profileContent = contentOf(profileSection);
@@ -311,20 +321,23 @@ export const getPartnersData = cache(async (locale: string): Promise<PartnersDat
   const ctaContent = contentOf(ctaSection);
   const ctaExternal = ctaSection?.external;
   const ctaSource = isRecord(ctaExternal) && isRecord(ctaExternal.content) ? ctaExternal.content : ctaContent;
+  const pageText = (record: ApiRecord, key: string) => hasField(record, key) ? text(record, key, locale) : pageDataAvailable ? "" : null;
   const heroExternal = heroSection?.external;
   const heroPartnerRows = isRecord(heroExternal) ? records(heroExternal.partners) : [];
-  const hasHeroPartnerSource = isRecord(heroExternal) && Array.isArray(heroExternal.partners);
+  const hasHeroPartnerSource = isRecord(heroExternal) && hasField(heroExternal, "partners");
   const directoryExternal = directorySection?.external;
 
   const listedPartners = records(partnersPayload.partners);
   const pageDirectoryPartners = records(directoryExternal);
-  const directorySource = Array.isArray(partnersPayload.partners) || isRecord(partnersPayload.partners)
+  const hasStandaloneDirectorySource = hasField(partnersPayload, "partners");
+  const hasPageDirectorySource = Boolean(directorySection && hasField(directorySection, "external"));
+  const directorySource = hasStandaloneDirectorySource
     ? listedPartners
-    : Array.isArray(directoryExternal) || isRecord(directoryExternal)
+    : hasPageDirectorySource
       ? pageDirectoryPartners
       : hasHeroPartnerSource
         ? heroPartnerRows
-        : null;
+        : hasApiResponse ? [] : null;
   const validCandidates = (directorySource ?? []).filter((item) => Boolean(text(item, "name", locale)));
   const detailedCandidates = await enrichIncompletePartners(api, validCandidates, locale);
   const mappedDirectory = detailedCandidates
@@ -347,51 +360,55 @@ export const getPartnersData = cache(async (locale: string): Promise<PartnersDat
 
   // Categories belong to the Pages & Home → Partners section. Prefer that
   // authoritative ordered list and use the standalone endpoint only as fallback.
-  const categoryRows = Array.isArray(categorySection?.external)
-    ? categorySection.external
+  const hasPageCategorySource = Boolean(categorySection && hasField(categorySection, "external"));
+  const categoryRows = hasPageCategorySource
+    ? categorySection?.external
     : partnersPayload.categories;
   const heroLink = isRecord(relationships.link) ? relationships.link : {};
   const ctaButton = isRecord(ctaSource.button) ? ctaSource.button : {};
-
   return {
     nodes,
     directory,
-    categories: categoriesFromApi(categoryRows, locale, fallback.categories),
-    profileFields: profileFields(profileContent.items, locale, fallback.profileFields),
+    categories: categoriesFromApi(categoryRows, locale, hasApiResponse ? [] : fallback.categories),
+    profileFields: profileFields(profileContent.items, locale, pageDataAvailable ? [] : fallback.profileFields),
     copy: {
       hero: {
-        tag: text(heroContent, "eyebrow", locale),
-        title: text(heroContent, "heading", locale),
-        lead: text(heroContent, "intro", locale),
+        tag: pageText(heroContent, "eyebrow"),
+        title: pageText(heroContent, "heading"),
+        lead: pageText(heroContent, "intro"),
       },
       relationships: {
-        kicker: text(relationships, "label", locale),
-        title: text(relationships, "heading", locale),
-        body: text(relationships, "text", locale),
-        cta: localized(heroLink.label, locale),
-        href: samePageAnchor(heroLink.link),
-        chip: text(relationships, "imageCaption", locale),
+        kicker: pageText(relationships, "label"),
+        title: pageText(relationships, "heading"),
+        body: pageText(relationships, "text"),
+        cta: hasField(heroLink, "label") ? localized(heroLink.label, locale) : pageDataAvailable ? "" : null,
+        href: hasField(heroLink, "link") ? samePageAnchor(heroLink.link) : pageDataAvailable ? "" : null,
+        chip: pageText(heroContent, "imageCaption"),
+        // CMS keeps this uploaded image with the Hero fields; the design renders it in the Technology relationships card.
+        image: hasField(heroContent, "image") ? media(heroContent.image) : pageDataAvailable ? "" : null,
       },
       directory: {
-        title: text(directoryContent, "heading", locale),
-        intro: text(directoryContent, "intro", locale),
+        title: pageText(directoryContent, "heading"),
+        intro: pageText(directoryContent, "intro"),
       },
       categories: {
-        tag: text(categoryContent, "label", locale),
-        title: text(categoryContent, "heading", locale),
-        intro: text(categoryContent, "intro", locale),
+        tag: pageText(categoryContent, "label"),
+        title: pageText(categoryContent, "heading"),
+        intro: pageText(categoryContent, "intro"),
       },
       profile: {
-        tag: text(profileContent, "label", locale),
-        title: text(profileContent, "heading", locale),
-        body: text(profileContent, "intro", locale),
+        tag: pageText(profileContent, "label"),
+        title: pageText(profileContent, "heading"),
+        body: pageText(profileContent, "intro"),
       },
       cta: {
-        title: text(ctaSource, "heading", locale),
-        body: text(ctaSource, "text", locale),
-        button: localized(ctaButton.label, locale),
-        href: safeExternalUrl(ctaButton.link) ?? safeInternalUrl(ctaButton.link),
-        image: media(ctaSource.backgroundImage),
+        title: pageText(ctaSource, "heading"),
+        body: pageText(ctaSource, "text"),
+        button: hasField(ctaButton, "label") ? localized(ctaButton.label, locale) : pageDataAvailable ? "" : null,
+        href: hasField(ctaButton, "link")
+          ? safeExternalUrl(ctaButton.link) ?? safeInternalUrl(ctaButton.link)
+          : pageDataAvailable ? "" : null,
+        image: hasField(ctaSource, "backgroundImage") ? media(ctaSource.backgroundImage) : pageDataAvailable ? "" : null,
       },
     },
   };

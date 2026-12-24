@@ -35,6 +35,7 @@ function imageAt(content: Record<string, unknown>, key: string): string | null {
 }
 
 function linkAt(content: Record<string, unknown>, key: string): string | null {
+  if (!Object.prototype.hasOwnProperty.call(content, key)) return null;
   const button = content[key];
   if (button === null) return "";
   if (!isRecord(button)) return null;
@@ -46,7 +47,7 @@ function linkAt(content: Record<string, unknown>, key: string): string | null {
   return safe.startsWith("/") && !safe.startsWith("//") ? safe.replace(/\/+([?#]|$)/, "$1") || "/" : safe;
 }
 
-function buttonLabel(content: Record<string, unknown>, key: string, locale: string, fallback: Record<string, unknown>): string | null {
+function buttonLabel(content: Record<string, unknown>, key: string, locale: string, fallback: Record<string, unknown>, authoritative: boolean): string | null {
   if (Object.prototype.hasOwnProperty.call(content, key)) {
     const button = content[key];
     if (button === null) return "";
@@ -54,7 +55,8 @@ function buttonLabel(content: Record<string, unknown>, key: string, locale: stri
   }
   const button = fallback[key];
   if (button === null) return "";
-  return isRecord(button) ? localized(button.label, locale) : null;
+  if (isRecord(button)) return localized(button.label, locale);
+  return authoritative ? "" : null;
 }
 
 function labelValues(
@@ -64,6 +66,7 @@ function labelValues(
   labelKey = "label",
   valueKey = "value",
 ): LabelValue[] {
+  if (value === null) return [];
   if (!Array.isArray(value)) return fallbacks;
   return value.flatMap((item, index) => {
     if (!isRecord(item)) return [];
@@ -76,6 +79,7 @@ function labelValues(
 }
 
 function whyItems(value: unknown, locale: string, fallbacks: WhyItem[]): WhyItem[] {
+  if (value === null) return [];
   if (!Array.isArray(value)) return fallbacks;
   const icons: IconKey[] = ["globe", "chat", "flask"];
   return value.flatMap((item, index) => {
@@ -88,7 +92,7 @@ function whyItems(value: unknown, locale: string, fallbacks: WhyItem[]): WhyItem
   });
 }
 
-function pageCopy(sections: ApiSection[], locale: string): AboutPageCopy {
+function pageCopy(sections: ApiSection[], locale: string, authoritative: boolean): AboutPageCopy {
   const section = (key: string) => sections.find((item) => item.key === key);
   const hero = contentOf(section("hero"));
   const overview = contentOf(section("overview"));
@@ -100,47 +104,52 @@ function pageCopy(sections: ApiSection[], locale: string): AboutPageCopy {
   const external = isRecord(contactSection?.external) ? contactSection.external : {};
   const externalContent = isRecord(external.content) ? external.content : {};
   const contactInfo = isRecord(external.contactInfo) ? external.contactInfo : {};
+  const text = (record: Record<string, unknown>, key: string) => textAt(record, key, locale) ?? (authoritative ? "" : null);
+  const contactText = (key: string) => textAt(contact, key, locale)
+    ?? textAt(externalContent, key, locale)
+    ?? (authoritative ? "" : null);
+  const image = (record: Record<string, unknown>, key: string) => imageAt(record, key) ?? (authoritative ? "" : null);
 
   return {
     hero: {
-      eyebrow: textAt(hero, "eyebrow", locale),
-      heading: textAt(hero, "heading", locale),
-      image: imageAt(hero, "image"),
+      eyebrow: text(hero, "eyebrow"),
+      heading: text(hero, "heading"),
+      image: image(hero, "image"),
     },
     overview: {
-      heading: textAt(overview, "heading", locale),
-      paragraph: textAt(overview, "paragraph", locale),
+      heading: text(overview, "heading"),
+      paragraph: text(overview, "paragraph"),
     },
     visionMission: {
-      label: textAt(visionMission, "label", locale),
-      vision: textAt(visionMission, "vision", locale),
-      mission: textAt(visionMission, "mission", locale),
-      badge: textAt(visionMission, "badge", locale),
+      label: text(visionMission, "label"),
+      vision: text(visionMission, "vision"),
+      mission: text(visionMission, "mission"),
+      badge: text(visionMission, "badge"),
     },
     whySection: {
-      label: textAt(why, "label", locale),
-      heading: textAt(why, "heading", locale),
-      image: imageAt(why, "image"),
+      label: text(why, "label"),
+      heading: text(why, "heading"),
+      image: image(why, "image"),
     },
     group: {
-      label: textAt(group, "label", locale),
-      heading: textAt(group, "heading", locale),
-      paragraph: textAt(group, "paragraph", locale),
-      image: imageAt(group, "image"),
+      label: text(group, "label"),
+      heading: text(group, "heading"),
+      paragraph: text(group, "paragraph"),
+      image: image(group, "image"),
     },
     contact: {
-      label: textAt(contact, "label", locale) ?? textAt(externalContent, "label", locale),
-      heading: textAt(contact, "heading", locale) ?? textAt(externalContent, "heading", locale),
-      text: textAt(contact, "text", locale) ?? textAt(externalContent, "text", locale),
-      button1Label: buttonLabel(contact, "button1", locale, externalContent),
-      button1Href: linkAt(contact, "button1") ?? linkAt(externalContent, "button1"),
-      button2Label: buttonLabel(contact, "button2", locale, externalContent),
-      button2Href: linkAt(contact, "button2") ?? linkAt(externalContent, "button2"),
-      image: imageAt(contact, "imagePanel") ?? imageAt(externalContent, "imagePanel"),
-      imageTitle: textAt(contact, "imagePanelTitle", locale) ?? textAt(externalContent, "imagePanelTitle", locale),
-      imageSubtitle: textAt(contact, "imagePanelSubtitle", locale) ?? textAt(externalContent, "imagePanelSubtitle", locale),
-      headOffice: textAt(contactInfo, "headOffice", locale),
-      businessHours: textAt(contactInfo, "businessHours", locale),
+      label: contactText("label"),
+      heading: contactText("heading"),
+      text: contactText("text"),
+      button1Label: buttonLabel(contact, "button1", locale, externalContent, authoritative),
+      button1Href: linkAt(contact, "button1") ?? linkAt(externalContent, "button1") ?? (authoritative ? "" : null),
+      button2Label: buttonLabel(contact, "button2", locale, externalContent, authoritative),
+      button2Href: linkAt(contact, "button2") ?? linkAt(externalContent, "button2") ?? (authoritative ? "" : null),
+      image: imageAt(contact, "imagePanel") ?? imageAt(externalContent, "imagePanel") ?? (authoritative ? "" : null),
+      imageTitle: contactText("imagePanelTitle"),
+      imageSubtitle: contactText("imagePanelSubtitle"),
+      headOffice: text(contactInfo, "headOffice"),
+      businessHours: text(contactInfo, "businessHours"),
     },
   };
 }
@@ -153,23 +162,21 @@ export const getAboutData = cache(async (locale: string): Promise<AboutData> => 
       { headers: { Accept: "application/json" } },
     );
     const sections = data?.data?.sections;
-    if (!Array.isArray(sections)) return { ...fallback, content: {} };
+    if (!Array.isArray(sections)) return { facts: [], pillars: [], why: [], content: pageCopy([], locale, true) };
 
     const find = (key: string) => sections.find((item) => item.key === key);
     const hero = contentOf(find("hero"));
     const overview = contentOf(find("overview"));
     const whySection = contentOf(find("whyWaptco"));
-    const whyFallback = fallback.why as WhyItem[];
-
-    const facts = labelValues(hero.keyFacts, locale, fallback.facts);
-    const pillars = labelValues(overview.cards, locale, fallback.pillars, "title", "description");
-    const why = whyItems(whySection.items, locale, whyFallback);
+    const facts = labelValues(hero.keyFacts, locale, []);
+    const pillars = labelValues(overview.cards, locale, [], "title", "description");
+    const why = whyItems(whySection.items, locale, []);
 
     return {
       facts,
       pillars,
       why,
-      content: pageCopy(sections, locale),
+      content: pageCopy(sections, locale, true),
     };
   } catch (error) {
     console.warn("[api/about] falling back to mock data:", (error as Error).message);

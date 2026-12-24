@@ -2,95 +2,120 @@ import "server-only";
 import { cache } from "react";
 import type { HomeData, ImageAsset } from "@/types/home";
 import { getPublicApiClient, publicMediaField, safeHref } from "@/lib/api";
-import { normalizeEditorMarkup } from "@/lib/api/normalize";
+import { localizedPublicText, normalizeEditorMarkup } from "@/lib/api/normalize";
 import homeAr from "@/mock-api/home.ar.json";
 import homeEn from "@/mock-api/home.en.json";
 
 const mocks: Record<string, HomeData> = { ar: homeAr as HomeData, en: homeEn as HomeData };
 
-type Text = { en: string; ar: string };
-type Item = { title: Text; description: Text };
-type Section = { key: string; content: Record<string, unknown>; external: unknown };
+type ApiRecord = Record<string, unknown>;
+type Section = { key?: unknown; content?: unknown; external?: unknown };
+
+function isRecord(value: unknown): value is ApiRecord {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function records(value: unknown): ApiRecord[] {
+  return Array.isArray(value) ? value.filter(isRecord) : [];
+}
+
+function localized(value: unknown, locale: string): string | null {
+  return localizedPublicText(value, locale);
+}
+
+function text(value: unknown, locale: string): string {
+  return localized(value, locale) ?? "";
+}
 
 /** Maps the CMS sections of GET /api/v1/public/pages-home/home to HomeData. */
 function toHomeData(sections: Section[], locale: string, mock: HomeData): HomeData {
-  const t = (v?: Text) => normalizeEditorMarkup(v ? (locale === "ar" ? v.ar || v.en : v.en) : "");
-  const section = (key: string) => {
-    const s = sections.find((x) => x.key === key);
-    if (!s) throw new Error(`missing section "${key}"`);
-    return s;
+  const section = (key: string) => sections.find((candidate) => candidate.key === key);
+  const content = (key: string): ApiRecord => {
+    const value = section(key)?.content;
+    return isRecord(value) ? value : {};
   };
-  // Backend upload paths resolve against the public API; keep the bundled image when absent.
+  const t = (value: unknown) => text(value, locale);
+  // The API response owns this field. Blank or omitted media stays blank; the
+  // fallback asset supplies only dimensions and other presentation metadata.
   const image = (src: unknown, fallback: ImageAsset, alt: string): ImageAsset => {
-    const resolved = publicMediaField(src);
-    if (resolved === null) return fallback;
+    const resolved = publicMediaField(src) ?? "";
     return { ...fallback, src: resolved || null, srcMobile: undefined, alt };
   };
   const at = <T>(list: T[], i: number) => list[i % list.length];
 
-  const intro = section("introBanner").content as { rotatingKeywords: Text[] };
-  const about = section("aboutWaptco").content as { steps: Item[] };
-  const areas = section("coreAreas").external as {
-    key: string; number: string; cardTag: Text; name: Text; shortDescription: Text;
-    image: string | null; homeCardLinks: { label: Text; link?: string | null; path?: string | null }[];
-  }[];
-  const deliver = section("howWeDeliver").content as {
-    stats: { value: Text; label: Text }[];
-    pillars: (Item & { number: string })[];
+  const intro = content("introBanner");
+  const about = content("aboutWaptco");
+  const areas = records(section("coreAreas")?.external);
+  const deliver = content("howWeDeliver");
+  const industries = records(section("industries")?.external);
+  const docs = content("documentation");
+  const eco = content("ecosystem");
+  const ecoBlocks = records(eco.blocks);
+  const ecosystemCard = (index: number, id: string) => {
+    const block = ecoBlocks[index];
+    return block ? { id, eyebrow: t(block.label), title: t(block.title), body: t(block.description) } : null;
   };
-  const industries = section("industries").external as {
-    key: string; name: Text; shortDescription: Text; linkLabel?: Text; buttonLink?: string | null;
-  }[];
-  const docs = section("documentation").content as { cards: (Item & { tags: string[] })[] };
-  const eco = section("ecosystem").content as { blocks: (Item & { label: Text })[] };
-  const [left, right] = eco.blocks.map((b, i) => ({
-    id: i ? "client" : "group", eyebrow: t(b.label), title: t(b.title), body: t(b.description),
-  }));
+  const rotatingKeywords = records(intro.rotatingKeywords);
+  const steps = records(about.steps);
+  const stats = records(deliver.stats);
+  const pillars = records(deliver.pillars);
+  const docCards = records(docs.cards);
+  const industryCards = industries.map((item, index) => {
+    const id = typeof item.key === "string" && item.key.trim() ? item.key : `industry-${index + 1}`;
+    const name = t(item.name);
+    const body = localized(item.shortDescription, locale) ?? "";
+    const href = safeHref(typeof item.buttonLink === "string" ? item.buttonLink : null);
+    const fallbackImage = at(mock.industries, index);
+    return {
+      id,
+      label: name,
+      title: name,
+      body,
+      image: image(Object.prototype.hasOwnProperty.call(item, "image") ? item.image : "", fallbackImage.image, name),
+      cta: { label: t(item.linkLabel), href: href && !href.startsWith("//") ? href : null },
+    };
+  });
+  const defaultIndustryId = industryCards.some((item) => item.id === mock.defaultIndustryId)
+    ? mock.defaultIndustryId
+    : industryCards[0]?.id ?? "";
 
   return {
-    marquee: intro.rotatingKeywords.map((k, i) => ({ id: `kw-${i}`, label: t(k), emphasis: at(mock.marquee, i).emphasis })),
-    approach: about.steps.map((s, i) => ({ id: `step-${i}`, numeral: ["i", "ii", "iii"][i], title: t(s.title), body: t(s.description) })),
-    capabilities: areas.map((a, i) => ({
-      id: a.key,
-      tag: t(a.cardTag),
-      number: a.number,
-      title: t(a.name),
-      body: t(a.shortDescription),
-      chips: a.homeCardLinks.map((link) => {
-        const destination = link.path ?? link.link;
-        return {
-          label: t(link.label),
-          path: typeof destination === "string" && destination.trim() ? destination.trim() : null,
-        };
-      }).filter((link) => Boolean(link.label)),
-      image: image(a.image, at(mock.capabilities, i).image, t(a.name)),
-      href: `/solutions#${a.key}`,
-    })),
-    stats: deliver.stats.map((s, i) => ({ id: `stat-${i}`, value: t(s.value), label: t(s.label), needsConfirmation: false })),
-    values: deliver.pillars.map((p) => ({ id: p.number, number: p.number, title: t(p.title), body: t(p.description) })),
-    industries: industries.map((x, i) => ({
-      id: x.key,
-      label: t(x.name),
-      title: t(x.name),
-      body: t(x.shortDescription) || null,
-      image: at(mock.industries, i).image,
-      cta: {
-        label: t(x.linkLabel),
-        href: (() => {
-          const href = safeHref(x.buttonLink);
-          return href && !href.startsWith("//") ? href : null;
-        })(),
-      },
-    })),
-    defaultIndustryId: mock.defaultIndustryId,
-    compliance: docs.cards.map((c, i) => ({
+    marquee: rotatingKeywords.map((keyword, i) => ({ id: `kw-${i}`, label: t(keyword), emphasis: at(mock.marquee, i)?.emphasis ?? false })),
+    approach: steps.map((step, i) => ({ id: `step-${i}`, numeral: ["i", "ii", "iii"][i] ?? String(i + 1), title: t(step.title), body: t(step.description) })),
+    capabilities: areas.map((a, i) => {
+      const id = typeof a.key === "string" && a.key.trim() ? a.key : `area-${i + 1}`;
+      return {
+        id,
+        tag: t(a.cardTag),
+        number: a.number == null ? String(i + 1).padStart(2, "0") : String(a.number).padStart(2, "0"),
+        title: t(a.name),
+        body: t(a.shortDescription),
+        chips: records(a.homeCardLinks).map((link) => {
+          const destination = Object.prototype.hasOwnProperty.call(link, "path") ? link.path : link.link;
+          return {
+            label: t(link.label),
+            path: typeof destination === "string" && destination.trim() ? destination.trim() : null,
+          };
+        }).filter((link) => Boolean(link.label)),
+        image: image(Object.prototype.hasOwnProperty.call(a, "image") ? a.image : "", at(mock.capabilities, i).image, t(a.name)),
+        href: `/solutions#${id}`,
+      };
+    }),
+    stats: stats.map((stat, i) => ({ id: `stat-${i}`, value: t(stat.value), label: t(stat.label), needsConfirmation: false })),
+    values: pillars.map((pillar, i) => {
+      const number = pillar.number == null ? String(i + 1).padStart(2, "0") : String(pillar.number);
+      return { id: number, number, title: t(pillar.title), body: t(pillar.description) };
+    }),
+    industries: industryCards,
+    defaultIndustryId,
+    compliance: docCards.map((card, i) => ({
       id: `doc-${i}`,
-      letter: "ABCD"[i],
-      title: t(c.title),
-      body: t(c.description) || null,
-      chips: c.tags.map(normalizeEditorMarkup),
+      letter: "ABCD"[i] ?? String(i + 1),
+      title: t(card.title),
+      body: localized(card.description, locale),
+      chips: Array.isArray(card.tags) ? card.tags.filter((tag): tag is string => typeof tag === "string").map(normalizeEditorMarkup) : [],
     })),
-    ecosystem: { left, right },
+    ecosystem: { left: ecosystemCard(0, "group"), right: ecosystemCard(1, "client") },
   };
 }
 
@@ -98,8 +123,10 @@ function toHomeData(sections: Section[], locale: string, mock: HomeData): HomeDa
 export const fetchSections = cache(async (): Promise<Section[] | null> => {
   const api = getPublicApiClient();
   try {
-    const { data } = await api.get<{ data: { sections: Section[] } }>("/api/v1/public/pages-home/home");
-    return data.data.sections;
+    const { data } = await api.get<{ data?: { sections?: unknown } }>("/api/v1/public/pages-home/home");
+    return Array.isArray(data?.data?.sections)
+      ? data.data.sections.filter((section): section is Section => isRecord(section))
+      : [];
   } catch (err) {
     console.warn("[api/home] falling back to mock data:", (err as Error).message);
     return null;
@@ -127,36 +154,35 @@ export type HeroSlide = {
   secondary: { label: string; href: string };
 };
 
-type CmsButton = { label: Text; link: string };
-
 /** Slide 1 = CMS "hero", slide 2 = CMS "introBanner". Null when the API is unavailable. */
 export async function getHomeHero(locale: string) {
   const sections = await fetchSections();
-  const hero = sections?.find((s) => s.key === "hero")?.content as
-    | { kicker: Text; heading: Text; summary: Text; backgroundImage: string | null; button1: CmsButton; button2: CmsButton }
-    | undefined;
-  const intro = sections?.find((s) => s.key === "introBanner")?.content as
-    | { label: Text; heading: Text; supportingText: Text; button1: CmsButton; button2: CmsButton }
-    | undefined;
-  if (!hero || !intro) return null;
-
-  const t = (v: Text) => normalizeEditorMarkup(locale === "ar" ? v.ar || v.en : v.en);
+  if (!sections) return null;
+  const heroSection = sections.find((s) => s.key === "hero");
+  const hero = isRecord(heroSection?.content) ? heroSection.content : {};
+  const introSection = sections.find((s) => s.key === "introBanner");
+  const intro = isRecord(introSection?.content) ? introSection.content : {};
+  const t = (value: unknown) => localized(value, locale) ?? "";
   // "/#capabilities" is an in-page anchor; other routes get their locale prefix from <Button>.
-  const button = (b: CmsButton) => ({
-    label: t(b.label),
-    href: b.link.startsWith("/#") ? b.link.slice(1) : b.link.replace(/(?<=.)\/(?=$|[?#])/, ""),
-  });
-  const slide = (eyebrow: Text, title: Text, lead: Text, c: { button1: CmsButton; button2: CmsButton }): HeroSlide => ({
-    eyebrow: t(eyebrow),
-    title: t(title),
-    lead: t(lead),
-    primary: button(c.button1),
-    secondary: button(c.button2),
+  const button = (value: unknown) => {
+    const raw = isRecord(value) ? value : {};
+    const hrefValue = typeof raw.link === "string" ? safeHref(raw.link) : null;
+    const href = hrefValue && !hrefValue.startsWith("//")
+      ? hrefValue.startsWith("/#") ? hrefValue.slice(1) : hrefValue.replace(/(?<=.)\/(?=$|[?#])/, "")
+      : "";
+    return { label: t(raw.label), href };
+  };
+  const slide = (record: ApiRecord, eyebrowKey: string, titleKey: string, leadKey: string): HeroSlide => ({
+    eyebrow: t(record[eyebrowKey]),
+    title: t(record[titleKey]),
+    lead: t(record[leadKey]),
+    primary: button(record.button1),
+    secondary: button(record.button2),
   });
 
   return {
-    image: hero.backgroundImage === undefined ? null : publicMediaField(hero.backgroundImage),
-    one: slide(hero.kicker, hero.heading, hero.summary, hero),
-    two: slide(intro.label, intro.heading, intro.supportingText, intro),
+    image: publicMediaField(hero.backgroundImage) ?? "",
+    one: slide(hero, "kicker", "heading", "summary"),
+    two: slide(intro, "label", "heading", "supportingText"),
   };
 }

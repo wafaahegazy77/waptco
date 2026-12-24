@@ -15,7 +15,17 @@ export default async function Relationships({ copy }: { copy?: PartnersCopy["rel
       <div className="container">
         <Reveal className="rel_section__card">
           <div className="rel_section__media" data-reveal="media">
-            <Image src="/images/partners/technology-relationships.webp" alt={t("imageAlt")} width={1100} height={891} sizes="(min-width: 992px) 560px, 100vw" loading="lazy" />
+            {(copy?.image == null || copy.image) && (
+              <Image
+                src={copy?.image ?? "/images/partners/technology-relationships.webp"}
+                alt={copy?.chip ?? t("imageAlt")}
+                width={1100}
+                height={891}
+                sizes="(min-width: 992px) 560px, 100vw"
+                loading="lazy"
+                unoptimized={Boolean(copy?.image)}
+              />
+            )}
             <span className="rel_section__chip">
               <GlobeIcon size={13} />
               <EditorText>{copy?.chip ?? t("chip")}</EditorText>

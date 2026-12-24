@@ -1,4 +1,4 @@
-/** Typed content contracts for the Home page (mock API today, CMS later). */
+/** Typed contract for Home page content mapped from the public API. */
 
 export type ImageAsset = {
   src: string | null;
@@ -61,5 +61,5 @@ export type HomeData = {
   industries: IndustryTab[];
   defaultIndustryId: string;
   compliance: ComplianceItem[];
-  ecosystem: { left: EcosystemCard; right: EcosystemCard };
+  ecosystem: { left: EcosystemCard | null; right: EcosystemCard | null };
 };

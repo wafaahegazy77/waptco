@@ -22,7 +22,7 @@ export type ProfileField = { id: string; letter: string; title: string; body: st
 
 export type PartnersCopy = {
   hero?: { tag: string | null; title: string | null; lead: string | null };
-  relationships?: { kicker: string | null; title: string | null; body: string | null; cta: string | null; href: string | null; chip: string | null };
+  relationships?: { kicker: string | null; title: string | null; body: string | null; cta: string | null; href: string | null; chip: string | null; image: string | null };
   directory?: { title: string | null; intro: string | null };
   categories?: { tag: string | null; title: string | null; intro: string | null };
   profile?: { tag: string | null; title: string | null; body: string | null };

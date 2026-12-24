@@ -5,6 +5,8 @@
 **Browser:** Google Chrome (headless, via Playwright 1.63), Linux
 **Scope:** Home, About, Solutions, Industries & Applications, Partners & Technologies, Resources, Contact, in Arabic and English (14 localised pages) plus `/api/enquiry`
 
+The browser and API results below are historical results from this date. The public API integration was updated afterwards; its live response and enquiry destination have not been re-verified against the deployed service.
+
 Legend: ✅ executed and passed · ⚠️ executed, passed with notes · **NOT TESTED** = not executed
 
 ---
@@ -75,8 +77,8 @@ Framework note: on some pages Chrome logs a *warning* (not an error) that a pref
 | Partner directory | ✅ click and ArrowUp/ArrowDown keyboard selection; pending copy shown for entries 02–04 |
 | Resource library | ✅ category card filters and scrolls to the library (2 of 8); search "brochure" → 1 of 8; no match → empty message; "All" chip resets |
 | Resource preview dialog | ✅ opens a native modal `<dialog>` with focus inside; Escape closes it; 8 download buttons stay disabled (no files supplied) |
-| Enquiry form | ✅ `?type=support` pre-selects Technical Support; empty submit → summary alert, 4 fields `aria-invalid`, focus on Full name; invalid email message; progress "5 of 5"; technical-details expander; type change updates the summary; valid submit → success panel with an explicit **demo-mode notice** |
-| `/api/enquiry` | ✅ invalid payload → 422 with field list; valid payload → 202 `{ ok: true, mode: "demo" }` |
+| Enquiry form | Historical: `?type=support` pre-selects Technical Support; client validation and type selection work. Current forwarding behaviour has not been browser-verified against the public API |
+| `/api/enquiry` | Historical demo-mode response; current code forwards validated payloads to `/api/v1/public/enquiries`. Live success and error response shapes are unverified |
 | Home features | ✅ unchanged (see §7) |
 | Touch targets | ✅ no interactive element under 24 px on inner pages at 390. The only hits are visually hidden radio inputs and the search input inside its 46 px label |
 | Swipe on a real touch device | **NOT TESTED** (emulated touch only) |
@@ -189,7 +191,7 @@ Fonts: Inter, plus IBM Plex Sans Arabic as a temporary face; brand fonts were no
 ## 10. Unresolved issues (need client or designer input)
 
 See `PAGE-STATUS-MATRIX.md` §3 for the full list. In order of impact:
-1. **Enquiry backend:** `ENQUIRY_ENDPOINT`, privacy wording, official contact details. The form is in demo mode.
+1. **Enquiry delivery:** confirm the public API forwards submissions to the intended destination; also confirm privacy wording and official contact details.
 2. **Sample resource files** (4) and future documents.
 3. **Unconfirmed performance and compliance claims:** Industries "Up to 40%", WHO, 24/7, Potable Certified; Home 99.7%.
 4. **Partner profiles 02–04** and the "View profile" destination.

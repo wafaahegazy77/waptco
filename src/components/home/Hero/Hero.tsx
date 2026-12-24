@@ -1,6 +1,7 @@
 import "./_Hero.scss";
 import { getHomeHero } from "@/lib/api/home";
 import type { CSSProperties } from "react";
+import Image from "next/image";
 import { getLocale, getTranslations } from "next-intl/server";
 import Button from "@/components/ui/Button/Button";
 import { richTags } from "@/lib/richTags";
@@ -27,7 +28,7 @@ export default async function Hero() {
         <picture>
           {(cms?.image == null || cms.image) && <>
             <source media="(max-width: 767.98px)" srcSet={cms?.image ?? heroImage.srcMobile} />
-            <img src={cms?.image ?? heroImage.src} alt={t("imageAlt")} width={heroImage.width} height={heroImage.height} fetchPriority="high" decoding="async" />
+          <Image src={cms?.image ?? heroImage.src} alt={t("imageAlt")} width={heroImage.width} height={heroImage.height} fetchPriority="high" decoding="async" unoptimized />
           </>}
         </picture>
         {/* The bundled video would cover an image uploaded in the CMS */}

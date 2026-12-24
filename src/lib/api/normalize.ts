@@ -1,5 +1,35 @@
 type ApiRecord = Record<string, unknown>;
 
+function styledSpans(value: string): string {
+  const stack: string[][] = [];
+  return value.replace(/<span\b([^>]*)>|<\/span\s*>/gi, (token, attributes: string | undefined) => {
+    if (/^<\/span/i.test(token)) {
+      const tags = stack.pop() ?? [];
+      return [...tags].reverse().map((tag) => `</${tag}>`).join("");
+    }
+
+    const style = attributes?.match(/\bstyle\s*=\s*(["'])(.*?)\1/i)?.[2] ?? "";
+    const declarations = new Map(
+      style.split(";").flatMap((declaration) => {
+        const separator = declaration.indexOf(":");
+        if (separator < 0) return [];
+        return [[declaration.slice(0, separator).trim().toLowerCase(), declaration.slice(separator + 1).trim().toLowerCase()] as const];
+      }),
+    );
+    const tags: string[] = [];
+    const weight = declarations.get("font-weight") ?? "";
+    if (/^(?:bold|bolder|(?:[6-9]00))$/.test(weight)) tags.push("strong");
+    if (declarations.get("font-style") === "italic" || declarations.get("font-style") === "oblique") tags.push("em");
+    const decoration = declarations.get("text-decoration") ?? declarations.get("text-decoration-line") ?? "";
+    if (/\bunderline\b/.test(decoration)) tags.push("u");
+    if (/\bline-through\b/.test(decoration)) tags.push("s");
+    if (declarations.get("vertical-align") === "sub") tags.push("sub");
+    if (["super", "sup"].includes(declarations.get("vertical-align") ?? "")) tags.push("sup");
+    stack.push(tags);
+    return tags.map((tag) => `<${tag}>`).join("");
+  });
+}
+
 const namedEntities: Record<string, string> = {
   amp: "&",
   apos: "'",
@@ -20,7 +50,7 @@ const namedEntities: Record<string, string> = {
 
 /** Keep only inline formatting that the site's copy renderer understands. */
 export function normalizeEditorMarkup(value: string): string {
-  return value
+  return styledSpans(value)
     .replace(/&#(?:x([\da-f]+)|(\d+));?/gi, (entity, hex: string | undefined, decimal: string | undefined) => {
       const codePoint = Number.parseInt(hex ?? decimal ?? "", hex ? 16 : 10);
       if (!Number.isFinite(codePoint) || codePoint < 0 || codePoint > 0x10ffff || (codePoint >= 0xd800 && codePoint <= 0xdfff)) return " ";
@@ -76,9 +106,9 @@ export function localizedPublicText(
   const record = value as ApiRecord;
   const preferred = normalize(record[locale]);
   const alternate = normalize(record[locale === "ar" ? "en" : "ar"]);
-  if (preferred) return preferred;
-  if (alternate) return alternate;
-  if (preferred === null || alternate === null) return null;
-  if (preferred === "" || alternate === "") return "";
+  // An explicitly blank translation is a deliberate CMS value. Only use the
+  // other locale when the requested locale was omitted (or marked as a placeholder).
+  if (preferred !== undefined && preferred !== null) return preferred;
+  if (alternate !== undefined && alternate !== null) return alternate;
   return null;
 }

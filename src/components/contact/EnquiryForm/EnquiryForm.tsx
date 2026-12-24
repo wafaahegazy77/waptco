@@ -44,7 +44,7 @@ export default function EnquiryForm({ labels, locale, types, defaultType, settin
     { key: "fullName", label: labels.fullName, done: !!values.fullName.trim() },
     { key: "organisation", label: labels.organisation, done: !!values.organisation.trim() },
     { key: "email", label: labels.email, done: EMAIL.test(values.email.trim()) },
-    { key: "type", label: labels.typesLegend, done: true },
+    { key: "type", label: labels.typesLegend, done: Boolean(type) },
     { key: "message", label: labels.message, done: !!values.message.trim() },
   ];
   const doneCount = required.filter((r) => r.done).length;
@@ -241,7 +241,7 @@ export default function EnquiryForm({ labels, locale, types, defaultType, settin
                   </p>
                 )}
 
-                <button type="submit" className="enq_submit" disabled={status === "sending"}>
+                <button type="submit" className="enq_submit" disabled={status === "sending" || types.length === 0}>
                   <span><EditorText>{status === "sending" ? labels.sending : labels.submit}</EditorText></span>
                   <ArrowRight size={14} />
                 </button>
@@ -280,7 +280,7 @@ export default function EnquiryForm({ labels, locale, types, defaultType, settin
                   {settings.publicEmail && <p><strong><EditorText>{labels.email}</EditorText>:</strong> <a href={`mailto:${settings.publicEmail}`} dir="ltr"><EditorText>{settings.publicEmail}</EditorText></a></p>}
                   {settings.mapLink && <p><a href={settings.mapLink} target="_blank" rel="noopener noreferrer"><EditorText>{labels.map}</EditorText></a></p>}
                 </div>
-              ) : <p><EditorText>{labels.contactBody}</EditorText></p>}
+              ) : settings ? null : <p><EditorText>{labels.contactBody}</EditorText></p>}
             </div>
             <div className="enq_note enq_note--urgent">
               <span aria-hidden="true">

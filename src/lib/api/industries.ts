@@ -113,6 +113,7 @@ function idOf(value: unknown): string | null {
 }
 
 function industryAnchor(value: unknown, fallback: string): string {
+  if (value === null || (typeof value === "string" && !value.trim())) return "";
   if (typeof value !== "string" || value.trim().startsWith("//")) return fallback;
   const candidate = value.trim();
   const hash = candidate.includes("#") ? candidate.slice(candidate.indexOf("#") + 1) : candidate.replace(/^#/, "");
@@ -149,8 +150,9 @@ function heroCards(
   industryRows: ApiRecord[],
   locale: string,
   industrySourceAvailable: boolean,
+  heroSourceAvailable: boolean,
 ): HeroCard[] {
-  const explicitHeroRows = Array.isArray(heroExternalValue);
+  const explicitHeroRows = heroSourceAvailable;
   const heroExternal = records(heroExternalValue);
   const cards = explicitHeroRows
     ? heroExternal.map((item, index) => fallback.find((card) => card.id === item.key) ?? fallback[index]).filter((card): card is HeroCard => Boolean(card))
@@ -160,22 +162,29 @@ function heroCards(
   return cards.map((card) => {
     const heroRecord = heroExternal.find((item) => item.key === card.id) ?? {};
     const industry = industryRows.find((item) => item.key === card.id) ?? {};
+    const anchor = Object.prototype.hasOwnProperty.call(heroRecord, "anchor")
+      ? heroRecord.anchor
+      : Object.prototype.hasOwnProperty.call(industry, "anchor")
+        ? industry.anchor
+        : industry.buttonLink;
+    const apiImage = media(heroRecord.image) ?? media(industry.image);
     return {
       ...card,
       title: localized(heroRecord.name, locale)
         ?? localized(industry.shortName, locale)
         ?? localized(industry.name, locale)
-        ?? card.title,
-      href: industryAnchor(heroRecord.anchor ?? industry.anchor ?? industry.buttonLink, card.href),
+        ?? (industrySourceAvailable ? "" : card.title),
+      href: industryAnchor(anchor, industrySourceAvailable ? "" : card.href),
       image: {
         ...card.image,
-        src: media(heroRecord.image) ?? media(industry.image) ?? card.image.src,
+        src: apiImage ?? (industrySourceAvailable ? "" : card.image.src),
       },
     };
   });
 }
 
 function factorRows(value: unknown, locale: string, fallback: Factor[]): Factor[] {
+  if (value === null) return [];
   if (!Array.isArray(value)) return fallback;
   const items = records(value);
   const mapped = items.flatMap((item, index) => {
@@ -195,7 +204,7 @@ function applicationRows(value: ApiRecord[], locale: string, fallback: Applicati
 
     const heading = text(item, "sectionHeading", locale) ?? text(item, "name", locale);
     const body = text(item, "fullDescription", locale) ?? text(item, "shortDescription", locale);
-    const highlightsProvided = Array.isArray(item.highlights);
+    const highlightsProvided = Object.prototype.hasOwnProperty.call(item, "highlights");
     const highlights = records(item.highlights);
     const firstHighlight = highlights[0];
     const highlightValue = firstHighlight ? highlightText(firstHighlight, "value", locale) : null;
@@ -210,11 +219,9 @@ function applicationRows(value: ApiRecord[], locale: string, fallback: Applicati
               : {}),
           }
         : undefined
-      : base.highlight;
+      : undefined;
     const stats = highlightsProvided
       ? highlightStats(highlights.slice(1), locale)
-      : Array.isArray(base.stats)
-        ? base.stats
       : undefined;
 
     if (!heading || !body) return [{
@@ -223,11 +230,11 @@ function applicationRows(value: ApiRecord[], locale: string, fallback: Applicati
       light: "",
       body: body ?? "",
       chip: applicationChip(item, locale, ""),
-      badge: applicationBadge(item, locale, base.badge),
+      badge: applicationBadge(item, locale),
       highlight,
       stats,
-      links: Array.isArray(item.bullets) ? [] : base.links,
-      image: { ...base.image, src: media(item.image) ?? base.image.src },
+      links: [],
+      image: { ...base.image, src: media(item.image) ?? "" },
     }];
 
     const bullets = records(item.bullets).flatMap((bullet, index) => {
@@ -244,17 +251,18 @@ function applicationRows(value: ApiRecord[], locale: string, fallback: Applicati
       strong: heading,
       light: "",
       body,
-      chip: applicationChip(item, locale, base.chip),
-      badge: applicationBadge(item, locale, base.badge),
+      chip: applicationChip(item, locale, ""),
+      badge: applicationBadge(item, locale),
       highlight,
       stats,
-      links: Array.isArray(item.bullets) ? bullets : base.links,
-      image: { ...base.image, src: media(item.image) ?? base.image.src },
+      links: Object.prototype.hasOwnProperty.call(item, "bullets") ? bullets : [],
+      image: { ...base.image, src: media(item.image) ?? "" },
     }];
   });
 }
 
 function questionRows(value: unknown, locale: string, fallback: Question[]): Question[] {
+  if (value === null) return [];
   if (!Array.isArray(value)) return fallback;
   const items = records(value);
   const mapped = items.flatMap((item, index) => {
@@ -267,6 +275,7 @@ function questionRows(value: unknown, locale: string, fallback: Question[]): Que
 }
 
 function capabilityRows(value: unknown, locale: string, fallback: CapabilityRow[]): CapabilityRow[] {
+  if (value === null) return [];
   if (!Array.isArray(value)) return fallback;
   const items = records(value);
   const mapped = items.flatMap((item, index) => {
@@ -278,7 +287,7 @@ function capabilityRows(value: unknown, locale: string, fallback: CapabilityRow[
       number: String(item.number ?? index + 1).padStart(2, "0"),
       title,
       body,
-      tag: localized(item.badge, locale) ?? fallback[index]?.tag ?? "",
+      tag: localized(item.badge, locale) ?? "",
     }];
   });
   return mapped;
@@ -303,6 +312,7 @@ export const getIndustriesData = cache(async (locale: string): Promise<Industrie
   const pagePayload = pageResult.status === "fulfilled" && isRecord(pageResult.value.data?.data)
     ? pageResult.value.data.data
     : {};
+  const pageDataAvailable = pageResult.status === "fulfilled" && isRecord(pageResult.value.data?.data);
   const sections = records(pagePayload.sections) as ApiSection[];
   const listPayload = listResult.status === "fulfilled" ? listResult.value.data?.data : null;
   const listSource = Array.isArray(listPayload)
@@ -310,15 +320,20 @@ export const getIndustriesData = cache(async (locale: string): Promise<Industrie
     : isRecord(listPayload) && Array.isArray(listPayload.industries)
       ? listPayload.industries
       : undefined;
-  const sectionIndustrySource = sectionByKey(sections, "industrySections")?.external;
+  const industrySection = sectionByKey(sections, "industrySections");
+  const sectionIndustrySource = industrySection?.external;
+  const hasSectionIndustrySource = Boolean(industrySection && Object.prototype.hasOwnProperty.call(industrySection, "external"));
+  const hasListIndustrySource = Array.isArray(listPayload) || (isRecord(listPayload) && Object.prototype.hasOwnProperty.call(listPayload, "industries"));
   const sectionIndustryRows = records(sectionIndustrySource);
   const standaloneIndustryRows = records(listSource);
   // The page payload is the documented source for the Industries CMS section and
   // includes fields such as tagIcon/highlights. Use the standalone list only as fallback.
-  const industries = sectionIndustryRows.length ? sectionIndustryRows : standaloneIndustryRows;
-  const hasIndustrySource = Array.isArray(sectionIndustrySource) || Array.isArray(listSource);
+  const industries = hasSectionIndustrySource ? sectionIndustryRows : standaloneIndustryRows;
+  const hasIndustrySource = pageDataAvailable || hasListIndustrySource;
   const section = (key: string) => sectionByKey(sections, key);
   const content = (key: string) => contentOf(section(key));
+  const pageText = (record: ApiRecord, key: string) =>
+    Object.prototype.hasOwnProperty.call(record, key) ? text(record, key, locale) : pageDataAvailable ? "" : null;
 
   const hero = content("hero");
   const requirements = content("requirementsOverview");
@@ -330,40 +345,41 @@ export const getIndustriesData = cache(async (locale: string): Promise<Industrie
   const heroLink = isRecord(hero.link) ? hero.link : {};
   const ctaButton = isRecord(ctaSource.button) ? ctaSource.button : {};
   const heroExternal = section("hero")?.external;
+  const heroSourceAvailable = Boolean(section("hero") && Object.prototype.hasOwnProperty.call(section("hero"), "external"));
 
   return {
     ...fallback,
-    heroCards: heroCards(fallback.heroCards, heroExternal, industries, locale, hasIndustrySource),
-    factors: factorRows(requirements.items, locale, fallback.factors),
+    heroCards: heroCards(fallback.heroCards, heroExternal, industries, locale, hasIndustrySource, heroSourceAvailable),
+    factors: factorRows(requirements.items, locale, pageDataAvailable ? [] : fallback.factors),
     applications: applicationRows(industries, locale, fallback.applications, hasIndustrySource),
-    questions: questionRows(discovery.cards, locale, fallback.questions),
-    capabilities: capabilityRows(capabilities.cards, locale, fallback.capabilities),
+    questions: questionRows(discovery.cards, locale, pageDataAvailable ? [] : fallback.questions),
+    capabilities: capabilityRows(capabilities.cards, locale, pageDataAvailable ? [] : fallback.capabilities),
     copy: {
       hero: {
-        tag: text(hero, "eyebrow", locale),
-        title: text(hero, "heading", locale),
-        cta: localized(heroLink.label, locale),
-        href: pageAnchor(heroLink.link),
+        tag: pageText(hero, "eyebrow"),
+        title: pageText(hero, "heading"),
+        cta: Object.prototype.hasOwnProperty.call(heroLink, "label") ? localized(heroLink.label, locale) : pageDataAvailable ? "" : null,
+        href: Object.prototype.hasOwnProperty.call(heroLink, "link") ? pageAnchor(heroLink.link) : pageDataAvailable ? "" : null,
       },
-      factors: { heading: text(requirements, "heading", locale) },
+      factors: { heading: pageText(requirements, "heading") },
       discovery: {
-        tag: text(discovery, "label", locale),
-        title: text(discovery, "heading", locale),
-        body: text(discovery, "intro", locale),
-        action: text(discovery, "actionLabel", locale),
+        tag: pageText(discovery, "label"),
+        title: pageText(discovery, "heading"),
+        body: pageText(discovery, "intro"),
+        action: pageText(discovery, "actionLabel"),
       },
       capabilities: {
-        tag: text(capabilities, "label", locale),
-        title: text(capabilities, "heading", locale),
-        intro: text(capabilities, "subtext", locale),
-        more: text(capabilities, "linkLabel", locale),
+        tag: pageText(capabilities, "label"),
+        title: pageText(capabilities, "heading"),
+        intro: pageText(capabilities, "subtext"),
+        more: pageText(capabilities, "linkLabel"),
       },
       cta: {
-        title: text(ctaSource, "heading", locale),
-        body: text(ctaSource, "text", locale),
-        button: localized(ctaButton.label, locale),
-        href: internalOrExternalHref(ctaButton.link),
-        image: media(ctaSource.backgroundImage),
+        title: pageText(ctaSource, "heading"),
+        body: pageText(ctaSource, "text"),
+        button: Object.prototype.hasOwnProperty.call(ctaButton, "label") ? localized(ctaButton.label, locale) : pageDataAvailable ? "" : null,
+        href: Object.prototype.hasOwnProperty.call(ctaButton, "link") ? internalOrExternalHref(ctaButton.link) : pageDataAvailable ? "" : null,
+        image: Object.prototype.hasOwnProperty.call(ctaSource, "backgroundImage") ? media(ctaSource.backgroundImage) : pageDataAvailable ? "" : null,
       },
     },
   };

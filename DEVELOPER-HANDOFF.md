@@ -10,7 +10,7 @@ A Next.js 16 App Router website for **WAPTCO (Water & Process Technologies Compa
 
 ```bash
 npm ci                         # Node 20+ (tested on Node 22.23)
-cp .env.example .env.local     # optional; empty values = mock data + demo enquiry mode
+cp .env.example .env.local     # optional; the public API origin has a built-in default
 npm run dev                    # http://localhost:3000  →  307 → /ar/
 npm run lint                   # eslint (0 errors, 0 warnings at handoff)
 npx tsc --noEmit               # strict TypeScript (0 errors at handoff)
@@ -43,10 +43,7 @@ Extra packages: `babel-plugin-react-compiler` (required by `reactCompiler: true`
 
 | Variable | Scope | Purpose | Empty value means |
 |---|---|---|---|
-| `API_BASE_URL` | server only | CMS/backend base URL used by `src/lib/api*.ts` | Mock JSON in `src/mock-api/` |
-| `API_SECRET` | server only | Bearer token for the CMS (optional) | No auth header |
-| `ENQUIRY_ENDPOINT` | server only | Where `/api/enquiry` forwards validated enquiries | **Demo mode**: validated, nothing sent; the user sees a demo notice |
-| `ENQUIRY_API_KEY` | server only | Bearer token for `ENQUIRY_ENDPOINT` (optional) | No auth header |
+| `WAPTCO_PUBLIC_API_BASE_URL` | server only | Origin for public page content, settings, global chrome, SEO, resources and enquiry submission | Uses `https://waptco-api.gamal.inspire-sa.com` |
 | `NEXT_PUBLIC_SITE_URL` | public, not a secret | Production origin, e.g. `https://www.<domain>` (**not supplied yet**). Drives canonical / hreflang / Open Graph URLs, sitemap and JSON-LD | **Site is `noindex` and robots.txt disallows everything** (safe for staging). Must be the real `https://` origin at launch |
 
 No secret is read in a client component. Never prefix secrets with `NEXT_PUBLIC_`. `.env.local` is git-ignored and is not in the ZIP.
@@ -72,14 +69,14 @@ No secret is read in a client component. Never prefix secrets with `NEXT_PUBLIC_
 | Route | Page | Data source | Notes |
 |---|---|---|---|
 | `/` | → 307 → `/ar/` | — | `src/proxy.ts` (next-intl middleware) |
-| `/[locale]/` | Home | `getHomeData` → `home.{ar,en}.json` | SSG |
-| `/[locale]/about/` | About | `getAboutData` → `about.*.json` | SSG |
-| `/[locale]/solutions/` | Solutions | `getSolutionsData` → `solutions.*.json` | anchors `#technologies #chemicals #support #catalogue` |
-| `/[locale]/industries/` | Industries & Applications | `getIndustriesData` → `industries.*.json` | anchors `#applications #industrial #potable #process` |
-| `/[locale]/partners/` | Partners & Technologies | `getPartnersData` → `partners.*.json` | anchor `#directory` |
-| `/[locale]/resources/` | Resources | `getResourcesData` → `resources.*.json` | anchor `#library` |
-| `/[locale]/contact/` | Contact / enquiry form | translations only | `?type=technologies\|chemicals\|support\|general` pre-selects the enquiry type |
-| `/api/enquiry` | POST route handler | — | Server-side validation; forwards to `ENQUIRY_ENDPOINT` or demo mode |
+| `/[locale]/` | Home | `getHomeData` / `getHomeHero` → public API; bundled Home JSON on request failure | ISR, 60 s |
+| `/[locale]/about/` | About | `getAboutData` → public API; bundled About JSON on request failure | ISR, 60 s |
+| `/[locale]/solutions/` | Solutions | `getSolutionsData` → public page, solutions and catalogue APIs | ISR, 60 s; anchors `#technologies #chemicals #support #catalogue` |
+| `/[locale]/industries/` | Industries & Applications | `getIndustriesData` → public page and industries APIs | ISR, 60 s; anchors `#applications #industrial #potable #process` |
+| `/[locale]/partners/` | Partners & Technologies | `getPartnersData` → public page and partners APIs | ISR, 60 s; anchor `#directory` |
+| `/[locale]/resources/` | Resources | `getResourcesData` → public page and resources APIs | ISR, 60 s; anchor `#library` |
+| `/[locale]/contact/` | Contact / enquiry form | `getContactPageData` → public contact and settings APIs, with translations on request failure | ISR, 60 s; `?type=technologies\|chemicals\|support\|general` pre-selects the enquiry type |
+| `/api/enquiry` | POST route handler | — | Server-side validation; forwards to `/api/v1/public/enquiries` on the public API |
 | anything else | 404 | — | `src/app/[locale]/not-found.tsx` |
 
 `locale` is `ar` (default, RTL) or `en` (LTR), with `localePrefix: "always"` and `trailingSlash: true`. All internal routes are defined in **`src/lib/routes.ts`**. Use those constants instead of hard-coding paths.
@@ -103,7 +100,6 @@ src/
   types/<page>.ts                  typed content contracts (HomeData, AboutData, SolutionsData, …)
   lib/
     api.ts                         axios client (server only), endpoints, safeHref()
-    api/page.ts                    loadPageData<T>(slug, locale, mocks) — generic API→mock fallback
     api/<page>.ts                  getXxxData(locale)
     routes.ts                      single source of internal routes
     richTags.tsx                   <b>/<br> support for mixed-weight headings in translations
@@ -170,7 +166,7 @@ docs/home-delivery/                Home-page delivery notes from the first itera
 | Footer (**changed on request**) | all | Solutions column adds Partners & Technologies and Technical Resources; bottom bar: copyright "All rights reserved" + "Designed & developed by Inspire Studio" (physically left in both languages) linking to `creditLink` in `footerData.ts` (**https://inspire.com.sa — confirm**) |
 | `MotionDirector` + `_motion.scss` (**added on request**) | site-wide | one IntersectionObserver adds `.is_in` to `main [data-reveal]` plus every inner section tag / section title (+ the paragraph after it); heroes excluded. Variants: `up`, `stagger` (children indexed `--i`), `media` (curtain + image settle), and section-specific `eco`, `draw`, `globe`, `matrix`. Hidden start-states exist only under `html.mo`, set by an inline head script when reduced motion is **not** requested; a failsafe removes `mo` after 3.5 s if React never mounts. Start-states keep a sliver of clip area (Chrome treats a fully clipped target as not intersecting). A MutationObserver re-scans content mounted later (tabs, filters) |
 | `CountUp` | Home stats | counts a single numeric value (e.g. `99.7%`) from 0 when in view; non-numeric values (`24/7`, `KSA`) render as-is; real value in visually-hidden text, counting copy `aria-hidden` |
-| Home Compliance accordion (**changed on request**) | Home | letters A–D removed; open/close = surface sweep from the reading start, accent rail, plus→minus inside a filling disc, staggered content. Items 2–4 repeat item 1's copy in the mock JSON (placeholder until the CMS supplies their own) |
+| Home Compliance accordion (**changed on request**) | Home | letters A–D removed; open/close = surface sweep from the reading start, accent rail, plus→minus inside a filling disc, staggered content. The bundled fallback repeats item 1's copy for items 2–4; a successful CMS response controls the displayed rows |
 | Home Ecosystem (**changed on request**) | Home | logo card lands with two ripple rings, connectors draw outward, side cards slide out from behind the logo, a light pulse travels the connectors; "TAMIMI ENERGY" watermark is an SVG `<text>` (fixed `textLength`) drawn via `stroke-dashoffset` |
 | `ContactSplit` globe (**changed on request**) | Home, About, Solutions | circular reveal from the planet, image settles from zoom + slight turn, one light sheen, then a slow 22 s drift; badge rises after |
 | Solutions Process Framework (**changed on request**) | Solutions | card rises, rows slide in, ticks pop and draw, empty circles rotate in; row hover + column hover highlight (CSS `:has`); left column vertically centred |
@@ -180,20 +176,25 @@ docs/home-delivery/                Home-page delivery notes from the first itera
 
 ## 6. API and CMS integration points
 
-| Page | Loader | Endpoint called when `API_BASE_URL` is set | Response type |
-|---|---|---|---|
-| Home | `src/lib/api/home.ts` | `GET /pages/home?locale=xx` | `HomeData` (`src/types/home.ts`) |
-| About | `src/lib/api/about.ts` | `GET /pages/about?locale=xx` | `AboutData` |
-| Solutions | `src/lib/api/solutions.ts` | `GET /pages/solutions?locale=xx` | `SolutionsData` |
-| Industries | `src/lib/api/industries.ts` | `GET /pages/industries?locale=xx` | `IndustriesData` |
-| Partners | `src/lib/api/partners.ts` | `GET /pages/partners?locale=xx` | `PartnersData` |
-| Resources | `src/lib/api/resources.ts` | `GET /pages/resources?locale=xx` | `ResourcesData` (`url` per entry enables downloads) |
-| Enquiry | `src/app/api/enquiry/route.ts` | `POST {ENQUIRY_ENDPOINT}` | body `EnquiryPayload` (`src/types/contact.ts`) |
+All requests use the server-only client in `src/lib/api.ts`. Page loaders call the public API directly:
 
-Any API error falls back to the mock JSON, which is logged server-side. The endpoint paths above are **placeholders** and must be confirmed with the backend team. No backend or CMS schema was created or changed.
+| Page or data | Endpoint(s) |
+|---|---|
+| Home | `GET /api/v1/public/pages-home/home` |
+| About | `GET /api/v1/public/pages-home/about` |
+| Solutions | `GET /api/v1/public/pages-home/solutions`, `/api/v1/public/solutions`, `/api/v1/public/chemical-catalogue` |
+| Industries | `GET /api/v1/public/pages-home/industries`, `/api/v1/public/industries` |
+| Partners | `GET /api/v1/public/pages-home/partners`, `/api/v1/public/partners-technologies?lang=xx`, and partner detail requests when list entries lack details |
+| Resources | `GET /api/v1/public/pages-home/resources`, `/api/v1/public/resources` |
+| Contact and shared settings | `GET /api/v1/public/pages-home/contact`, `/api/v1/public/settings` |
+| Header and footer | `GET /api/v1/public/global/header`, `/api/v1/public/global/footer` |
+| Page metadata | `GET /api/v1/public/seo/{key}/{locale}` (Home and Resources) |
+| Enquiry | `POST /api/v1/public/enquiries` via `/api/enquiry` |
+
+The page loaders map the CMS fields they consume into the contracts in `src/types/`. Network failures use bundled page data or local translations where those fallbacks are defined. A successful but empty CMS field remains empty. The endpoints above reflect the current application code; live availability and the complete backend response schema still need to be checked against the deployed API.
 
 ### Remaining backend and content dependencies
-1. **Enquiry delivery.** Set up the `ENQUIRY_ENDPOINT` service (CRM, email, ticketing). Also needed: spam protection (captcha or rate limiting) and the approved privacy wording.
+1. **Enquiry delivery.** Confirm that the public enquiries endpoint forwards submissions to the intended CRM/email/ticketing destination. Also needed: spam protection (captcha or rate limiting) and the approved privacy wording.
 2. **Resource files.** There are 8 library entries; 4 are marked "Sample file available", but no files were supplied. Set `url` per entry to enable Download.
 3. **Partner profiles.** Details for partners 02–04 and a real "View profile" destination. Real partners need signed authorisation, per the page copy.
 4. **Content gaps listed in the PDFs:**
@@ -210,7 +211,7 @@ Any API error falls back to the mock JSON, which is logged server-side. The endp
 ## 7. Adding a page later
 1. Add the route in `src/app/[locale]/<route>/page.tsx` with `generateMetadata` and `setRequestLocale`.
 2. Add sections in `src/components/<page>/<Section>/` (`.tsx` + `_Section.scss`, plus a client part if needed).
-3. Add the data contract `src/types/<page>.ts`, the mock files `src/mock-api/<page>.{ar,en}.json` and the loader `src/lib/api/<page>.ts` (one line with `loadPageData`).
+3. Add the data contract `src/types/<page>.ts`, the mock files `src/mock-api/<page>.{ar,en}.json` and an explicit endpoint mapper in `src/lib/api/<page>.ts`.
 4. Add translations under `<Page>Page.*` in both `src/lang/*.json`.
 5. Register the route in `src/lib/routes.ts`, and in `navbarData.ts` / `footerData.ts` if it belongs in the menus.
 6. Re-run the QA scripts listed in `WEBSITE-QA-REPORT.md` §1.

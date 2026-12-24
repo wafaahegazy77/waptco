@@ -38,7 +38,7 @@ export default async function Ecosystem({ cards }: { cards: HomeData["ecosystem"
               {t("logoCaption")}
             </span>
           </div>
-          {[cards.left, cards.right].map((card, i) => (
+          {[cards.left, cards.right].filter((card) => card !== null).map((card, i) => (
             <div key={card.id} className={`eco_card eco_card--${i === 0 ? "start" : "end"}`}>
               <span className="eco_card__pulse" aria-hidden="true" />
               <p className="eco_card__eyebrow"><EditorText>{card.eyebrow}</EditorText></p>

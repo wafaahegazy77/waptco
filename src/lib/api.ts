@@ -1,34 +1,11 @@
 import axios, { type AxiosInstance } from "axios";
 
-/**
- * Centralised API client (server-side only).
- * API_BASE_URL / API_SECRET are server-only env vars — never expose them via NEXT_PUBLIC_*.
- */
-export const API_BASE_URL = process.env.API_BASE_URL ?? "";
-
-/** Public WAPTCO API; kept separate because API_BASE_URL may point at the CMS. */
+/** Public WAPTCO API; all page, settings, global, SEO, and enquiry requests use this origin. */
 export const PUBLIC_API_BASE_URL = (
   process.env.WAPTCO_PUBLIC_API_BASE_URL || "https://waptco-api.gamal.inspire-sa.com"
 ).replace(/\/+$/, "");
 
-export const endpoints = {
-  home: (locale: string) => `/pages/home?locale=${encodeURIComponent(locale)}`,
-} as const;
-
-let client: AxiosInstance | null = null;
 let publicClient: AxiosInstance | null = null;
-
-export function getApiClient(): AxiosInstance | null {
-  if (!API_BASE_URL) return null;
-  if (!client) {
-    client = axios.create({
-      baseURL: API_BASE_URL,
-      timeout: 10_000,
-      headers: process.env.API_SECRET ? { Authorization: `Bearer ${process.env.API_SECRET}` } : undefined,
-    });
-  }
-  return client;
-}
 
 /** Public backend endpoints do not require CMS credentials. */
 export function getPublicApiClient(): AxiosInstance {
@@ -41,16 +18,18 @@ export function getPublicApiClient(): AxiosInstance {
   return publicClient;
 }
 
-/** Resolves backend upload paths while leaving approved absolute HTTP(S) media URLs intact. */
+/** Resolves relative backend media paths and leaves approved absolute HTTP(S) URLs intact. */
 export function resolvePublicMediaUrl(path: string | null | undefined): string | null {
   if (!path) return null;
   const value = path.trim();
   if (!value) return null;
 
   try {
-    const url = /^https?:\/\//i.test(value)
+    const isHttpUrl = /^https?:\/\//i.test(value);
+    const hasOtherScheme = /^[a-z][a-z\d+.-]*:/i.test(value);
+    const url = isHttpUrl
       ? new URL(value)
-      : value.startsWith("/uploads/") || value.startsWith("uploads/")
+      : !hasOtherScheme && !value.startsWith("//")
         ? new URL(value, `${PUBLIC_API_BASE_URL}/`)
         : null;
     return url && (url.protocol === "https:" || url.protocol === "http:") ? url.toString() : null;
@@ -59,12 +38,42 @@ export function resolvePublicMediaUrl(path: string | null | undefined): string |
   }
 }
 
-/** Keeps an explicitly cleared CMS media field distinct from a missing field. */
+function mediaPath(value: unknown, depth = 0): string | null {
+  if (typeof value === "string") return value;
+  if (depth >= 4 || typeof value !== "object" || value === null) return null;
+
+  if (Array.isArray(value)) {
+    for (const item of value) {
+      const nested = mediaPath(item, depth + 1);
+      if (nested?.trim()) return nested;
+    }
+    return null;
+  }
+
+  const record = value as Record<string, unknown>;
+  let hasEmptyPath = false;
+  for (const key of ["url", "src", "link", "href", "originalUrl", "original_url", "publicUrl", "public_url", "fileUrl", "file_url", "imageUrl", "image_url", "path", "filePath", "file_path", "location", "downloadUrl", "download_url"]) {
+    if (typeof record[key] === "string") {
+      const path = record[key] as string;
+      if (path.trim()) return path;
+      hasEmptyPath = true;
+    }
+  }
+  for (const key of ["data", "attributes", "file", "media", "image", "asset", "original", "preview", "thumbnail"]) {
+    const nested = mediaPath(record[key], depth + 1);
+    if (nested?.trim()) return nested;
+    if (nested === "") hasEmptyPath = true;
+  }
+  return hasEmptyPath ? "" : null;
+}
+
+/** Keeps explicitly cleared CMS media distinct from missing fields and accepts common upload objects. */
 export function publicMediaField(value: unknown): string | null {
   if (value === undefined) return null;
   if (value === null) return "";
-  if (typeof value !== "string" || !value.trim()) return "";
-  return resolvePublicMediaUrl(value) ?? "";
+  const path = mediaPath(value);
+  if (path === null || !path.trim()) return "";
+  return resolvePublicMediaUrl(path) ?? "";
 }
 
 /** Only allows http(s), mailto, tel, hash and root-relative links coming from a CMS. */

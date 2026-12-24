@@ -2,6 +2,7 @@
 
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { AnimatePresence, m } from "motion/react";
+import Image from "next/image";
 import type { IndustryTab } from "@/types/home";
 import AmbientVideo from "@/components/ui/AmbientVideo/AmbientVideo";
 import Button from "@/components/ui/Button/Button";
@@ -16,6 +17,7 @@ export default function IndustriesTabs({ tabs, defaultId, labels }: Props) {
   const baseId = useId();
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const current = tabs.find((t) => t.id === active) ?? tabs[0];
+  if (!current) return null;
 
   const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>, index: number) => {
     const rtl = document.documentElement.dir === "rtl";
@@ -37,7 +39,7 @@ export default function IndustriesTabs({ tabs, defaultId, labels }: Props) {
       <picture className="industries_panel__media">
         {current.image.src && <>
           {current.image.srcMobile && <source media="(max-width: 767.98px)" srcSet={current.image.srcMobile} />}
-          <img src={current.image.src} alt={current.image.alt} width={current.image.width} height={current.image.height} loading="lazy" decoding="async" />
+          <Image src={current.image.src} alt={current.image.alt} width={current.image.width} height={current.image.height} loading="lazy" decoding="async" unoptimized />
         </>}
       </picture>
       <AmbientVideo
@@ -80,7 +82,7 @@ export default function IndustriesTabs({ tabs, defaultId, labels }: Props) {
           <AnimatePresence mode="wait" initial={false}>
             <m.div key={current.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.35 }}>
               <h3><EditorText>{current.title}</EditorText></h3>
-              {current.body ? <p><EditorText>{current.body}</EditorText></p> : <p className="is_pending">{labels.pending}</p>}
+              {current.body === null ? <p className="is_pending">{labels.pending}</p> : current.body ? <p><EditorText>{current.body}</EditorText></p> : null}
               {current.cta?.label && current.cta.href && (
                 <Button href={current.cta.href} variant="ghost_dark" withArrow className="industries_panel__cta">
                   <EditorText>{current.cta.label}</EditorText>
