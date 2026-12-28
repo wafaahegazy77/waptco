@@ -13,7 +13,7 @@
     margin: 0 0 clamp(36px, 4vw, 64px);
     strong {
       display: block;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--c-ink);
     }
     .is_ink {
@@ -26,6 +26,10 @@
       letter-spacing: 0;
       line-height: 1.7;
     }
+  }
+  &__title {
+    margin-bottom: 0.35em;
+    font-weight: inherit;
   }
   &__pillars {
     display: grid;

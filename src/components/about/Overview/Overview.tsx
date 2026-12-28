@@ -20,13 +20,20 @@ export default async function Overview({ pillars, content }: { pillars: LabelVal
       <div className="container">
         <div className="row about_overview__row">
           <div className="col-12 col-lg-3">
-            <h2 id="overview-title" className="visually_hidden">
-              <EditorText>{content?.heading ?? t("tag")}</EditorText>
-            </h2>
-            <SectionTag><EditorText>{content?.heading ?? t("tag")}</EditorText></SectionTag>
+            {!content?.title && (
+              <h2 id="overview-title" className="visually_hidden">
+                <EditorText>{content?.label || t("tag")}</EditorText>
+              </h2>
+            )}
+            {(content?.label ?? t("tag")) && (
+              <SectionTag><EditorText>{content?.label ?? t("tag")}</EditorText></SectionTag>
+            )}
           </div>
           <div className="col-12 col-lg-9 col-xl-8">
             <Reveal>
+              {content?.title && (
+                <h2 id="overview-title" className="about_overview__lead about_overview__title"><EditorText>{content.title}</EditorText></h2>
+              )}
               <p className="about_overview__lead"><EditorText>{content?.paragraph ?? t.rich("body", overviewTags)}</EditorText></p>
             </Reveal>
             <dl className="about_overview__pillars">

@@ -4,7 +4,7 @@ export type WhyItem = { id: string; icon: IconKey; title: string; body: string }
 
 export type AboutPageCopy = {
   hero?: { eyebrow: string | null; heading: string | null; image: string | null };
-  overview?: { heading: string | null; paragraph: string | null };
+  overview?: { label: string | null; title: string | null; paragraph: string | null };
   visionMission?: { label: string | null; vision: string | null; mission: string | null; badge: string | null };
   whySection?: { label: string | null; heading: string | null; image: string | null };
   group?: { label: string | null; heading: string | null; paragraph: string | null; image: string | null };

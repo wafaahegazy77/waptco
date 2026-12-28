@@ -109,6 +109,7 @@ function pageCopy(sections: ApiSection[], locale: string, authoritative: boolean
     ?? textAt(externalContent, key, locale)
     ?? (authoritative ? "" : null);
   const image = (record: Record<string, unknown>, key: string) => imageAt(record, key) ?? (authoritative ? "" : null);
+  const hasOverviewField = (key: string) => Object.prototype.hasOwnProperty.call(overview, key);
 
   return {
     hero: {
@@ -117,8 +118,11 @@ function pageCopy(sections: ApiSection[], locale: string, authoritative: boolean
       image: image(hero, "image"),
     },
     overview: {
-      heading: text(overview, "heading"),
-      paragraph: text(overview, "paragraph"),
+      label: text(overview, hasOverviewField("label") ? "label" : "heading"),
+      title: hasOverviewField("title")
+        ? text(overview, "title")
+        : hasOverviewField("label") ? text(overview, "heading") : "",
+      paragraph: text(overview, hasOverviewField("paragraph") ? "paragraph" : "description"),
     },
     visionMission: {
       label: text(visionMission, "label"),
