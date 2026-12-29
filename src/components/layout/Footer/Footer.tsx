@@ -92,11 +92,6 @@ export default async function Footer() {
         <div className="site_footer__bottom">
           <div className="site_footer__legal">
             <p><EditorText>{localizedText(apiFooter?.copyright, locale) ?? t("copyright")}</EditorText></p>
-            <ul>
-              <li>{t("privacy")}</li>
-              <li aria-hidden="true">•</li>
-              <li>{t("terms")}</li>
-            </ul>
           </div>
           <p className="site_footer__credit">
             {t("credit")}{" "}
