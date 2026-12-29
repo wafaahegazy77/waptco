@@ -199,7 +199,7 @@
     strong {
       color: var(--c-navy-900);
     }
-    > span:first-child {
+    .app_block__highlight_icon {
       display: grid;
       place-items: center;
       flex-shrink: 0;

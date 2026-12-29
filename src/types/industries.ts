@@ -13,6 +13,7 @@ export type Application = {
   chip: string;
   links: AppLink[];
   image: ImageAsset;
+  highlightLayout?: "metrics";
   /** First CMS highlight, displayed in the existing full-width callout. */
   highlight?: { strong: string; rest: string; icon?: IndustryCmsIcon | null };
   /** Remaining CMS highlights, displayed as compact metric cards. */

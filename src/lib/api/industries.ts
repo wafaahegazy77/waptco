@@ -226,6 +226,7 @@ function applicationRows(value: ApiRecord[], locale: string, fallback: Applicati
 
     if (!heading || !body) return [{
       ...base,
+      highlightLayout: base.id === "potable" ? "metrics" : undefined,
       strong: heading ?? "",
       light: "",
       body: body ?? "",
@@ -246,6 +247,7 @@ function applicationRows(value: ApiRecord[], locale: string, fallback: Applicati
 
     return [{
       ...base,
+      highlightLayout: base.id === "potable" ? "metrics" : undefined,
       id: anchor ?? (normalizedAnchor && /^[\w-]+$/.test(normalizedAnchor) ? normalizedAnchor : base.id),
       index: `${String(item.number ?? base.index.slice(0, 2)).padStart(2, "0")} — ${text(item, "shortName", locale) ?? text(item, "name", locale) ?? base.id}`,
       strong: heading,

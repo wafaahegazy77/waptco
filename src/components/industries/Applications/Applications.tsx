@@ -30,7 +30,9 @@ export default async function Applications({ items }: { items: Application[] }) 
   return (
     <section className="apps_section" id="applications" aria-label={t("label")}>
       <div className="container">
-        {items.map((a, i) => (
+        {items.map((a, i) => {
+          const compactHighlights = a.highlightLayout === "metrics" || a.id === "potable";
+          return (
           <Reveal as="article" key={a.id} className={`app_block ${i % 2 === 1 ? "app_block--reverse" : ""}`}>
             <div className="app_block__media" id={a.id} data-reveal="media">
               {a.image.src && <Image src={a.image.src} alt={a.image.alt} width={a.image.width} height={a.image.height} sizes="(min-width: 992px) 560px, 100vw" loading="lazy" />}
@@ -61,21 +63,27 @@ export default async function Applications({ items }: { items: Application[] }) 
                   </li>
                 ))}
               </ul>}
-              {a.highlight && (
+              {!compactHighlights && a.highlight && (
                 <p className="app_block__highlight">
-                  {a.highlight.icon !== null && <span aria-hidden="true"><CmsIcon icon={a.highlight.icon} fallback={GlobeIcon} /></span>}
-                  <span>
-                    <strong><EditorText>{a.highlight.strong}</EditorText></strong> <EditorText>{a.highlight.rest}</EditorText>
+                  {a.highlight.icon !== null && <span className="app_block__highlight_icon" aria-hidden="true"><CmsIcon icon={a.highlight.icon} fallback={GlobeIcon} /></span>}
+                  <span className="app_block__highlight_text">
+                    <strong><EditorText>{a.highlight.strong}</EditorText></strong>{" "}<span><EditorText>{a.highlight.rest}</EditorText></span>
                   </span>
                 </p>
               )}
-              {a.stats && a.stats.length > 0 && (
+              {((compactHighlights && a.highlight) || (a.stats && a.stats.length > 0)) && (
                 <dl className="app_block__stats">
-                  {a.stats.map((s, metricIndex) => (
+                  {compactHighlights && a.highlight && (
+                    <div>
+                      <dt><EditorText>{a.highlight.rest}</EditorText></dt>
+                      <dd><EditorText>{a.highlight.strong}</EditorText></dd>
+                    </div>
+                  )}
+                  {a.stats?.map((s, metricIndex) => (
                     <div key={`${a.id}-metric-${metricIndex}`}>
                       <dt><EditorText>{s.label}</EditorText></dt>
                       <dd>
-                        {s.icon && <CmsIcon icon={s.icon} />}
+                        {!compactHighlights && s.icon && <CmsIcon icon={s.icon} />}
                         <EditorText>{s.value}</EditorText>
                       </dd>
                     </div>
@@ -84,7 +92,8 @@ export default async function Applications({ items }: { items: Application[] }) 
               )}
             </div>
           </Reveal>
-        ))}
+          );
+        })}
       </div>
     </section>
   );
