@@ -75,6 +75,9 @@
       font-style: normal;
       color: var(--c-cyan);
     }
+    strong , b {
+      color: var(--c-cyan);
+    }
   }
   &__text {
     color: var(--c-muted);
