@@ -36,7 +36,7 @@ export default async function Applications({ items }: { items: Application[] }) 
           <Reveal as="article" key={a.id} className={`app_block ${i % 2 === 1 ? "app_block--reverse" : ""}`}>
             <div className="app_block__media" id={a.id} data-reveal="media">
               {a.image.src && <Image src={a.image.src} alt={a.image.alt} width={a.image.width} height={a.image.height} sizes="(min-width: 992px) 560px, 100vw" loading="lazy" />}
-              {a.chip && <span className="app_block__chip"><EditorText>{a.chip}</EditorText></span>}
+              {a.id !== "process" && a.chip && <span className="app_block__chip"><EditorText>{a.chip}</EditorText></span>}
               {a.id !== "industrial" && a.id !== "potable" && a.badge && (a.badge.title || a.badge.body) && (
                 <div className="app_block__badge">
                   {a.badge.icon !== null && <span aria-hidden="true"><CmsIcon icon={a.badge.icon} fallback={InfinityIcon} /></span>}
