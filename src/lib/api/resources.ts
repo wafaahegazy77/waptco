@@ -305,7 +305,9 @@ export const getResourcesData = cache(async (locale: string): Promise<ResourcesD
     },
     categories: {
       title: text(categoriesContent, "heading", locale, pageDataAvailable),
-      intro: text(categoriesContent, "intro", locale, pageDataAvailable),
+      intro: hasField(categoriesContent, "note")
+        ? paragraph(categoriesContent, "note", locale, pageDataAvailable)
+        : paragraph(categoriesContent, "intro", locale, pageDataAvailable),
     },
     library: {
       title: text(libraryContent, "heading", locale, pageDataAvailable),
