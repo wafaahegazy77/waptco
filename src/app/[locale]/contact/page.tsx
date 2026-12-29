@@ -8,9 +8,6 @@ import EnquiryFormWithParams from "@/components/contact/EnquiryForm/EnquiryFormW
 import { enquiryTypes } from "@/types/contact";
 import { getContactPageData } from "@/lib/api/contact";
 
-// Re-read the CMS every 60 seconds.
-export const revalidate = 60;
-
 type Props = { params: Promise<{ locale: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

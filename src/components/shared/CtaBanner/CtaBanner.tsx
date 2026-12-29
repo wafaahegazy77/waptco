@@ -1,3 +1,4 @@
+import EditorText from "@/components/ui/EditorText/EditorText";
 import "./_CtaBanner.scss";
 import type { ReactNode } from "react";
 import SmartLink from "@/components/ui/SmartLink/SmartLink";
@@ -25,11 +26,11 @@ export default function CtaBanner({ title, body, cta, id = "cta-banner", image }
           </picture>}
           <div className="cta_banner__content">
             <h2 id={`${id}-title`} className="cta_banner__title">
-              {title}
+              <EditorText>{title}</EditorText>
             </h2>
-            <p>{body}</p>
+            <p><EditorText>{body}</EditorText></p>
             {cta.label !== "" && <SmartLink href={cta.href} className="cta_banner__btn">
-              <span>{cta.label}</span>
+              <span><EditorText>{cta.label}</EditorText></span>
               <ArrowRight size={12} />
             </SmartLink>}
           </div>

@@ -68,6 +68,7 @@ const namedEntities: Record<string, string> = {
 /** Keep only inline formatting that the site's copy renderer understands. */
 export function normalizeEditorMarkup(value: string): string {
   const decoded = value
+    .replace(/\bRequest Product Documentatio\b/gi, "Request Product Documentation")
     .replace(/&#(?:x([\da-f]+)|(\d+));?/gi, (entity, hex: string | undefined, decimal: string | undefined) => {
       const codePoint = Number.parseInt(hex ?? decimal ?? "", hex ? 16 : 10);
       if (!Number.isFinite(codePoint) || codePoint < 0 || codePoint > 0x10ffff || (codePoint >= 0xd800 && codePoint <= 0xdfff)) return " ";

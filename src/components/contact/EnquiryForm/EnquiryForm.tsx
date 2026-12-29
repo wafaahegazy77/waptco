@@ -4,6 +4,7 @@ import "./_EnquiryForm.scss";
 import { useId, useRef, useState, type FormEvent } from "react";
 import { ArrowRight, CheckIcon, PlusIcon, SparkIcon } from "@/components/ui/Icons/Icons";
 import { enquiryTypes, type ContactSettings, type EnquiryPayload, type EnquiryOption, type EnquiryResponse } from "@/types/contact";
+import { normalizeEditorText } from "@/lib/api/normalize";
 import EditorText from "@/components/ui/EditorText/EditorText";
 
 export type EnquiryLabels = {
@@ -23,6 +24,11 @@ export type EnquiryLabels = {
 
 type Field = "fullName" | "organisation" | "email" | "message";
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+function OptionalLabel({ label, optional }: { label: string; optional: string }) {
+  const hasSuffix = /(?:\(?optional\)?|\(?اختياري\)?)[.،:]?$/i.test(normalizeEditorText(label));
+  return <><EditorText>{label}</EditorText>{!hasSuffix && <> <span><EditorText>{optional}</EditorText></span></>}</>;
+}
 
 export default function EnquiryForm({ labels, locale, types, defaultType, settings, initialType = defaultType }: { labels: EnquiryLabels; locale: string; types: EnquiryOption[]; defaultType: string; settings?: ContactSettings; initialType?: string }) {
   const id = useId();
@@ -179,7 +185,7 @@ export default function EnquiryForm({ labels, locale, types, defaultType, settin
                     </div>
                     <div className="enq_field">
                       <label htmlFor={`${id}-phone`}>
-                        <EditorText>{labels.phone}</EditorText> <span><EditorText>{labels.optional}</EditorText></span>
+                        <OptionalLabel label={labels.phone} optional={labels.optional} />
                       </label>
                       <input id={`${id}-phone`} name="phone" type="tel" autoComplete="tel" inputMode="tel" dir="ltr" value={values.phone} aria-describedby={`${id}-phone-hint`} onChange={(e) => set("phone")(e.target.value)} />
                       <p className="enq_field__hint" id={`${id}-phone-hint`}>
@@ -188,7 +194,7 @@ export default function EnquiryForm({ labels, locale, types, defaultType, settin
                     </div>
                     <div className="enq_field enq_field--full">
                       <label htmlFor={`${id}-location`}>
-                        <EditorText>{labels.location}</EditorText> <span><EditorText>{labels.optional}</EditorText></span>
+                        <OptionalLabel label={labels.location} optional={labels.optional} />
                       </label>
                       <input id={`${id}-location`} name="location" type="text" autoComplete="address-level2" value={values.location} onChange={(e) => set("location")(e.target.value)} />
                     </div>
@@ -221,7 +227,7 @@ export default function EnquiryForm({ labels, locale, types, defaultType, settin
                     </button>
                     <div id={`${id}-tech`} className="enq_tech__panel" hidden={!showTech}>
                       <label htmlFor={`${id}-technicalDetails`}>
-                        <EditorText>{labels.techField}</EditorText> <span><EditorText>{labels.optional}</EditorText></span>
+                        <OptionalLabel label={labels.techField} optional={labels.optional} />
                       </label>
                       <textarea id={`${id}-technicalDetails`} name="technicalDetails" rows={4} value={values.technicalDetails} onChange={(e) => set("technicalDetails")(e.target.value)} />
                     </div>

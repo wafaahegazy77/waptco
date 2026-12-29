@@ -17,12 +17,8 @@ import "@/app/styles/scss/style.scss";
 
 type Props = { children: ReactNode; params: Promise<{ locale: string }> };
 
-export function generateStaticParams() {
-  return routing.locales.map((locale) => ({ locale }));
-}
-
-// Refresh shared header/footer data and page content periodically.
-export const revalidate = 60;
+// Fetch dashboard metadata on every request, including after CMS edits.
+export const dynamic = "force-dynamic";
 
 /** Site-wide defaults; every page (incl. Home) sets its own title/description/canonical via pageMetadata(). */
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

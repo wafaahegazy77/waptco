@@ -80,9 +80,19 @@ export function publicMediaField(value: unknown): string | null {
 export function safeHref(href: string | null | undefined): string | null {
   if (!href) return null;
   const v = href.trim();
-  if (v.startsWith("/") || v.startsWith("#")) return v;
+  if (v.startsWith("#")) return v;
+  if (v.startsWith("/") && !v.startsWith("//")) {
+    const path = v.replace(/^\/(?:ar|en)(?=\/|[?#]|$)/i, "");
+    if (/^\/[\\/]/.test(path) || path.includes("\\")) return null;
+    return path.startsWith("/") ? path : "/" + path;
+  }
   try {
-    const u = new URL(v);
+    const u = new URL(v, v.startsWith("//") ? "https://waptco.vercel.app" : undefined);
+    if (["http:", "https:"].includes(u.protocol) && /^(?:waptco\.vercel\.app|waptco\.inspire-sa\.com)$/i.test(u.host)) {
+      if (u.pathname.startsWith("//")) return null;
+      return safeHref(u.pathname + u.search + u.hash);
+    }
+    if (v.startsWith("//")) return null;
     return ["http:", "https:", "mailto:", "tel:"].includes(u.protocol) ? v : null;
   } catch {
     return null;

@@ -1,16 +1,11 @@
+import { getPublicSeoData } from "@/lib/api/seo";
 import type { Metadata } from "next";
 import { routing } from "@/i18n/routing";
 import { getPublicSettings } from "@/lib/api/settings";
 
-/**
- * Site-wide SEO helpers.
- *
- * NEXT_PUBLIC_SITE_URL must be the real production origin (e.g. https://www.example.com — not supplied yet).
- * Until it is set, every page is served `noindex` and robots.txt disallows crawling, so a staging/preview
- * deployment can never be indexed with localhost canonicals.
- */
+// Staging must stay noindex even when it has a valid HTTPS origin.
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/+$/, "");
-export const isIndexable = /^https:\/\//.test(SITE_URL) && !/localhost|127\.0\.0\.1/.test(SITE_URL);
+export const isIndexable = /^https:\/\//.test(SITE_URL) && !/localhost|127\.0\.0\.1|^https:\/\/waptco\.inspire-sa\.com(?::\d+)?$/i.test(SITE_URL);
 export const metadataBase = new URL(SITE_URL || "http://localhost:3000");
 
 export const OG_IMAGE = { url: "/images/shared/og/waptco-og.jpg", width: 1200, height: 630, alt: "WAPTCO — A Tamimi Energy Company" };
@@ -27,10 +22,11 @@ export async function pageMetadata({ locale, path, title, description, image }: 
   description: string;
   image?: string | null;
 }): Promise<Metadata> {
-  const pageTitle = title.trim() || "WAPTCO";
-  const brandedTitle = /\bWAPTCO\b/i.test(pageTitle) ? pageTitle : `${pageTitle} | WAPTCO`;
-  const settings = await getPublicSettings();
-  const shareImage = image ?? settings?.branding.defaultShareImage ?? null;
+  const [seo, settings] = await Promise.all([getPublicSeoData(path || "home", locale), getPublicSettings()]);
+  const pageTitle = seo?.title || title.trim() || "WAPTCO";
+  description = seo?.description || description;
+  const brandedTitle = seo?.title || /\bWAPTCO\b/i.test(pageTitle) ? pageTitle : `${pageTitle} | WAPTCO`;
+  const shareImage = seo?.image || (image ?? settings?.branding.defaultShareImage ?? null);
   const images = shareImage
     ? [{ url: shareImage, width: 1200, height: 630, alt: brandedTitle }]
     : [OG_IMAGE];
