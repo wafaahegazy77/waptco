@@ -272,7 +272,8 @@
         "in_stock": "In stock",
         "custom": "Custom"
       },
-      "sdsNote": "* Safety data sheets available on request"
+      "sdsNote": "* Safety data sheets available on request",
+      "updated": "Updated"
     },
     "contact": {
       "tag": "Contact",

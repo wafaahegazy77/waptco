@@ -52,7 +52,7 @@ export default async function Catalogue({ catalogue }: { catalogue: SolutionsDat
               </table>
               <div className="catalogue_table__foot">
                 <p><EditorText>{catalogue.content.footnote ?? t("sdsNote")}</EditorText></p>
-                <p><EditorText>{catalogue.updated ?? ""}</EditorText></p>
+                {catalogue.updated && <p>{t("updated")} <EditorText>{catalogue.updated}</EditorText></p>}
               </div>
             </Reveal>
           </div>
