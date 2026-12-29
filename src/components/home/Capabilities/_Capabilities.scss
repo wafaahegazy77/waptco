@@ -12,6 +12,9 @@
   &__title {
     @include display-heading;
     margin-bottom: 28px;
+    strong {
+      font-weight: 700;
+    }
   }
   &__body {
     color: var(--c-muted);
