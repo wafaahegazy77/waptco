@@ -30,7 +30,7 @@ export const getPublicSeoData = cache(async (key: string, locale: string): Promi
     const data = response.data?.data;
     if (!data) return null;
     return {
-      title: text(data.title),
+      title: text(data.title) || null,
       description: text(data.description),
       image: publicMediaField(data.image),
     };

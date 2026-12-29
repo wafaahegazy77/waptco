@@ -27,10 +27,12 @@ export async function pageMetadata({ locale, path, title, description, image }: 
   description: string;
   image?: string | null;
 }): Promise<Metadata> {
+  const pageTitle = title.trim() || "WAPTCO";
+  const brandedTitle = /\bWAPTCO\b/i.test(pageTitle) ? pageTitle : `${pageTitle} | WAPTCO`;
   const settings = await getPublicSettings();
   const shareImage = image ?? settings?.branding.defaultShareImage ?? null;
   const images = shareImage
-    ? [{ url: shareImage, width: 1200, height: 630, alt: title }]
+    ? [{ url: shareImage, width: 1200, height: 630, alt: brandedTitle }]
     : [OG_IMAGE];
   const url = localePath(locale, path);
   const languages: Record<string, string> = {};
@@ -38,20 +40,20 @@ export async function pageMetadata({ locale, path, title, description, image }: 
   languages["x-default"] = localePath(routing.defaultLocale, path);
 
   return {
-    title,
+    title: brandedTitle,
     description,
     alternates: { canonical: url, languages },
     openGraph: {
       type: "website",
       siteName: "WAPTCO",
       url,
-      title,
+      title: brandedTitle,
       description,
       locale: ogLocale[locale],
       alternateLocale: routing.locales.filter((l) => l !== locale).map((l) => ogLocale[l]),
       images,
     },
-    twitter: { card: "summary_large_image", title, description, images: shareImage ? [shareImage] : [OG_IMAGE.url] },
+    twitter: { card: "summary_large_image", title: brandedTitle, description, images: shareImage ? [shareImage] : [OG_IMAGE.url] },
     robots: isIndexable ? { index: true, follow: true } : { index: false, follow: false },
   };
 }
