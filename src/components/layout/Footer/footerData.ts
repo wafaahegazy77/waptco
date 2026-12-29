@@ -27,4 +27,5 @@ export const socialLinks = [
   { id: "x", label: "X (Twitter)", icon: "/images/shared/social/x.webp", href: null },
   { id: "instagram", label: "Instagram", icon: "/images/shared/social/instagram.webp", href: null },
   { id: "youtube", label: "YouTube", icon: "/images/shared/social/youtube.svg", href: null },
+  { id: "facebook", label: "Facebook", icon: "/images/shared/social/facebook.svg", href: null },
 ] as const;
